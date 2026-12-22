@@ -7,7 +7,9 @@ import { theta, virtuale, umidita, mediana, saturo, vapore } from './fisica.js';
 export const FORMA = {
   T: { sc: [[1.15, 10, 500, 7, 1280], [.8, 52, 480, 3, 4000]], so: .9, c0: .3, cz: .4, cd: .6 },
   q: { sc: [[.45, 10, 600, 5, 1280], [.35, 42, 480, 6, 2000]], so: .3, c0: .3, cz: .2, cd: .1 },
-  V: { sc: [[.72, 28.8, 270, 8, 350]], so: 1.3, cb: .5 },
+  // gli anemometri amatoriali sono spesso riparati: a parità di vento misurano meno della metà di quelli ufficiali (22 dicembre 2026). Un riparo toglie vento, non lo crea:
+  // quando segnano molto meno del modello pesano ancora meno.
+  V: { sc: [[.72, 28.8, 270, 8, 350]], so: 1.3, cb: .5, molt: s => { const manca = Math.max(0, Math.hypot(s.um, s.vm) - Math.hypot(s.u, s.v) - (s.uff ? 3 : .5)); return (s.uff ? 1 : 3) + (s.uff ? .3 : .8) * manca * manca; } },
 };
 const T0 = 1.4;                       // scarto tipico per cui i numeri sopra sono stati scelti (°C)
 const barriere = (o, su, Hb) => { let m = o[0]; const a = o[1] * Math.exp(-Math.max(0, SALITE[1] - su) / Hb), b = o[2] * Math.exp(-Math.max(0, SALITE[2] - su) / Hb); if (a > m) m = a; return b > m ? b : m; };
@@ -20,7 +22,7 @@ export function sistema(st, perc, F, D, dir = null) {
   const a = st.map(s => s.z / 1000 - .8), b = st.map(s => (s.z - s.hm) / 300), c0 = (F.c0 || 0) ** 2, cz = (F.cz || 0) ** 2, cd = (F.cd || 0) ** 2, cb = (F.cb || 0) ** 2;
   if (c0 || cz || cd) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) K[i * n + j] += c0 + cz * a[i] * a[j] + cd * b[i] * b[j];
   if (cb) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) K[i * n + j] += cb * (st[i].um * st[j].um + st[i].vm * st[j].vm);
-  const so2 = st.map(s => F.so * F.so * (s.molt || 1)), r = risolvi(K, n, so2, D);
+  const so2 = st.map(s => F.so * F.so * (F.molt ? F.molt(s) : 1)), r = risolvi(K, n, so2, D);
   // somme pronte per le tendenze
   const tend = r.map(({ x }) => { let s0 = 0, sz = 0, sd = 0, su = 0, sv = 0; for (let i = 0; i < n; i++) { s0 += x[i]; sz += x[i] * a[i]; sd += x[i] * b[i]; su += x[i] * (st[i].um || 0); sv += x[i] * (st[i].vm || 0); } return { c0: c0 * s0, cz: cz * sz, cd: cd * sd, bu: cb * su, bv: cb * sv }; });
   return { st, P, F, r, tend, n };
