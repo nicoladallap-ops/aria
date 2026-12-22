@@ -4,6 +4,7 @@ import gzip, json, struct, sys, zlib
 from pathlib import Path
 import numpy as np
 from luoghi_monti import VALICHI, CIME, VALLI, leggi
+import acque
 FISSI = Path(__file__).resolve().parent.parent / "sito" / "fissi"
 LON0, DLON = 10.35 - 0.015 + 0.001, 0.002                       # centro della prima colonna; passo in gradi
 LAT_N, DLAT = 47.11 + 0.01 - 0.02 / 13 / 2, 0.02 / 13           # centro della prima riga (nord)
@@ -35,7 +36,14 @@ def principale(dem, citta):
     for n, la, lo, _ in leggi(VALLI): luoghi.append([n, la, lo, int(intorno(la, lo, .2)[0].min()), "a"])
     for n, la, lo, pop in json.load(open(citta)):
         if lat[-1] < la < lat[0] and lon[0] < lo < lon[-1]: luoghi.append([n, round(la, 4), round(lo, 4), int(intorno(la, lo, .1)[0].mean()), pop])
-    json.dump({"terreno": {"lon0": LON0, "latN": LAT_N, "dlon": DLON, "dlat": DLAT, "nx": nx, "ny": ny}, "luoghi": luoghi}, open(FISSI / "luoghi.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    ij = lambda la, lo: (int(round((LAT_N - la) / DLAT)), int(round((lo - LON0) / DLON)))
+    acqua = acque.laghi(q, ij) | acque.mare(q); (FISSI / "acqua.bin").write_bytes(gzip.compress(np.packbits(acqua).tobytes(), 9, mtime=0))
+    fiumi = []
+    for n, p in acque.FIUMI.items():
+        v = np.array(acque.fiume(q, p, ij), float); k = np.ones(5) / 5
+        if len(v) > 12: v = np.c_[np.convolve(np.pad(v[:, 0], 2, "edge"), k, "valid"), np.convolve(np.pad(v[:, 1], 2, "edge"), k, "valid")]
+        v = v[::2]; fiumi.append([n, [[round(LAT_N - DLAT * y, 4), round(LON0 + DLON * x, 4)] for y, x in v]])
+    json.dump({"fiumi": fiumi, "terreno": {"lon0": LON0, "latN": LAT_N, "dlon": DLON, "dlat": DLAT, "nx": nx, "ny": ny}, "luoghi": luoghi}, open(FISSI / "luoghi.json", "w"), ensure_ascii=False, separators=(",", ":"))
     print("terreno", (FISSI / "terreno.bin").stat().st_size // 1024, "kB; luoghi", len(luoghi), "; da controllare:", scarti)
 
 if __name__ == "__main__": principale(sys.argv[1], sys.argv[2])

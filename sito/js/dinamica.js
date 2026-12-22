@@ -1,0 +1,63 @@
+// Meccanica dell'aria ricostruita: cosa c'è in un punto, da dove arriva, cosa la trattiene, dove si scontra o si mescola.
+import { G as g0, theta, daTheta, virtuale, umidita, rugiada, vapore, solleva, thetaE } from './fisica.js';
+import { kmLon, KM_LAT } from './rilievo.js';
+
+/** Valori interpolati in un punto. Il vento usa solo celle d'aria libera. o: oggetto riusato. */
+export function sonda(A, lat, lon, z, o = {}) {
+  const G = A.G, nz = G.nz, x = Math.max(0, Math.min(G.nx - 1.001, (lon - G.lon0) / G.dlon)), y = Math.max(0, Math.min(G.ny - 1.001, (lat - G.lat0) / G.dlat)), i = x | 0, j = y | 0, fx = x - i, fy = y - j;
+  let k = 0; if (z >= G.zc[nz - 1]) k = nz - 2; else { let a = 0, b = nz - 1; while (b - a > 1) { const m = (a + b) >> 1; if (G.zc[m] <= z) a = m; else b = m; } k = a; } const fz = Math.max(0, Math.min(1, (z - G.zc[k]) / (G.zc[k + 1] - G.zc[k])));
+  let T = 0, q = 0, p = 0, th = 0, ct = 0, u = 0, v = 0, w = 0, sw = 0;
+  for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const h = (a ? fx : 1 - fx) * (b ? fy : 1 - fy); if (h === 0) continue; const c = ((j + b) * G.nx + i + a) * nz + k; for (let m = 0; m < 2; m++) { const f = h * (m ? fz : 1 - fz), e = c + m; T += f * A.T[e]; q += f * A.q[e]; p += f * A.p[e]; th += f * A.th[e]; ct += f * A.conta[e]; const l = f * Math.min(1, G.vol[e] * 3); if (l > 0) { u += l * A.u[e]; v += l * A.v[e]; w += l * A.w[e]; sw += l; } } }
+  o.T = T; o.q = q; o.p = p; o.th = th; o.conta = ct; o.aria = sw; if (sw > 1e-3) { o.u = u / sw; o.v = v / sw; o.w = w / sw; } else { const c = Math.round(y) * G.nx + Math.round(x), e = c * nz + G.k0[c]; o.u = A.u[e]; o.v = A.v[e]; o.w = 0; } return o;
+}
+/** Campi in ordine di tempo: [{ t, reg, det }]. Dà il vento al tempo voluto, dal dettaglio se il punto è dentro la finestra. */
+export class Tempo {
+  constructor(serie) { this.s = serie.sort((a, b) => a.t - b.t); this.a = {}; this.b = {}; }
+  a_(e, lat, lon, z, o) { const d = e.det; return sonda(d && d.G.dentro(lat, lon, 2) ? d : e.reg, lat, lon, z, o); }
+  in(t, lat, lon, z, o = {}) {
+    const s = this.s; if (t >= s[s.length - 1].t || s.length === 1) return Object.assign(o, this.a_(s[s.length - 1], lat, lon, z, this.a)); if (t <= s[0].t) return Object.assign(o, this.a_(s[0], lat, lon, z, this.a));
+    let i = 0; while (s[i + 1].t < t) i++; const f = (t - s[i].t) / (s[i + 1].t - s[i].t), A = this.a_(s[i], lat, lon, z, this.a), B = this.a_(s[i + 1], lat, lon, z, this.b); for (const k of ['T', 'q', 'p', 'th', 'conta', 'u', 'v', 'w']) o[k] = A[k] + f * (B[k] - A[k]); return o;
+  }
+}
+/** Segue una bolla d'aria. ore < 0: indietro. Ritorna un punto ogni 5 minuti: [t, lat, lon, z, T, q, θ, suolo]. */
+export function segui(tempo, R, limiti, lat, lon, z, t, ore, dt = 60) {
+  const passo = Math.sign(ore) * dt, n = Math.round(Math.abs(ore) * 3600 / dt), P = [], o = {}, e = {}; let h = R.h(lat, lon); z = Math.max(z, h + 12); let s = tempo.in(t, lat, lon, z, o); P.push([t, lat, lon, z, s.T, s.q, s.th, h]);
+  for (let i = 1; i <= n; i++) {
+    const kx = 1 / (kmLon(lat) * 1000), ky = 1 / (KM_LAT * 1000), la = lat + s.v * passo * .5 * ky, lo = lon + s.u * passo * .5 * kx, zz = Math.max(R.h(la, lo) + 12, z + s.w * passo * .5), m = tempo.in(t + passo * 500, la, lo, zz, e);
+    lat += m.v * passo * ky; lon += m.u * passo * kx; z += m.w * passo; t += passo * 1000; if (lat < limiti.lat[0] || lat > limiti.lat[1] || lon < limiti.lon[0] || lon > limiti.lon[1]) { P.fuori = true; break; }
+    h = R.h(lat, lon); if (z < h + 12) z = h + 12; if (z > 5000) z = 5000; s = tempo.in(t, lat, lon, z, o); if (i % Math.round(300 / dt) === 0) P.push([t, lat, lon, z, s.T, s.q, s.th, h]);
+  }
+  return P;
+}
+/** Colonna d'aria sopra un punto, dal suolo in su, con i valori della ricostruzione e, più in alto, del modello. */
+export function sondaggio(A, R, lat, lon, modello, aQuota, cima = 12000) {
+  const h = R.h(lat, lon), L = [], o = {}; let z = h + 10; const top = A.G.zc[A.G.nz - 1];
+  while (z < cima) { if (z < top) { sonda(A, lat, lon, z, o); L.push({ z, T: o.T, q: o.q, p: o.p, u: o.u, v: o.v, w: o.w, th: o.th, conta: o.conta, Tm: aQuota(modello, z, 'T'), qm: aQuota(modello, z, 'q') }); } else { const T = aQuota(modello, z, 'T'), q = aQuota(modello, z, 'q'), p = aQuota(modello, z, 'p'); L.push({ z, T, q, p, u: aQuota(modello, z, 'u'), v: aQuota(modello, z, 'v'), w: 0, th: virtuale(theta(T, p), q), conta: 0, Tm: T, qm: q }); } z += z - h < 600 ? 40 : z < 4000 ? 100 : 250; }
+  for (const l of L) { l.ur = Math.min(100, umidita(l.T, l.q, l.p)); l.td = Math.min(l.T, rugiada(l.q, l.p)); } L.h = h; return L;
+}
+/** Strati stabili (dove la temperatura a parità di quota cresce in fretta): base, cima, salto. Il più forte sotto i 3000 m è il coperchio. */
+export function coperchi(L) {
+  const out = []; let s = null;
+  for (let i = 1; i < L.length && L[i].z < L.h + 3200; i++) { const gr = (L[i].th - L[i - 1].th) / (L[i].z - L[i - 1].z) * 1000; if (gr > 6.5) { s ??= { da: L[i - 1].z, th0: L[i - 1].th }; s.a = L[i].z; s.salto = L[i].th - s.th0; } else if (s) { if (s.salto > 1.2) out.push(s); s = null; } } if (s && s.salto > 1.2) out.push(s); return out.sort((a, b) => b.salto - a.salto);
+}
+/** Velocità (m/s) che serve per salire da z0 a z1 contro la stabilità: l'aria spinta su diventa più fredda e pesante di quella attorno. */
+export function spintaPer(L, z0, z1) { let e = 0; for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i], m = (a.z + b.z) / 2; if (m < z0 || m > z1) continue; const N2 = g0 / a.th * (b.th - a.th) / (b.z - a.z); e += Math.max(-2e-5, N2) * (z1 - m) * (b.z - a.z); } return Math.sqrt(Math.max(0, 2 * e)); }
+/** Bolla che sale dal suolo: quota di condensazione, spinta disponibile (CAPE) e freno (CIN), in J/kg. */
+export function bolla(L) {
+  const b = L.filter(l => l.z < L.h + 400), T0 = b.reduce((s, l) => s + (l.T + 9.76e-3 * (l.z - L.h)), 0) / b.length, q0 = b.reduce((s, l) => s + l.q, 0) / b.length; let t = T0, q = q0, z = L.h, cape = 0, cin = 0, cond = null, equil = null; const traccia = [[z, t]];
+  for (const l of L) { const r = solleva(t, q, z, l.z, 40); if (cond == null && r.cond != null) cond = r.cond; t = r.t; q = r.q; const dz = l.z - z; z = l.z; traccia.push([z, t]); const gal = g0 * (virtuale(t + 273.15, q) - virtuale(l.T + 273.15, l.q)) / (l.T + 273.15) * dz; if (gal > 0 && z > L.h + 150) { cape += gal; equil = z; } else if (cape < 5) cin -= Math.min(0, gal); }
+  return { cape, cin, cond, equil, traccia, T0, q0 };
+}
+/** Rimescolamento tra due strati: rapporto tra stabilità e differenza di vento (sotto ~0,5 l'aria si arrotola). */
+export function richardson(th1, th2, u1, v1, u2, v2, dz) { const s = ((u2 - u1) ** 2 + (v2 - v1) ** 2) / (dz * dz); return g0 / th1 * (th2 - th1) / dz / Math.max(s, 1e-6); }
+
+/** Taglio verticale lungo una linea [[lat, lon], ...]: griglia nx × nk con tutto quello che serve per disegnarla e raccontarla. */
+export function taglio(e, R, linea, { nx = 260, zmax = null, nk = 90 } = {}) {
+  const cum = [0]; for (let i = 1; i < linea.length; i++) cum.push(cum[i - 1] + Math.hypot((linea[i][0] - linea[i - 1][0]) * KM_LAT, (linea[i][1] - linea[i - 1][1]) * kmLon(linea[i][0]))); const lungo = cum[cum.length - 1], n = nx * nk, S = { nx, nk, lungo, lat: new Float32Array(nx), lon: new Float32Array(nx), h: new Float32Array(nx) };
+  const dir = []; for (let i = 0; i < nx; i++) { const d = lungo * i / (nx - 1); let s = 0; while (s < linea.length - 2 && cum[s + 1] < d) s++; const f = (d - cum[s]) / Math.max(1e-6, cum[s + 1] - cum[s]); S.lat[i] = linea[s][0] + f * (linea[s + 1][0] - linea[s][0]); S.lon[i] = linea[s][1] + f * (linea[s + 1][1] - linea[s][1]); const ex = (linea[s + 1][1] - linea[s][1]) * kmLon(S.lat[i]), ey = (linea[s + 1][0] - linea[s][0]) * KM_LAT, m = Math.hypot(ex, ey) || 1; dir.push([ex / m, ey / m]); S.h[i] = R.h(S.lat[i], S.lon[i]); }
+  const hM = Math.max(...S.h), hm = Math.min(...S.h); S.zmin = Math.max(-20, Math.floor(hm / 100) * 100 - 40); S.zmax = zmax || Math.min(5000, Math.max(hM + 900, hm + 1800)); const dz = S.dz = (S.zmax - S.zmin) / (nk - 1);
+  for (const c of ['T', 'th', 'q', 'ur', 's', 'w', 'n', 'conta', 'ri', 'thp']) S[c] = new Float32Array(n).fill(NaN); const o = {}, det = e.det;
+  for (let i = 0; i < nx; i++) { const A = det && det.G.dentro(S.lat[i], S.lon[i], 1) ? det : e.reg; let pu = 0, pv = 0; for (let k = 0; k < nk; k++) { const z = S.zmin + k * dz, q = i * nk + k; if (z < S.h[i] - dz) continue; sonda(A, S.lat[i], S.lon[i], Math.max(z, S.h[i] + 5), o); S.T[q] = o.T; S.th[q] = o.th; S.q[q] = o.q; S.ur[q] = umidita(o.T, o.q, o.p); S.thp[q] = o.T + .0065 * (z - 0); S.s[q] = o.u * dir[i][0] + o.v * dir[i][1]; S.n[q] = -o.u * dir[i][1] + o.v * dir[i][0]; S.w[q] = o.w; S.conta[q] = o.conta; if (k && Number.isFinite(S.th[q - 1])) S.ri[q] = richardson(S.th[q - 1], S.th[q], pu, pv, o.u, o.v, dz); pu = o.u; pv = o.v; } }
+  return S;
+}
+export { daTheta, thetaE };
