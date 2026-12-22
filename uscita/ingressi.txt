@@ -1,0 +1,14 @@
+DEM -11.643677 3868.6602 0.0 43 s
+dem_2s.bin 17448 kB
+N45E009 (25920, 20400)
+N45E012 (25920, 13920)
+N42E009 (3360, 20400)
+N42E012 (3360, 13920)
+wc_bosco.bin 6273 kB
+wc_arbusti.bin 98 kB
+wc_prato.bin 8544 kB
+wc_campi.bin 3443 kB
+wc_costruito.bin 2828 kB
+wc_nudo.bin 1628 kB
+wc_acqua.bin 676 kB
+fatto in 146 s

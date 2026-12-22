@@ -1,0 +1,51 @@
+79 ['cams_europe', 'cams_global', 'cams_global_greenhouse_gases', 'chmi_aladin_central_europe_2km', 'chmi_aladin_cz_1km', 'cma_grapes_global', 'cmc_gem_gdps_15km', 'cmc_gem_gdps_15km_upper_level', 'cmc_gem_geps', 'cmc_gem_hrdps', 'cmc_gem_hrdps_west', 'cmc_gem_rdps_10km', 'dmi_harmonie_arome_europe', 'dwd_aicon_global_native', 'dwd_ewam', 'dwd_gwam', 'dwd_icon_d2_eps_native', 'dwd_icon_d2_native', 'dwd_icon_d2_native_15min', 'dwd_icon_d2_native_model_level', 'dwd_icon_d2_ruc_native', 'dwd_icon_d2_ruc_native_15min', 'dwd_icon_d2_ruc_native_model_level', 'dwd_icon_eu_eps_native', 'dwd_icon_eu_native', 'dwd_icon_eu_native_model_level', 'dwd_icon_global_eps_native', 'dwd_icon_global_native', 'dwd_icon_global_native_model_level', 'ecmwf_aifs025_ensemble', 'ecmwf_aifs025_single', 'ecmwf_aifs_europe_ensemble', 'ecmwf_ec46_weekly', 'ecmwf_ifs', 'ecmwf_ifs025', 'ecmwf_ifs025_ensemble', 'ecmwf_ifs_europe_ensemble', 'ecmwf_wam', 'ecmwf_wam025', 'geosphere_claef_austria', 'italia_meteo_arpae_icon_2i', 'jma_gsm', 'jma_msm', 'jma_msm_upper_level', 'knmi_harmonie_arome_europe', 'knmi_harmonie_arome_netherlands', 'meteofrance_arome_france0025', 'meteofrance_arome_france0025_15min', 'meteofrance_arome_france_hd', 'meteofrance_arome_france_hd_15min', 'meteofrance_arpege_europe', 'meteofrance_arpege_world025', 'meteofrance_currents', 'meteofrance_sea_surface_temperature', 'meteofrance_wave', 'meteoswiss_icon_ch1', 'meteoswiss_icon_ch1_ensemble', 'meteoswiss_icon_ch2', 'meteoswiss_icon_ch2_ensemble', 'metno_nordic_pp', 'ncep_aigefs025', 'ncep_aigfs025', 'ncep_gefs025', 'ncep_gefs05', 'ncep_gfs013', 'ncep_gfs025', 'ncep_gfswave016', 'ncep_gfswave025', 'ncep_hgefs025_ensemble_mean', 'ncep_hrrr_conus', 'ncep_hrrr_conus_15min', 'ncep_nbm_conus', 'ncep_rrfs_conus', 'ncep_rrfs_conus_15min', 'ncep_rrfs_north_america', 'ukmo_global_deterministic_10km', 'ukmo_global_ensemble_20km', 'ukmo_uk_deterministic_2km', 'ukmo_uk_ensemble_2km']
+
+ meteoswiss_icon_ch1 corsa 2026-12-22T21:00:00Z completa True scadenze 34 2026-12-22T21:00Z 2026-12-24T06:00Z 
+   ['cape', 'cloud_base', 'cloud_cover', 'cloud_cover_high', 'cloud_cover_low', 'cloud_cover_mid', 'convective_inhibition', 'direct_radiation', 'freezing_level_height', 'precipitation', 'pressure_msl', 'relative_humidity_2m', 'shortwave_radiation', 'snow_depth', 'snowfall_height', 'sunshine_duration', 'surface_temperature', 'temperature_2m', 'wind_gusts_10m', 'wind_u_component_10m', 'wind_v_component_10m'] 
+   livelli: []
+
+ meteoswiss_icon_ch2 corsa 2026-12-22T18:00:00Z completa True scadenze 121 2026-12-22T18:00Z 2026-12-27T18:00Z 
+   ['cape', 'cloud_base', 'cloud_cover', 'cloud_cover_high', 'cloud_cover_low', 'cloud_cover_mid', 'convective_inhibition', 'direct_radiation', 'freezing_level_height', 'precipitation', 'pressure_msl', 'relative_humidity_2m', 'shortwave_radiation', 'snow_depth', 'snowfall_height', 'sunshine_duration', 'surface_temperature', 'temperature_2m', 'wind_gusts_10m', 'wind_u_component_10m', 'wind_v_component_10m'] 
+   livelli: []
+
+ italia_meteo_arpae_icon_2i corsa 2026-12-22T12:00:00Z completa True scadenze 73 2026-12-22T12:00Z 2026-12-25T12:00Z 
+   ['cape', 'cloud_cover', 'cloud_cover_high', 'cloud_cover_low', 'cloud_cover_mid', 'convective_inhibition', 'direct_radiation', 'freezing_level_height', 'lightning_potential', 'precipitation', 'pressure_msl', 'rain', 'relative_humidity_2m', 'shortwave_radiation', 'showers', 'snow_depth', 'snowfall_height', 'snowfall_water_equivalent', 'soil_moisture_0_to_1cm', 'soil_moisture_243_to_729cm', 'soil_moisture_729_to_2187cm', 'soil_moisture_81_to_243cm', 'soil_temperature_0cm', 'soil_temperature_1458cm', 'soil_temperature_162cm', 'soil_temperature_486cm', 'soil_temperature_54cm', 'temperature_2m', 'total_column_integrated_water_vapour', 'weather_code', 'wind_direction_10m', 'wind_gusts_10m', 'wind_speed_10m'] 
+   livelli: [250, 500, 700, 850, 925, 1000]
+
+ meteofrance_arome_france0025 corsa 2026-12-22T15:00:00Z completa True scadenze 52 2026-12-22T15:00Z 2026-12-24T18:00Z 
+   ['cape', 'cloud_cover', 'cloud_cover_high', 'cloud_cover_low', 'cloud_cover_mid', 'precipitation', 'pressure_msl', 'relative_humidity_2m', 'shortwave_radiation', 'snowfall_water_equivalent', 'temperature_100m', 'temperature_150m', 'temperature_200m', 'temperature_20m', 'temperature_2m', 'temperature_50m', 'wind_gusts_10m', 'wind_u_component_100m', 'wind_u_component_10m', 'wind_u_component_150m', 'wind_u_component_200m', 'wind_u_component_20m', 'wind_u_component_50m', 'wind_v_component_100m', 'wind_v_component_10m', 'wind_v_component_150m', 'wind_v_component_200m', 'wind_v_component_20m', 'wind_v_component_50m'] 
+   livelli: [100, 125, 150, 175, 200, 225, 250, 275, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900, 925, 950, 1000]
+
+ meteofrance_arome_france_hd corsa 2026-12-22T15:00:00Z completa True scadenze 52 2026-12-22T15:00Z 2026-12-24T18:00Z 
+   ['cape', 'cloud_cover_high', 'cloud_cover_low', 'cloud_cover_mid', 'precipitation', 'relative_humidity_2m', 'temperature_2m', 'wind_gusts_10m', 'wind_u_component_100m', 'wind_u_component_10m', 'wind_u_component_20m', 'wind_u_component_50m', 'wind_v_component_100m', 'wind_v_component_10m', 'wind_v_component_20m', 'wind_v_component_50m'] 
+   livelli: []
+
+ geosphere_claef_austria corsa 2026-12-22T18:00:00Z completa True scadenze 61 2026-12-22T18:00Z 2026-12-25T06:00Z 
+   ['cape', 'cloud_cover', 'cloud_cover_high', 'cloud_cover_low', 'cloud_cover_mid', 'convective_inhibition', 'precipitation', 'pressure_msl', 'rain', 'relative_humidity_2m', 'shortwave_radiation', 'snow_depth_water_equivalent', 'snowfall_height', 'snowfall_water_equivalent', 'sunshine_duration', 'surface_temperature', 'temperature_2m', 'temperature_2m_max', 'temperature_2m_min', 'weather_code', 'wind_direction_10m', 'wind_gusts_10m', 'wind_speed_10m'] 
+   livelli: [300, 400, 500, 600, 700, 800, 850, 900, 925, 950, 1000]
+
+ geosphere_arome_austria 404
+
+ knmi_harmonie_arome_europe corsa 2026-12-22T20:00:00Z completa True scadenze 61 2026-12-22T20:00Z 2026-12-25T08:00Z 
+   ['cloud_cover', 'cloud_cover_high', 'cloud_cover_low', 'cloud_cover_mid', 'precipitation', 'pressure_msl', 'rain', 'relative_humidity_2m', 'shortwave_radiation', 'snow_depth', 'snow_depth_water_equivalent', 'snowfall_water_equivalent', 'surface_temperature', 'temperature_100m', 'temperature_200m', 'temperature_2m', 'temperature_300m', 'temperature_50m', 'visibility', 'wind_direction_100m', 'wind_direction_10m', 'wind_direction_200m', 'wind_direction_300m', 'wind_direction_50m', 'wind_gusts_10m', 'wind_speed_100m', 'wind_speed_10m', 'wind_speed_200m', 'wind_speed_300m', 'wind_speed_50m'] 
+   livelli: [300, 500, 700, 850, 925, 1000]
+
+ dmi_harmonie_arome_europe corsa 2026-12-22T18:00:00Z completa True scadenze 60 2026-12-22T18:00Z 2026-12-25T05:00Z 
+   ['cape', 'cloud_base', 'cloud_cover', 'cloud_cover_2m', 'cloud_cover_high', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_top', 'convective_inhibition', 'direct_radiation', 'freezing_level_height', 'precipitation', 'pressure_msl', 'relative_humidity_2m', 'shortwave_radiation', 'snow_depth_water_equivalent', 'snowfall_water_equivalent', 'surface_temperature', 'temperature_100m', 'temperature_150m', 'temperature_250m', 'temperature_2m', 'temperature_50m', 'visibility', 'wind_direction_100m', 'wind_direction_10m', 'wind_direction_150m', 'wind_direction_250m', 'wind_direction_350m', 'wind_direction_450m', 'wind_direction_50m', 'wind_gusts_10m', 'wind_speed_100m', 'wind_speed_10m', 'wind_speed_150m', 'wind_speed_250m', 'wind_speed_350m', 'wind_speed_450m', 'wind_speed_50m'] 
+   livelli: []
+
+ dwd_icon_d2 404
+
+ dwd_icon_d2_ruc 404
+
+ ecmwf_ifs corsa 2026-12-22T12:00:00Z completa True scadenze 145 2026-12-22T12:00Z 2027-01-06T12:00Z 
+   ['boundary_layer_height', 'cape', 'cloud_cover', 'cloud_cover_high', 'cloud_cover_low', 'cloud_cover_mid', 'convective_inhibition', 'dew_point_2m', 'direct_radiation', 'ocean_u_current', 'ocean_v_current', 'precipitation', 'pressure_msl', 'sea_ice_thickness', 'sea_level_height_msl', 'sea_surface_temperature', 'sea_water_salinity', 'shortwave_radiation', 'showers', 'snow_density', 'snow_depth', 'snowfall_water_equivalent', 'soil_moisture_0_to_7cm', 'soil_moisture_100_to_255cm', 'soil_moisture_28_to_100cm', 'soil_moisture_7_to_28cm', 'soil_temperature_0_to_7cm', 'soil_temperature_100_to_255cm', 'soil_temperature_28_to_100cm', 'soil_temperature_7_to_28cm', 'surface_temperature', 'temperature_2m', 'temperature_2m_max', 'temperature_2m_min', 'total_column_integrated_water_vapour', 'visibility', 'wind_gusts_10m', 'wind_u_component_100m', 'wind_u_component_10m', 'wind_u_component_200m', 'wind_v_component_100m', 'wind_v_component_10m', 'wind_v_component_200m'] 
+   livelli: []
+
+ ecmwf_aifs025_single corsa 2026-12-22T12:00:00Z completa True scadenze 61 2026-12-22T12:00Z 2027-01-06T12:00Z 
+   ['cloud_cover', 'cloud_cover_high', 'cloud_cover_low', 'cloud_cover_mid', 'precipitation', 'pressure_msl', 'relative_humidity_2m', 'shortwave_radiation', 'showers', 'snowfall_water_equivalent', 'soil_moisture_0_to_7cm', 'soil_moisture_7_to_28cm', 'soil_temperature_0_to_7cm', 'soil_temperature_7_to_28cm', 'surface_temperature', 'temperature_2m', 'wind_u_component_100m', 'wind_u_component_10m', 'wind_v_component_100m', 'wind_v_component_10m'] 
+   livelli: [10, 50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 850, 925, 1000]
+
+ ncep_gfs013 corsa 2026-12-22T12:00:00Z completa True scadenze 209 2026-12-22T12:00Z 2027-01-07T12:00Z 
+   ['boundary_layer_height', 'cloud_cover', 'cloud_cover_high', 'cloud_cover_low', 'cloud_cover_mid', 'diffuse_radiation', 'latent_heat_flux', 'precipitation', 'relative_humidity_2m', 'sensible_heat_flux', 'shortwave_radiation', 'showers', 'snow_depth', 'snowfall_water_equivalent', 'soil_moisture_0_to_10cm', 'soil_moisture_100_to_200cm', 'soil_moisture_10_to_40cm', 'soil_moisture_40_to_100cm', 'soil_temperature_0_to_10cm', 'soil_temperature_100_to_200cm', 'soil_temperature_10_to_40cm', 'soil_temperature_40_to_100cm', 'surface_temperature', 'temperature_2m', 'total_column_integrated_water_vapour', 'uv_index', 'uv_index_clear_sky', 'wind_u_component_10m', 'wind_v_component_10m'] 
+   livelli: []
