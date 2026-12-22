@@ -32,7 +32,8 @@ export function segui(tempo, R, limiti, lat, lon, z, t, ore, dt = 60) {
 /** Colonna d'aria sopra un punto, dal suolo in su, con i valori della ricostruzione e, più in alto, del modello. */
 export function sondaggio(A, R, lat, lon, modello, aQuota, cima = 12000) {
   const h = R.h(lat, lon), L = [], o = {}; let z = h + 10; const top = A.G.zc[A.G.nz - 1];
-  while (z < cima) { if (z < top) { sonda(A, lat, lon, z, o); L.push({ z, T: o.T, q: o.q, p: o.p, u: o.u, v: o.v, w: o.w, th: o.th, conta: o.conta, Tm: aQuota(modello, z, 'T'), qm: aQuota(modello, z, 'q') }); } else { const T = aQuota(modello, z, 'T'), q = aQuota(modello, z, 'q'), p = aQuota(modello, z, 'p'); L.push({ z, T, q, p, u: aQuota(modello, z, 'u'), v: aQuota(modello, z, 'v'), w: 0, th: virtuale(theta(T, p), q), conta: 0, Tm: T, qm: q }); } z += z - h < 600 ? 40 : z < 4000 ? 100 : 250; }
+  // sopra i 4300 m le stazioni non contano: temperatura, vapore e vento direttamente dal modello, senza passare dalle celle
+  while (z < cima) { sonda(A, lat, lon, Math.min(z, top), o); const Tm = aQuota(modello, z, 'T'), qm = aQuota(modello, z, 'q'); if (z < 4300) L.push({ z, T: o.T, q: o.q, p: o.p, u: o.u, v: o.v, w: o.w, th: o.th, conta: o.conta, Tm, qm }); else { const p = aQuota(modello, z, 'p'); L.push({ z, T: Tm, q: qm, p, u: aQuota(modello, z, 'u'), v: aQuota(modello, z, 'v'), w: o.w, th: virtuale(theta(Tm, p), qm), conta: 0, Tm, qm }); } z += z - h < 600 ? 40 : z < 4000 ? 100 : 250; }
   for (const l of L) { l.ur = Math.min(100, umidita(l.T, l.q, l.p)); l.td = Math.min(l.T, rugiada(l.q, l.p)); } L.h = h; return L;
 }
 /** Strati stabili (dove la temperatura a parità di quota cresce in fretta): base, cima, salto. Il più forte sotto i 3000 m è il coperchio. */

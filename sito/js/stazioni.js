@@ -39,6 +39,6 @@ export function pulisci(grezze, adesso, R, pres, esclusi = {}) {
   }
   return st;
 }
-/** Lettura compatta da ricordare: { t, st: { id: [T, UR, PR, W, G, gradi] } } */
-export const ricorda = (st, t) => ({ t, st: Object.fromEntries(st.filter(s => s.T != null).map(s => [s.id, [s.T, s.UR, s.PR, s.W, s.G, s.gr]])) });
+/** Lettura compatta da ricordare: { t, st: { id: [T, UR, PR, W, G, gradi, minuto della misura] } } */
+export const ricorda = (st, t) => ({ t, st: Object.fromEntries(st.filter(s => s.T != null).map(s => [s.id, [s.T, s.UR, s.PR, s.W, s.G, s.gr, s.t ? Math.round(s.t / 6e4) : null]])) });
 export { mediana };

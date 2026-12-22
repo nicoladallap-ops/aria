@@ -7,7 +7,8 @@ import { Motore, REGIONE, ZONA, campi, correzioni, prepara, rms } from '../sito/
 import { sistema, FORMA } from '../sito/js/ricostruisci.js';
 import { nelModello } from '../sito/js/analisi.js';
 import { colonna, aQuota } from '../sito/js/sfondo.js';
-import { pulisci, daMeteo4, oraRoma, gradi } from '../sito/js/stazioni.js';
+import { pulisci, daMeteo4, oraRoma, gradi, ricorda } from '../sito/js/stazioni.js';
+import { cambi } from '../sito/js/fatti.js';
 import { sonda, segui, Tempo, bolla, coperchi, spintaPer } from '../sito/js/dinamica.js';
 import { scale, trame, quotaStrato } from '../sito/js/trame.js';
 import { impara, giudica, conNumero } from '../sito/js/qualita.js';
@@ -50,6 +51,9 @@ for (const [k, S] of casi.entries()) { const e = M.istante(S, usate.map(s => { c
   if (k === 3) { const p = M.punto(e, [], 45.45, 11.6); v('inversione fino a 600 m: il coperchio è lì', p.fatti.coperchio && p.fatti.coperchio.a > 450 && p.fatti.coperchio.a < 800 && p.fatti.coperchio.salto > 5, p.fatti.coperchio && `${p.fatti.coperchio.da.toFixed(0)}-${p.fatti.coperchio.a.toFixed(0)} m, +${p.fatti.coperchio.salto.toFixed(1)}`); } }
 v(`${tot} numeri, tutti validi`, !brutti.length, [...new Set(brutti)].slice(0, 6).join(' | '));
 { const t = trame(E.reg), G = E.reg.G, c = 60 * G.nx + 50, da = h => { const s = h >> 15 ? -1 : 1, e = h >> 10 & 31, m = h & 1023; return e ? s * (1 + m / 1024) * 2 ** (e - 15) : 0; }; let m = 0; for (const s of [5, 20, 43, 52]) { const z = quotaStrato(s), o = {}; sonda(E.reg, G.lat0 + 60 * G.dlat, G.lon0 + 50 * G.dlon, z, o); m = Math.max(m, Math.abs(da(t.b[(s * G.nx * G.ny + c) * 4 + 2]) - o.T)); } v('i colori sulla mappa sono i valori veri', m < .03, m.toFixed(3) + ' °C'); }
+// ---- cambi improvvisi: si confrontano le ore di misura, e un calo uguale dappertutto non è un cambio
+{ const O = 6e4, base = usate.slice(0, 60).map((s, i) => ({ ...s, id: 'c' + i, T: 5, UR: 80, PR: 1015, W: 5, G: 8, z: 200, p: 990, q: F.vapore(5, 80, 990), t: t0 })), prima = ricorda(base.map(s => ({ ...s, T: 5.8, t: t0 - 20 * O })), t0 - 12 * O), uno = base.map((s, i) => i === 7 ? { ...s, T: 2.6, G: 40, W: 22, q: F.vapore(2.6, 80, 990) } : s), c = cambi(uno, [prima], t0); v('un fronte su una stazione sola: segnato, con i minuti giusti', c.length === 1 && c[0].min === 20 && Math.abs(c[0].dT + 3.2) < 1e-9, c.map(x => `${x.dT.toFixed(1)} in ${x.min}`).join()); v('raffreddamento uguale per tutti: niente', !cambi(base.map(s => ({ ...s, T: 3.4, PR: 1016.4, q: F.vapore(3.4, 80, 990) })), [prima], t0).filter(x => x.peso > 1).length);
+  const alta = [...base, { ...base[0], id: 'su', z: 1016, T: -3.8, UR: 99, PR: 1016.1, W: 2, G: 3, t: t0 }], pa = ricorda([...base.map(s => ({ ...s, t: t0 - 20 * O })), { ...base[0], id: 'su', z: 1016, T: -1.5, UR: 99, PR: 1015, W: 5, G: 6, t: t0 - 20 * O }], t0 - 15 * O); v('in quota la pressione ridotta sale solo perché fa più freddo: non conta', !cambi(alta, [pa], t0).filter(x => x.peso > 1).length); }
 // ---- controllo qualità: cosa va escluso e cosa no
 { const O = 36e5, N = 120, giri = (g, atteso) => { let Q = null; for (let i = 0; i < N; i++) { const t = t0 + i * O, a = atteso(i); Q = impara(Q, [{ id: 'x', nome: 'x', t, T: 5 + 4 * Math.sin(i / 4), UR: 60 + 15 * Math.cos(i / 4), W: 8, gr: 0, ...g(i) }], [{ id: 'x', um: 3 * Math.sin(i / 3), vm: 3 * Math.cos(i / 3), Tm: 5 + 4 * Math.sin(i / 4), urm: 60 + 15 * Math.cos(i / 4), q: 4, eT: 0, eq_: 0, ...a }]); } return giudica(Q).x || {}; }, no = () => ({}), dir = i => ({ gr: (i * 47) % 360 });
   v('direzione bloccata a nord mentre il vento gira: esclusa', giri(() => ({ gr: 0 }), no).direzione === 'segna sempre nord'); v('vento di valle che si inverte tra giorno e notte: resta', !giri(i => ({ gr: i % 24 < 12 ? 0 : 180 }), no).direzione); v('direzione costante con vento atteso costante: resta', !giri(() => ({ gr: 0 }), () => ({ um: .3, vm: -4 })).direzione);

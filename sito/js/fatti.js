@@ -1,5 +1,5 @@
 // I numeri che servono per capire cosa fa l'aria in un punto o lungo una sezione. Solo valori: le parole le mette chi guarda.
-import { mediana } from './fisica.js';
+import { mediana, vapore } from './fisica.js';
 import { sonda, coperchi, bolla, spintaPer, richardson } from './dinamica.js';
 import { KM_LAT, kmLon } from './rilievo.js';
 export const dist = (a, b, c, d) => Math.hypot((a - c) * KM_LAT, (b - d) * kmLon(a));
@@ -31,11 +31,13 @@ export function fattiSezione(S, luoghi, sond) {
   const cp = []; for (let i = 6; i < nx - 6; i += 3) if (H[i] <= Math.min(...H.slice(Math.max(0, i - 18), i + 19)) + 15 && !cp.some(o => i - o.i < nx * .12)) { const c = coperchi(sond(i))[0]; if (c && c.salto > 1.8) cp.push({ i, da: c.da, a: c.a, salto: c.salto }); }
   return { creste: fc, coperchi: cp.sort((a, b) => b.salto - a.salto).slice(0, 4) };
 }
-/** Cambi improvvisi: ogni stazione confrontata con sé stessa 10-40 minuti prima. */
+/** Cambi improvvisi: ogni stazione confrontata con sé stessa 8-40 minuti prima (ora della misura, non della lettura), togliendo quello che succede dappertutto. */
 export function cambi(st, storia, adesso) {
-  const out = []; for (const s of st) { if (s.scarto || s.T == null) continue; let p = null, dt = 0; for (const h of storia) { const m = ((s.t || adesso) - h.t) / 6e4; if (m >= 8 && m <= 40 && h.st[s.id] && h.st[s.id][0] != null) { p = h.st[s.id]; dt = Math.round(m); if (m <= 22) break; } } if (!p) continue;
-    const dT = s.T - p[0], q0 = p[1] && s.p ? 622 * p[1] / 100 * 6.112 * Math.exp(17.67 * p[0] / (p[0] + 243.5)) / s.p : null, dq = q0 != null && s.q != null ? s.q - q0 : null, eq = s.q != null ? Math.max(.15, s.q * 2 / s.UR) : null, dP = p[2] > 800 && s.PR > 800 ? s.PR - p[2] : null, raf = s.G ?? s.W, forte = raf != null && raf >= 25 && raf >= 1.6 * Math.max(6, p[4] ?? p[3] ?? 0); let w = 0;
-    if (dT <= -2 && (forte || dP >= .6)) w = 3; else if (dT >= 1.5 && dq != null && dq <= -Math.max(.5, 2 * eq)) w = forte ? 3 : 2; else if (dq != null && Math.abs(dq) >= Math.max(.8, 3 * eq)) w = 1; if (w) out.push({ nome: s.nome, lat: s.lat, lon: s.lon, z: s.z, min: dt, dT, dq, raffica: forte ? raf : null, peso: w }); }
+  const v = []; for (const s of st) { if (s.scarto || s.T == null) continue; const t = (s.t || adesso) / 6e4; let p = null, min = 0; for (const h of storia) { const q = h.st[s.id]; if (!q || q[0] == null) continue; const m = t - (q[6] || h.t / 6e4); if (m >= 8 && m <= 40 && (!p || Math.abs(m - 20) < Math.abs(min - 20))) { p = q; min = Math.round(m); } } if (!p) continue;
+    const dT = s.T - p[0], q0 = p[1] && s.p ? vapore(p[0], p[1], s.p) : null, dq = q0 != null && s.q != null ? s.q - q0 : null, Tk = s.T + 273.15 + .00325 * s.z, dP = p[2] > 800 && s.PR > 800 ? s.PR - p[2] + s.PR * 9.80665 * s.z / (287.05 * Tk * Tk) * dT : null; v.push({ s, p, min, dT, dq, dP }); }   // la pressione è ridotta al mare: si toglie la parte che dipende solo dalla temperatura
+  const mT = mediana(v.map(x => x.dT)) || 0, mP = mediana(v.map(x => x.dP)) || 0, out = [];
+  for (const { s, p, min, dT, dq, dP } of v) { const eq = s.q != null && s.UR ? Math.max(.15, s.q * 2 / s.UR) : null, raf = s.G ?? s.W, forte = raf != null && raf >= 25 && raf >= 1.6 * Math.max(6, p[4] ?? p[3] ?? 0), a = dT - mT; let w = 0;
+    if (a <= -2 && (forte || dP - mP >= .6)) w = 3; else if (a >= 1.5 && dq != null && dq <= -Math.max(.5, 2 * eq)) w = forte ? 3 : 2; else if (dq != null && Math.abs(dq) >= Math.max(.8, 3 * eq)) w = 1; if (w) out.push({ nome: s.nome, lat: s.lat, lon: s.lon, z: s.z, min, dT, dq, raffica: forte ? raf : null, peso: w }); }
   return out.sort((a, b) => b.peso - a.peso || Math.abs(b.dT) - Math.abs(a.dT)).slice(0, 12);
 }
 export { mediana, sonda };
