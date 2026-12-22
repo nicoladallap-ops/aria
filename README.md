@@ -24,17 +24,17 @@ Non ci sono nomi di fenomeni: solo cosa fa l'aria e da quali numeri si capisce.
 
 ## Quanto fidarsi
 
-A ogni giro si nascondono le stazioni e si prova a indovinarle. Sera del 22 dicembre 2026, 564 stazioni, aria calma e umida:
+A ogni giro si nascondono le stazioni e si prova a indovinarle. Il 22 dicembre 2026 alle 21:33, con aria calma e umida:
 
 | Errore tipico | modello da solo | stazioni da sole | Aria |
 |---|---|---|---|
-| Temperatura | 1,5 °C | 1,2 °C | 1,1 °C |
-| Vapore | 0,67 g/kg | 0,38 g/kg | 0,37 g/kg |
-| Vento | 5,5 km/h | 4,5 km/h | 4,2 km/h |
+| Temperatura (562 stazioni) | 1,5 °C | 1,2 °C | 1,1 °C |
+| Vapore (509) | 0,65 g/kg | 0,37 g/kg | 0,36 g/kg |
+| Vento (270 ufficiali) | 5,8 km/h | 5,3 km/h | 4,8 km/h |
 
 Il numero aggiornato è nella pagina, la media di ogni giorno in `registro_errori.csv`.
 
-**Limiti.** Con vento debole il guadagno è piccolo: dire sempre "calma" sbaglierebbe di 4,5 km/h. L'adattamento del vento al terreno finora non ha migliorato né peggiorato la prova, ma è stato controllato solo con vento debole: le giornate ventose vengono messe da parte (`dati-prova`) per regolarlo su casi veri. Tra una stazione e l'altra e in quota è una ricostruzione, non una misura. Valli più strette di 500 m, raffiche e temporali singoli non ci stanno. Nebbia e nubi basse sono dedotte dall'umidità, non viste.
+**Limiti.** Con vento debole il guadagno è piccolo: dire sempre "calma" sbaglierebbe di 5,4 km/h. L'adattamento del vento al terreno finora non ha migliorato né peggiorato la prova, ma è stato controllato solo con vento debole: le giornate ventose vengono messe da parte (`dati-prova`) per regolarlo su casi veri. Tra una stazione e l'altra e in quota è una ricostruzione, non una misura. Valli più strette di 500 m, raffiche e temporali singoli non ci stanno. Nebbia e nubi basse sono dedotte dall'umidità, non viste.
 
 ## Com'è fatto
 
