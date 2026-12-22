@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Aria: stazioni in diretta in 3D</title>
-<meta name="description" content="Stazioni meteo in diretta, modello ICON-RUC e rilievo uniti in tre dimensioni: vento a ogni quota, sezioni, sondaggi e strada dell'aria tra le Alpi e la pianura.">
+<meta name="description" content="Stazioni meteo in diretta, modello ICON-RUC e rilievo uniti in tre dimensioni: vento a ogni quota, precipitazioni, quota neve, zone fredde e previsione a 24 ore tra le Alpi e la pianura.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 24 12 11l5 7 4-5 8 11z' fill='%2316262e'/%3E%3Cpath d='M2 10c7-6 12 3 18-1 4-3 8-1 10 1' fill='none' stroke='%231f6fd0' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fissi/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stile.css">
@@ -14,7 +14,7 @@
   <div id="velo"><p id="velotesto">Carico il rilievo</p></div>
   <header id="testa"><h1>Aria</h1><p id="stato" role="status"></p></header>
   <div id="comandi"><button id="traccia" class="pieno" aria-pressed="false">Sezione</button><button id="apridati" aria-expanded="false" aria-controls="dati">Dati</button></div>
-  <div id="tempo" role="group" aria-label="Ora mostrata"></div>
+  <div id="tempo" role="group" aria-label="Ora mostrata"><button id="adesso">Adesso</button><div id="linea"><input id="ore" type="range" min="-3" max="24" step="1" value="0" aria-label="Ore da adesso"><div id="tacche" aria-hidden="true"></div></div><output id="quando" for="ore"></output></div>
   <p id="aiuto" role="status" hidden></p>
   <fieldset id="quote"><legend>Quota</legend></fieldset>
   <div id="colori"><select id="colore" aria-label="Colore"></select><select id="quota" aria-label="Quota"></select><div id="legenda" class="legenda"></div></div>

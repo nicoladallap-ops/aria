@@ -1,4 +1,6 @@
 // Prove con soluzione nota, senza bisogno di dati: node prove/prova.mjs
+import { raffredda } from '../sito/js/dinamica.js';
+import { daDbz, inByte, daByte } from '../sito/js/pioggia.js';
 import fs from 'fs';
 import * as F from '../sito/js/fisica.js';
 import { Griglia, KM_LAT, kmLon } from '../sito/js/rilievo.js';
@@ -59,4 +61,9 @@ v(`${tot} numeri, tutti validi`, !brutti.length, [...new Set(brutti)].slice(0, 6
   v('direzione bloccata a nord mentre il vento gira: esclusa', giri(() => ({ gr: 0 }), no).direzione === 'segna sempre nord'); v('vento di valle che si inverte tra giorno e notte: resta', !giri(i => ({ gr: i % 24 < 12 ? 0 : 180 }), no).direzione); v('direzione costante con vento atteso costante: resta', !giri(() => ({ gr: 0 }), () => ({ um: .3, vm: -4 })).direzione);
   v('anemometro sempre a zero: escluso', giri(() => ({ W: 0, gr: null }), no).vento === 'sempre a zero'); v('cima con vento atteso e anemometro a zero (ghiaccio): esclusa in poche ore, in valle no', (() => { const f = esp => { let Q = null; for (let i = 0; i < 8; i++) Q = impara(Q, [{ id: 'x', nome: 'x', t: t0 + i * O, T: -9 + i, UR: 70 + i, W: 0, gr: null }], [{ id: 'x', um: 3, vm: -2, Tm: -9, urm: 70, esposta: esp }]); return giudica(Q).x?.vento; }; return /a zero da 7 ore/.test(f(true)) && !f(false); })()); v('calma vera: resta', !giri(() => ({ W: 0, gr: null }), () => ({ um: .2, vm: .3 })).vento); v('temperatura ferma: esclusa', /ferma/.test(giri(i => ({ ...dir(i), T: i > 100 ? 7.1 : 5 + i % 7 }), no).T || '')); v('nebbia al 100 % per giorni: resta', !giri(i => ({ ...dir(i), UR: 100 }), no).UR);
   v('sensore sempre 4 °C più caldo: escluso', /\+4,0/.test(giri(dir, i => ({ eT: 4 + .4 * Math.sin(i) })).T || '')); v('conca che tiene il freddo di notte: resta', !giri(dir, i => ({ eT: i % 24 < 14 ? -7 : -.5 })).T); { const m = giudica(null, conNumero({ marcellise: { direzione: 'segna sempre nord' } }, [['12', 'Verona'], ['694', 'Marcellise']])), s = pulisci([{ id: '694', nome: 'Marcellise', lat: 45.4636, lon: 11.0964, z: 330, T: 6, UR: 80, W: 9, gr: 0, t: t0 }], t0, null, () => 980, m)[0]; v('Marcellise: via la direzione, restano velocità, temperatura e umidità', s.gr === null && !s.vento && s.u === undefined && s.W === 9 && s.T === 6 && s.UR === 80); } }
+// ---- zone fredde
+{ const f = (la, lo) => R.fredda(la, lo), q = { T: 2, q: 4.2, p: 950, th: 279 }; v('zone fredde: piana del Cansiglio molto fredda, Monte Verena no', f(46.075, 12.407) < -6 && f(45.930, 11.413) > 1); v('conca riconosciuta anche senza nome', M.raccoglie({ lat: 46.075, lon: 12.407, zf: f(46.075, 12.407) }) && !M.raccoglie({ lat: 45.930, lon: 11.413, zf: 4 }));
+  raffredda(q, -6, 0); v('aria raffreddata: la temperatura scende e il vapore in più si deposita', Math.abs(q.T + 4) < .01 && Math.abs(F.umidita(q.T, q.q, q.p) - 100) < 1); }
+// ---- radar e precipitazioni
+v('radar: 40 dBZ sono circa 11,5 mm/h, sotto 10 dBZ niente', Math.abs(daDbz(40) - 11.5) < .3 && daDbz(8) === 0); v('precipitazione in un byte: errore sotto il 5 % a 2 mm/h', Math.abs(daByte(inByte(2)) - 2) < .1);
 console.log(`\n${ok} giuste, ${ko} sbagliate`); process.exit(ko ? 1 : 0);

@@ -1,6 +1,7 @@
 // Giro su GitHub dopo lo scaricamento del modello: fotografa le stazioni, controlla gli errori nascondendole, scrive l'indice.
 // node preparazione/giro.mjs
 import fs from 'fs';
+import zlib from 'zlib';
 import { Motore, ZONA, prepara, correzioni, campi, ventoA10, rms } from '../sito/js/motore.js';
 import { daMeteo4 } from '../sito/js/stazioni.js';
 import { impara, giudica, conNumero, rapporti } from '../sito/js/qualita.js';
@@ -24,6 +25,14 @@ if (g && quote && sfondi.length) try {
   const n2 = x => +x.toFixed(3), riga = { v: 2, t: T0, corsa: S.corsa, n: [e.T.n, e.q.n, e.V.n], T: [e.T.modello, e.T.stazioni, e.T.noi].map(n2), q: [e.q.modello, e.q.stazioni, e.q.noi].map(n2), V: [e.V.modello, e.V.stazioni, e.V.noi, e.V.calma, 3.6 * rms(C.oi), 3.6 * rms(C.flusso)].map(n2) }; storico = storico.filter(r => r.v === 2 && T0 - r.t < 8 * 864e5 && T0 - r.t > 15 * 6e4).concat(riga); console.log('controllo', JSON.stringify(riga));
 } catch (e) { console.log('controllo non riuscito:', e.stack || e); }
 fs.writeFileSync(D + 'storico.json', JSON.stringify(storico)); if (qual) fs.writeFileSync(D + 'qualita.json', JSON.stringify(qual)); console.log('stazioni con dati esclusi:', JSON.stringify(esclusi));
+// ---- quota neve e precipitazioni: le stesse della mappa della neve (sei modelli pesati con i loro errori), ridotte a quello che serve qui
+const NEVE = 'https://nicoladallap-ops.github.io/neve-nord-italia/neve_dati.json'; let neve = null;
+try {
+  const r = await fetch(NEVE, { signal: AbortSignal.timeout(60000) }); if (!r.ok) throw new Error(r.status); const d = await r.json(), b = x => x ? Buffer.from(x, 'base64') : null, N = d.griglia.nx * d.griglia.ny, ore = d.ore.map(o => Date.parse(o.utc)), C = { lim: b(d.campi.lim.misto), prec: b(d.campi.prec), inc: b(d.campi.incertezza), cat: b(d.fen?.cat) };
+  const quali = ore.map((t, i) => i).filter(i => ore[i] > T0 - 4 * 36e5 && ore[i] < T0 + 27 * 36e5); if (!quali.length || C.lim.length !== N * ore.length || C.prec.length !== N * ore.length) throw new Error('formato inatteso');
+  const pezzi = [], campi = []; for (const [nome, v] of Object.entries(C)) if (v?.length === N * ore.length) { campi.push(nome); for (const i of quali) { const a = v.subarray(i * N, (i + 1) * N), e = Buffer.alloc(N); for (let j = 0; j < d.griglia.ny; j++) for (let k = 0; k < d.griglia.nx; k++) { const q = j * d.griglia.nx + k, s = k ? a[q - 1] : 0, u = j ? a[q - d.griglia.nx] : 0, su = k && j ? a[q - d.griglia.nx - 1] : 0; e[q] = a[q] - s - u + su & 255; } pezzi.push(e); } }
+  const t = Buffer.from(JSON.stringify({ tipo: 'neve', creato: Date.parse(d.creato), griglia: d.griglia, ore: quali.map(i => ore[i]), campi, modelli: d.modelli.map(m => [m.nome, m.corsa_testo]) })), l = Buffer.alloc(4); l.writeUInt32LE(t.length); fs.writeFileSync(D + 'neve.bin', zlib.gzipSync(Buffer.concat([l, t, ...pezzi]), { level: 9 })); neve = { creato: Date.parse(d.creato), modelli: d.modelli.map(m => m.nome) }; console.log('neve e precipitazioni:', quali.length, 'ore,', fs.statSync(D + 'neve.bin').size >> 10, 'kB, calcolate', d.creato);
+} catch (e) { console.log('mappa della neve non letta:', String(e.message || e)); if (fs.existsSync(D + 'neve.bin')) neve = { vecchia: true }; }
 const ult = storico.filter(r => T0 - r.t < 24.5 * 36e5), m = (c, i) => +Math.sqrt(ult.reduce((s, r) => s + r[c][i] ** 2, 0) / ult.length).toFixed(3), verifica = ult.length ? { ore: Math.max(1, Math.round((T0 - ult[0].t) / 36e5)), giri: ult.length, ...Object.fromEntries(['T', 'q', 'V'].map(c => [c, { modello: m(c, 0), stazioni: m(c, 1), noi: m(c, 2) }])) } : null;
-const ist = fs.readdirSync(D + 'stazioni').filter(f => /^\d{12}\.json$/.test(f)).map(f => f.slice(0, 12)).sort(); fs.writeFileSync(D + 'indice.json', JSON.stringify({ aggiornato: new Date(T0).toISOString(), quote: 'sfondo/' + quote, sfondi, istantanee: ist, verifica, esclusi, rapporti: rapporti(qual) })); console.log('indice:', sfondi.length, 'ore di modello,', ist.length, 'istantanee', JSON.stringify(verifica));
+const ist = fs.readdirSync(D + 'stazioni').filter(f => /^\d{12}\.json$/.test(f)).map(f => f.slice(0, 12)).sort(); fs.writeFileSync(D + 'indice.json', JSON.stringify({ aggiornato: new Date(T0).toISOString(), quote: 'sfondo/' + quote, sfondi, istantanee: ist, verifica, esclusi, rapporti: rapporti(qual), neve })); console.log('indice:', sfondi.length, 'ore di modello,', ist.length, 'istantanee', JSON.stringify(verifica));
 if (!sfondi.length || !quote) process.exit(1);
