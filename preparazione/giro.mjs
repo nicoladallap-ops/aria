@@ -1,0 +1,26 @@
+// Giro su GitHub dopo lo scaricamento del modello: fotografa le stazioni, controlla gli errori nascondendole, scrive l'indice.
+// node preparazione/giro.mjs
+import fs from 'fs';
+import { Motore, ZONA, prepara, correzioni, campi, ventoA10, rms } from '../sito/js/motore.js';
+import { daMeteo4 } from '../sito/js/stazioni.js';
+const D = new URL('../sito/dati/', import.meta.url).pathname, F = new URL('../sito/fissi/', import.meta.url).pathname, T0 = Date.now(), ab = f => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, chi = t => new Date(t).toISOString().replace(/\D/g, '').slice(0, 12);
+const FONTI = ['https://www.meteo4.com/stazioni/rete/MappaLeaflet/online_json.json', 'https://meteo4-proxy.paolo-pao71.workers.dev/'], ORE_ISTANTANEE = 5, FOLD = 5;
+fs.mkdirSync(D + 'stazioni', { recursive: true }); fs.mkdirSync(D + 'sfondo', { recursive: true });
+async function leggi() { for (const u of FONTI) for (let k = 0; k < 2; k++) try { const r = await fetch(u, { signal: AbortSignal.timeout(40000), headers: { 'user-agent': 'aria-3d (un giro ogni mezz\'ora)' } }); if (!r.ok) throw new Error(r.status); const g = daMeteo4(await r.json(), ZONA); if (g.length > 40) return g; } catch (e) { console.log('stazioni:', u, String(e.message || e)); } return null; }
+const g = await leggi(); if (g) { fs.writeFileSync(`${D}stazioni/${chi(T0)}.json`, JSON.stringify({ t: T0, st: g })); console.log('istantanea:', g.length, 'stazioni'); }
+for (const f of fs.readdirSync(D + 'stazioni')) { const k = f.slice(0, 12), t = Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), +k.slice(8, 10), +k.slice(10, 12)); if (T0 - t > ORE_ISTANTANEE * 36e5) fs.unlinkSync(D + 'stazioni/' + f); }
+const sfondi = fs.readdirSync(D + 'sfondo').filter(f => /^\d{10}\.bin$/.test(f)).map(f => f.slice(0, 10)).sort(), q = fs.readdirSync(D + 'sfondo').filter(f => f.startsWith('quote_')).sort(); const quote = q.find(f => f.includes('ruc')) || q[0];
+// ---- controllo: un quinto delle stazioni nascosto alla volta, con tutto il calcolo rifatto
+let storico = []; try { storico = JSON.parse(fs.readFileSync(D + 'storico.json')); } catch (e) { /* prima volta */ }
+if (g && quote && sfondi.length) try {
+  const M = await Motore.crea(ab(F + 'terreno.bin'), JSON.parse(fs.readFileSync(F + 'luoghi.json'))); await M.quote(ab(D + 'sfondo/' + quote)); const S = await M.sfondo(T0, k => ab(`${D}sfondo/${k}.bin`), sfondi); if (!S) throw new Error('sfondo troppo vecchio');
+  const E = M.istante(S, g, T0), e = M.errori(E), st = E.st.filter(s => !s.scarto), km = (a, b) => Math.hypot((a.lat - b.lat) * 111.2, (a.lon - b.lon) * 77.4), C = { oi: [], flusso: [], T: [], q: [], V: [] };
+  const vicine = (l, s, f) => { let w = 0, r = 0, v = 0; for (const x of l) if (x !== s) { const d = km(s, x); if (d > 60) continue; const k = 1 / (d * d + 4) * Math.exp(-Math.abs(x.z - s.z) / 300), y = f(x, s); w += k; r += k * y[0]; v += k * (y[1] || 0); } return w ? [r / w, v / w] : null; };
+  const lT = st.filter(s => s.T != null), lq = st.filter(s => s.q != null), lV = st.filter(s => s.vento && !s.conca); for (const s of lT) { const r = vicine(lT, s, (x, a) => [x.T + .0065 * (x.z - a.z)]); if (r) C.T.push(s.T - r[0]); } for (const s of lq) { const r = vicine(lq, s, x => [x.q]); if (r) C.q.push(s.q - r[0]); } for (const s of lV) { const r = vicine(lV, s, x => [x.u, x.v]); if (r) C.V.push(Math.hypot(s.u - r[0], s.v - r[1])); }
+  for (let f = 0; f < FOLD; f++) { const via = lV.filter((_, i) => i % FOLD === f), sv = new Set(via), sis = prepara(st.filter(s => !sv.has(s)), S, M.perc), K = correzioni(S, M.G, M.perc, sis), a = campi(S, M.G, K, M.fl, { senzaFlusso: true }), b = campi(S, M.G, K, M.fl); for (const s of via) { const x = ventoA10(a, M.G, s.lat, s.lon, s.z), y = ventoA10(b, M.G, s.lat, s.lon, s.z); C.oi.push(Math.hypot(s.u - x[0], s.v - x[1])); C.flusso.push(Math.hypot(s.u - y[0], s.v - y[1])); } }
+  const n2 = x => +x.toFixed(3), riga = { t: T0, corsa: S.corsa, n: [e.T.n, e.q.n, e.V.n], T: [e.T.modello, rms(C.T), e.T.noi].map(n2), q: [e.q.modello, rms(C.q), e.q.noi].map(n2), V: [e.V.modello, 3.6 * rms(C.V), e.V.noi, e.V.calma, 3.6 * rms(C.oi), 3.6 * rms(C.flusso)].map(n2) }; storico = storico.filter(r => T0 - r.t < 8 * 864e5 && T0 - r.t > 15 * 6e4).concat(riga); console.log('controllo', JSON.stringify(riga));
+} catch (e) { console.log('controllo non riuscito:', e.stack || e); }
+fs.writeFileSync(D + 'storico.json', JSON.stringify(storico));
+const ult = storico.filter(r => T0 - r.t < 24.5 * 36e5), m = (c, i) => +Math.sqrt(ult.reduce((s, r) => s + r[c][i] ** 2, 0) / ult.length).toFixed(3), verifica = ult.length ? { ore: Math.max(1, Math.round((T0 - ult[0].t) / 36e5)), giri: ult.length, ...Object.fromEntries(['T', 'q', 'V'].map(c => [c, { modello: m(c, 0), stazioni: m(c, 1), noi: m(c, 2) }])) } : null;
+const ist = fs.readdirSync(D + 'stazioni').filter(f => /^\d{12}\.json$/.test(f)).map(f => f.slice(0, 12)).sort(); fs.writeFileSync(D + 'indice.json', JSON.stringify({ aggiornato: new Date(T0).toISOString(), quote: 'sfondo/' + quote, sfondi, istantanee: ist, verifica })); console.log('indice:', sfondi.length, 'ore di modello,', ist.length, 'istantanee', JSON.stringify(verifica));
+if (!sfondi.length || !quote) process.exit(1);

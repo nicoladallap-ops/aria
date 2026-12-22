@@ -35,7 +35,7 @@ function correggiColonna(Y, perc, x, y, nz, zc, th, out, o) {
     for (let i = 0; i < Y.n; i++) { const P = Y.P[i]; if (!P) continue; if (x < P.i0 || y < P.j0 || x > P.i0 + P.nx - 1 || y > P.j0 + P.ny - 1) continue; if (!interp(P, perc.peso(P, L), x, y, o) || o[2] < .02) continue; const s = Y.st[i];
       for (let k = 0; k < nz; k++) { const dz = zc[k] - s.z; if (dz > lim) break; if (dz < -lim) continue; const dt = th[k] - s.thm, e = dz * dz * iz + dt * dt * it; if (e > 6) continue; const v = s2 * barriere(o, dz > 0 ? dz : 0, Hb) * Math.exp(-e); for (let q = 0; q < m; q++) out[q][k] += v * Y.r[q].x[i]; } } }
 }
-const sfuma = z => z < 2600 ? 1 : z > 4200 ? 0 : (4200 - z) / 1600, PASSO = 2;
+const sfuma = z => z < 1700 ? 1 : z > 3200 ? 0 : (3200 - z) / 1500, PASSO = 2;
 /** Campo delle correzioni in 3D, un punto ogni due della griglia grossa (varia lentamente): serve sia per la regione sia per il dettaglio. */
 export function correzioni(S, G0, perc, sis) {
   const nx = Math.ceil((G0.nx - 1) / PASSO) + 1, ny = Math.ceil((G0.ny - 1) / PASSO) + 1, nz = G0.nz, n = nx * ny * nz, C = { nx, ny, nz, G0, dT: new Float32Array(n), dq: new Float32Array(n), du: new Float32Array(n), dv: new Float32Array(n), conta: new Float32Array(n), tend: { T: sis.T.tend[0], q: sis.q.tend[0], u: sis.V.tend[0], v: sis.V.tend[1] } };

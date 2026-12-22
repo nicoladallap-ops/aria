@@ -167,12 +167,15 @@ def principale(ore_avanti=3, ore_tenute=6):
         if corsa: modello = m; break
     if not corsa: print("nessuna corsa utile: tengo lo sfondo che c'e'"); return 1
     inizio = datetime.strptime(corsa, "%Y-%m-%dT%H").replace(tzinfo=timezone.utc); print("modello", modello, "corsa", corsa)
+    segno = cartella / "ultima_corsa.txt"; mancano = [h for h in range(ore_avanti) if not (USCITA / f"{adesso + timedelta(hours=h):%Y%m%d%H}.bin").exists()]
+    if segno.exists() and segno.read_text() == f"{modello} {corsa}" and not mancano: print("già scaricata"); return 0
     gr = Griglia(modello, corsa, cartella); liv, z = quote_livelli(modello, corsa, gr, cartella); t0 = time.time()
     da = max(0, int((adesso - inizio).total_seconds() // 3600))                       # dall'ora in corso in avanti
     for passo in range(da, da + ore_avanti + 1):
         try: una_ora(modello, corsa, passo, gr, liv, z)
         except FileNotFoundError as e: print("  manca", e)
     print(f"  scaricato in {time.time() - t0:.0f} s")
+    cartella.mkdir(parents=True, exist_ok=True); segno.write_text(f"{modello} {corsa}")
     for f in USCITA.glob("??????????.bin"):
         if datetime.strptime(f.stem, "%Y%m%d%H").replace(tzinfo=timezone.utc) < adesso - timedelta(hours=ore_tenute + 1): f.unlink()
     return 0
