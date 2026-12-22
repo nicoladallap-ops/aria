@@ -1,4 +1,4 @@
 set -x
 mkdir -p uscita
-python studio/arpav3.py | tee uscita/arpav3.txt
+python studio/ripasso24.py 2>&1 | tee uscita/ripasso24.txt
 ls -la uscita
