@@ -158,7 +158,7 @@ def ultima_corsa(modello, passi, adesso, eta_max):
     return None
 
 
-def principale(ore_avanti=3, ore_tenute=6):
+def principale(ore_avanti=4, ore_tenute=6):
     adesso = datetime.now(timezone.utc); cartella = Path(os.environ.get("ARIA_CACHE", USCITA.parent.parent.parent / "cache")); USCITA.mkdir(parents=True, exist_ok=True)
     corsa = modello = None
     for m, eta in (("icon-d2-ruc", 4), ("icon-d2", 12)):
@@ -167,11 +167,13 @@ def principale(ore_avanti=3, ore_tenute=6):
         if corsa: modello = m; break
     if not corsa: print("nessuna corsa utile: tengo lo sfondo che c'e'"); return 1
     inizio = datetime.strptime(corsa, "%Y-%m-%dT%H").replace(tzinfo=timezone.utc); print("modello", modello, "corsa", corsa)
-    segno = cartella / "ultima_corsa.txt"; mancano = [h for h in range(ore_avanti) if not (USCITA / f"{adesso + timedelta(hours=h):%Y%m%d%H}.bin").exists()]
+    segno = cartella / "ultima_corsa.txt"; mancano = [h for h in range(ore_avanti + 1) if not (USCITA / f"{adesso + timedelta(hours=h):%Y%m%d%H}.bin").exists()]
     if segno.exists() and segno.read_text() == f"{modello} {corsa}" and not mancano: print("già scaricata"); return 0
     gr = Griglia(modello, corsa, cartella); liv, z = quote_livelli(modello, corsa, gr, cartella); t0 = time.time()
     da = max(0, int((adesso - inizio).total_seconds() // 3600))                       # dall'ora in corso in avanti
     for passo in range(da, da + ore_avanti + 1):
+        # l'ora in corso e la prossima si rinfrescano a ogni corsa; le altre si scaricano solo se mancano
+        if passo > da + 1 and (USCITA / f"{inizio + timedelta(hours=passo):%Y%m%d%H}.bin").exists(): continue
         try: una_ora(modello, corsa, passo, gr, liv, z)
         except FileNotFoundError as e: print("  manca", e)
     print(f"  scaricato in {time.time() - t0:.0f} s")

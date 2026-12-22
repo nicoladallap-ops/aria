@@ -23,11 +23,11 @@ export class Percorsi {
   }
   /** exp(−distanza/L) sui tre cammini, nella finestra attorno alla stazione. */
   peso(P, L) {
-    let E = P.E.get(L); if (E) return E; const G = this.G, kx = G.dx[Math.round(P.y)] / 1000, ky = G.dy / 1000; E = P.l.map(D => { const e = new Float32Array(D.length); for (let p = 0; p < D.length; p++) if (D[p] !== 65535) { const i = p % P.nx, j = (p - i) / P.nx, r = Math.hypot((i + P.i0 - P.x) * kx, (j + P.j0 - P.y) * ky); e[p] = Math.exp(-Math.max(r, D[p] * .096 - 1.5) / L); } return e; });
-    if (P.E.size > 3) P.E.clear(); P.E.set(L, E); return E;
+    let E = P.E.get(L); if (E) return E; const G = this.G, kx = G.dx[Math.round(P.y)] / 1000, ky = G.dy / 1000; E = P.l.map(D => { const e = new Uint8Array(D.length); for (let p = 0; p < D.length; p++) if (D[p] !== 65535) { const i = p % P.nx, j = (p - i) / P.nx, r = Math.hypot((i + P.i0 - P.x) * kx, (j + P.j0 - P.y) * ky); e[p] = 255 * Math.exp(-Math.max(r, D[p] * .096 - 1.5) / L) + .5; } return e; });
+    if (P.E.size > 4) P.E.clear(); P.E.set(L, E); return E;
   }
 }
-const interp = (P, E, x, y, o) => { const a = x - P.i0, b = y - P.j0; if (a < 0 || b < 0 || a > P.nx - 1 || b > P.ny - 1) { o[0] = o[1] = o[2] = 0; return false; } const i = Math.min(P.nx - 2, a | 0), j = Math.min(P.ny - 2, b | 0), u = a - i, v = b - j, k = j * P.nx + i; for (let m = 0; m < 3; m++) { const e = E[m]; o[m] = (e[k] * (1 - u) + e[k + 1] * u) * (1 - v) + (e[k + P.nx] * (1 - u) + e[k + P.nx + 1] * u) * v; } return o[2] > 0; };
+const interp = (P, E, x, y, o) => { const a = x - P.i0, b = y - P.j0; if (a < 0 || b < 0 || a > P.nx - 1 || b > P.ny - 1) { o[0] = o[1] = o[2] = 0; return false; } const i = Math.min(P.nx - 2, a | 0), j = Math.min(P.ny - 2, b | 0), u = a - i, v = b - j, k = j * P.nx + i; for (let m = 0; m < 3; m++) { const e = E[m]; o[m] = ((e[k] * (1 - u) + e[k + 1] * u) * (1 - v) + (e[k + P.nx] * (1 - u) + e[k + P.nx + 1] * u) * v) / 255; } return o[2] > 0; };
 
 /** Risolve (K + R) x = d. Ritorna i pesi e l'errore che ogni stazione avrebbe se fosse nascosta (senza rifare i conti una per una). */
 export function risolvi(K, n, so2, D) {
