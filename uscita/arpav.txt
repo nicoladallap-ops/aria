@@ -1,0 +1,20 @@
+
+### https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo/ultimi_anni 200 337234 text/html; charset=utf-8
+94
+['/dati-ambientali', '/dati-ambientali/app-arpav', '/dati-ambientali/bollettini', '/dati-ambientali/dati-in-diretta', '/dati-ambientali/dati-storici', '/dati-ambientali/dati-storici/meteo-idro-nivo', '/dati-ambientali/dispenser-dati', '/dati-ambientali/geoportale', '/dati-ambientali/indicatori-ambientali', '/dati-ambientali/le-infografiche', '/dati-ambientali/open-data', '/dati-ambientali/rapporti-regionali-annuali', '/temi-ambientali/agrometeo', '/temi-ambientali/meteo', 'https://api.whatsapp.com/send?phone=&amp;text=https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo/ultimi_anni', 'https://t.me/share/url?url=https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo/ultimi_anni&amp;text=Dati meteorologici ultimi anni', 'https://twitter.com/intent/tweet?url=https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo/ultimi_anni', 'https://www.facebook.com/sharer/sharer.php?u=https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo/ultimi_anni', 'https://www.linkedin.com/shareArticle?mini=true&amp;url=https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo/ultimi_anni&amp;title=https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo/ultimi_anni', 'mailto:?subject=Dati meteorologici ultimi anni&amp;body=https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo/ultimi_anni']
+['http://www.w3.org/2000/svg', 'https://api.whatsapp.com/send?phone=&amp;text=https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo/ultimi_anni', 'https://schema.org', 'https://t.me/share/url?url=https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo/ultimi_anni&amp;text=Dati', 'https://twitter.com/intent/tweet?url=https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo/ultimi_anni', 'https://www.arpa.veneto.it/dati-ambientali', 'https://www.arpa.veneto.it/dati-ambientali/dati-storici', 'https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo', 'https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo/ultimi_anni', 'https://www.facebook.com/sharer/sharer.php?u=https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo/ultimi_anni', 'https://www.linkedin.com/shareArticle?mini=true&amp;url=https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo/ultimi_anni&amp;title=https://www.arpa.veneto.it/dati-ambientali/dati-storici/meteo-idro-nivo/ultimi_anni', 'https://www.snpambiente.it/']
+
+### https://www.arpa.veneto.it/bollettini/meteo60gg/Staz_123.htm ConnectionError HTTPSConnectionPool(host='wwwold.arpa.veneto.it', port=443): Max retries exceeded with url: /bollettini/meteo60gg/Staz_123.htm (Caused by NameResolutionError("H
+
+
+### https://www.arpa.veneto.it/bollettini/meteo60gg/Mappa_TEMP.htm ConnectionError HTTPSConnectionPool(host='wwwold.arpa.veneto.it', port=443): Max retries exceeded with url: /bollettini/meteo60gg/Mappa_TEMP.htm (Caused by NameResolutionError(
+
+
+### https://api.arpa.veneto.it/REST/v1/meteo_storici_tabella?anno=2026&codicestaz=123 400 83 application/json
+{"success":false,"message":"Requested param: b'codseq' not present in the request"}
+
+### https://api.arpa.veneto.it/REST/v1/meteo_storici?codicestaz=123&anno=2026 400 84 application/json
+{"success":false,"message":"Requested param: b'coordcd' not present in the request"}
+
+### https://api.arpa.veneto.it/REST/v1/ 200 2 application/json
+{}
