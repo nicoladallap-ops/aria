@@ -103,17 +103,36 @@ def meteo4():
         except (ValueError, KeyError) as e: print("meteo4", u, e)
     return {}
 
+def ventose(files, soglia=3.0):
+    """Ore delle ultime 24 in cui almeno una stazione ufficiale su cinque supera la soglia (m/s): sono quelle utili per imparare il vento."""
+    v = {}
+    for f in files:
+        for s in json.loads(f.read_text()).values():
+            for t, o in s["oss"].items():
+                if not t.endswith(":00Z"): continue
+                w = o.get("wind10m.speed_value", o.get("WG")); w = json.loads(o["12"]).get("VELOCITA") if w is None and isinstance(o.get("12"), str) else w
+                if w is not None: v.setdefault(t, []).append(w)
+    return sorted(t for t, l in v.items() if len(l) > 60 and sorted(l)[int(.8 * len(l))] >= soglia)
+
 if __name__ == "__main__":
     adesso = datetime.now(timezone.utc)
+    if "--ventose" in sys.argv: OUT = OUT / f"{adesso:%Y%m%d}"; OUT.mkdir(parents=True, exist_ok=True)
     for f, n in ((meteo4, "meteo4"), (meteotrentino, "mt"), (bolzano, "bz"), (arpav, "arpav")):
         try: d = f()
         except Exception as e: print(n, "errore", type(e).__name__, e); continue
         (OUT / f"{n}_{adesso:%Y%m%d%H%M}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":"))); print(n, len(d))
     if "--solo-stazioni" in sys.argv: sys.exit()
+    scelte = None
+    if "--ventose" in sys.argv:
+        scelte = ventose([f for f in OUT.glob("*.json") if f.name.split("_")[0] in ("mt", "bz", "arpav") and "codici" not in f.name]); print("ore ventose:", scelte)
+        if len(scelte) < 3:
+            import shutil; shutil.rmtree(OUT); print("giornata calma: non serve tenerla"); sys.exit()
+        scelte = set(scelte[:: max(1, len(scelte) // 9)])
     S.USCITA = OUT / "sfondo"; S.USCITA.mkdir(exist_ok=True); cart = Path("cache"); m = "icon-d2-ruc"; tutte = S.corse(m, "V_10M"); print("corse RUC", len(tutte), tutte[0], tutte[-1])
     gr = S.Griglia(m, tutte[-2], cart); liv, z = S.quote_livelli(m, tutte[-2], gr, cart); print("livelli", liv, [round(float(x.mean())) for x in z])
     ogni = int(os.environ.get("OGNI", "1"))
     for c in tutte[-2::-ogni]:
+        if scelte is not None and (datetime.strptime(c, "%Y-%m-%dT%H") + timedelta(hours=1)).strftime("%Y-%m-%dT%H:00Z") not in scelte: continue
         t = time.time()
         try: S.una_ora(m, c, 1, gr, liv, z); print("   ", round(time.time() - t), "s")
         except Exception as e: print("  corsa", c, type(e).__name__, e)

@@ -25,24 +25,22 @@ export function sistema(st, perc, F, D, dir = null) {
   const tend = r.map(({ x }) => { let s0 = 0, sz = 0, sd = 0, su = 0, sv = 0; for (let i = 0; i < n; i++) { s0 += x[i]; sz += x[i] * a[i]; sd += x[i] * b[i]; su += x[i] * (st[i].um || 0); sv += x[i] * (st[i].vm || 0); } return { c0: c0 * s0, cz: cz * sz, cd: cd * sd, bu: cb * su, bv: cb * sv }; });
   return { st, P, F, r, tend, n };
 }
-const uno = F => F.sc.reduce((a, s) => a + s[0] ** 2, 0) + (F.c0 || 0) ** 2;
-/** Quanto contano le stazioni (0-1) si ottiene fingendo che tutte correggano di uno. */
 
 /** Correzioni in una colonna d'aria a tutte le quote della griglia. out[m][k] per ogni vettore di pesi m. */
-function correggiColonna(Y, perc, x, y, nz, zc, th, out, o) {
-  const m = Y.r.length; for (const v of out) v.fill(0);
-  for (const [sg, L, Zc, Th, Hb] of Y.F.sc) { const iz = 1 / (2 * Zc * Zc), it = 1 / (2 * Th * Th), s2 = sg * sg, lim = 3.2 * Zc;
+function correggiColonna(Y, perc, x, y, nz, zc, th, out, o, vicino = null) {
+  const m = Y.r.length; for (const v of out) v.fill(0); if (vicino) vicino.fill(0); let primo = true;
+  for (const [sg, L, Zc, Th, Hb] of Y.F.sc) { const conta = vicino && primo; primo = false; const iz = 1 / (2 * Zc * Zc), it = 1 / (2 * Th * Th), s2 = sg * sg, lim = 3.2 * Zc;
     for (let i = 0; i < Y.n; i++) { const P = Y.P[i]; if (!P) continue; if (x < P.i0 || y < P.j0 || x > P.i0 + P.nx - 1 || y > P.j0 + P.ny - 1) continue; if (!interp(P, perc.peso(P, L), x, y, o) || o[2] < .02) continue; const s = Y.st[i];
-      for (let k = 0; k < nz; k++) { const dz = zc[k] - s.z; if (dz > lim) break; if (dz < -lim) continue; const dt = th[k] - s.thm, e = dz * dz * iz + dt * dt * it; if (e > 6) continue; const v = s2 * barriere(o, dz > 0 ? dz : 0, Hb) * Math.exp(-e); for (let q = 0; q < m; q++) out[q][k] += v * Y.r[q].x[i]; } } }
+      for (let k = 0; k < nz; k++) { const dz = zc[k] - s.z; if (dz > lim) break; if (dz < -lim) continue; const dt = th[k] - s.thm, e = dz * dz * iz + dt * dt * it; if (e > 6) continue; const h = barriere(o, dz > 0 ? dz : 0, Hb) * Math.exp(-e), v = s2 * h; if (conta) vicino[k] += h; for (let q = 0; q < m; q++) out[q][k] += v * Y.r[q].x[i]; } } }
 }
 const sfuma = z => z < 1700 ? 1 : z > 3200 ? 0 : (3200 - z) / 1500, PASSO = 2;
 /** Campo delle correzioni in 3D, un punto ogni due della griglia grossa (varia lentamente): serve sia per la regione sia per il dettaglio. */
 export function correzioni(S, G0, perc, sis) {
   const nx = Math.ceil((G0.nx - 1) / PASSO) + 1, ny = Math.ceil((G0.ny - 1) / PASSO) + 1, nz = G0.nz, n = nx * ny * nz, C = { nx, ny, nz, G0, dT: new Float32Array(n), dq: new Float32Array(n), du: new Float32Array(n), dv: new Float32Array(n), conta: new Float32Array(n), tend: { T: sis.T.tend[0], q: sis.q.tend[0], u: sis.V.tend[0], v: sis.V.tend[1] } };
-  let c; const th = new Float64Array(nz), a = [new Float64Array(nz), new Float64Array(nz)], b = [new Float64Array(nz)], d = [new Float64Array(nz), new Float64Array(nz)], o = [0, 0, 0], u1 = uno(sis.T.F);
+  let c; const th = new Float64Array(nz), a = [new Float64Array(nz)], vic = new Float64Array(nz), b = [new Float64Array(nz)], d = [new Float64Array(nz), new Float64Array(nz)], o = [0, 0, 0];
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = Math.min(G0.nx - 1, i * PASSO), y = Math.min(G0.ny - 1, j * PASSO), q0 = (j * nx + i) * nz; c = colonna(S, G0.lat0 + y * G0.dlat, G0.lon0 + x * G0.dlon, c); for (let k = 0; k < nz; k++) th[k] = theta(aQuota(c, G0.zc[k], 'T'), aQuota(c, G0.zc[k], 'p'));
-    correggiColonna(sis.T, perc, x, y, nz, G0.zc, th, a, o); correggiColonna(sis.q, perc, x, y, nz, G0.zc, th, b, o); correggiColonna(sis.V, perc, x, y, nz, G0.zc, th, d, o);
-    for (let k = 0; k < nz; k++) { C.dT[q0 + k] = a[0][k]; C.conta[q0 + k] = Math.min(1, Math.max(0, a[1][k] / u1)); C.dq[q0 + k] = b[0][k]; C.du[q0 + k] = d[0][k]; C.dv[q0 + k] = d[1][k]; } }
+    correggiColonna(sis.T, perc, x, y, nz, G0.zc, th, a, o, vic); correggiColonna(sis.q, perc, x, y, nz, G0.zc, th, b, o); correggiColonna(sis.V, perc, x, y, nz, G0.zc, th, d, o);
+    for (let k = 0; k < nz; k++) { C.dT[q0 + k] = a[0][k]; C.conta[q0 + k] = 1.6 * vic[k] / (1 + 1.6 * vic[k]); C.dq[q0 + k] = b[0][k]; C.du[q0 + k] = d[0][k]; C.dv[q0 + k] = d[1][k]; } }
   return C;
 }
 const TETTO = 60;                      // oltre questo costo, anche nell'aria stabile, impedire ogni salita peggiora il vento alle stazioni nascoste
@@ -74,6 +72,6 @@ export function ventoA10(A, G, lat, lon, z) {
 }
 export function prepara(st, S, perc) {
   let c; for (const s of st) c = nelModello(S, s, c); const buone = st.filter(s => !s.scarto), T = buone.filter(s => s.T != null), q = buone.filter(s => s.q != null), V = buone.filter(s => s.vento && !s.conca);
-  return { T: sistema(T, perc, FORMA.T, [T.map(s => s.T - s.Tm), T.map(() => uno(FORMA.T))]), q: sistema(q, perc, FORMA.q, [q.map(s => s.q - s.qm)]), V: sistema(V, perc, FORMA.V, [V.map(s => s.u - s.um), V.map(s => s.v - s.vm)]) };
+  return { T: sistema(T, perc, FORMA.T, [T.map(s => s.T - s.Tm)]), q: sistema(q, perc, FORMA.q, [q.map(s => s.q - s.qm)]), V: sistema(V, perc, FORMA.V, [V.map(s => s.u - s.um), V.map(s => s.v - s.vm)]) };
 }
 export { mediana, umidita, saturo };
