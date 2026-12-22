@@ -1,5 +1,6 @@
 // Lettura delle stazioni in diretta (formato Meteo4) e prima pulizia.
 import { vapore, mediana } from './fisica.js';
+import { togli } from './qualita.js';
 const DIR = { N: 0, NNE: 22.5, NE: 45, ENE: 67.5, E: 90, ESE: 112.5, SE: 135, SSE: 157.5, S: 180, SSW: 202.5, SW: 225, WSW: 247.5, W: 270, WNW: 292.5, NW: 315, NNW: 337.5 };
 const num = v => { if (v == null || v === '') return null; const x = parseFloat(String(v).replace(',', '.')); return Number.isFinite(x) ? x : null; };
 export const gradi = d => { if (d == null) return null; const s = String(d).trim().toUpperCase().replace(/O/g, 'W'); return s in DIR ? DIR[s] : null; };
@@ -22,14 +23,14 @@ export function oraRoma(a, me, g, h, mi) {
   const t = utc - 3600e3; return t >= ult(2) && t < ult(9) ? utc - 7200e3 : t;
 }
 /** Toglie i sensori rotti e le letture vecchie; calcola vapore e componenti del vento (m/s, verso est e verso nord). */
-export function pulisci(grezze, adesso, R, pres) {
+export function pulisci(grezze, adesso, R, pres, esclusi = {}) {
   const st = [];
   for (const g of grezze) {
-    const s = { ...g }; s.eta = adesso != null && s.t != null ? (adesso - s.t) / 6e4 : 0; if (s.eta > 85 || s.eta < -25) continue;
+    const s = togli({ ...g }, esclusi[g.id]); s.eta = adesso != null && s.t != null ? (adesso - s.t) / 6e4 : 0; if (s.eta > 85 || s.eta < -25) continue;
     if (s.T != null && (s.T < -40 || s.T > 46)) s.T = null; if (s.T === 0 && !s.UR) s.T = null;
     if (s.UR != null && (s.UR < 4 || s.UR > 101)) s.UR = null; if (s.UR > 100) s.UR = 100;
     if (s.W != null && (s.W < 0 || s.W > 230)) s.W = null; if (s.G != null && (s.G < 0 || s.G > 260 || (s.W != null && s.G < s.W * .8))) s.G = null;
-    s.hd = R ? R.h(s.lat, s.lon) : s.z; if (Math.abs(s.hd - s.z) > 260) { s.scarto = 'la quota dichiarata non torna con il rilievo'; }
+    s.hd = R ? R.h(s.lat, s.lon) : s.z; if (Math.abs(s.hd - s.z) > 260) { s.scarto = `quota ${Math.round(s.z)} m, rilievo ${Math.round(s.hd)} m`; }
     s.conca = CONCHE.test(s.nome);
     s.vento = s.W != null && (s.W < .5 || s.gr != null);
     if (s.vento) { const r = (s.gr || 0) * Math.PI / 180, w = s.W < .5 ? 0 : s.W / 3.6; s.u = -Math.sin(r) * w; s.v = -Math.cos(r) * w; }

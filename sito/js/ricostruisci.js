@@ -58,7 +58,7 @@ export function campi(S, G, C, flusso, { senzaFlusso = false } = {}) {
       const alt = Math.max(5, z - h), f = Math.exp(-alt / 220) * .6, zt = c.hs + alt, ub = (1 - f) * aQuota(c, z, 'u') + f * aQuota(c, zt, 'u'), vb = (1 - f) * aQuota(c, z, 'v') + f * aQuota(c, zt, 'v'), giu = Math.exp(-Math.max(0, z - h) / 180) * .72;
       // il vento delle stazioni è a 10 m e frenato dal suolo: più in alto la correzione vale di più, la riduzione generale vale solo in basso
       A.u[q] = ub + mix(C.du, k) / .72 + giu * (t.u.bu * ub + t.u.bv * vb); A.v[q] = vb + mix(C.dv, k) / .72 + giu * (t.v.bu * ub + t.v.bv * vb);
-      if (M && zk > c.zw[0]) { let w; if (zk >= c.zw[M - 1]) w = c.w[M - 1]; else { let m = 0; while (c.zw[m + 1] < zk) m++; w = c.w[m] + (c.w[m + 1] - c.w[m]) * (zk - c.zw[m]) / (c.zw[m + 1] - c.zw[m]); } w0[q] = w * Math.min(1, Math.max(0, (zk - Math.max(h, c.hs) - 400) / 1200)); }
+      if (M && zk > c.zw[0]) { let w; if (zk >= c.zw[M - 1]) w = c.w[M - 1] * Math.exp((c.zw[M - 1] - zk) / 2500); else { let m = 0; while (c.zw[m + 1] < zk) m++; w = c.w[m] + (c.w[m + 1] - c.w[m]) * (zk - c.zw[m]) / (c.zw[m + 1] - c.zw[m]); } w0[q] = w * Math.min(1, Math.max(0, (zk - Math.max(h, c.hs) - 400) / 1200)); }
     }
     let ks = nz - 1; while (ks > 0 && G.zc[ks] > 4300) ks--; for (let k = ks; k >= 0; k--) { const q = q0 + k, tv = (virtuale(A.T[q] + 273.15, A.q[q]) + virtuale(A.T[q + 1] + 273.15, A.q[q + 1])) / 2; A.p[q] = A.p[q + 1] * Math.exp(9.80665 * (G.zc[k + 1] - G.zc[k]) / (287.05 * tv)); }
     for (let k = 0; k < nz; k++) A.th[q0 + k] = virtuale(theta(A.T[q0 + k], A.p[q0 + k]), A.q[q0 + k]); }

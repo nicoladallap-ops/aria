@@ -1,30 +1,57 @@
 # Aria
 
-**Cosa sta facendo l'aria, adesso, tra le Alpi e la pianura.** https://nicoladallap-ops.github.io/aria/
+Stazioni meteo in diretta, modello ICON-RUC e rilievo uniti in tre dimensioni, tra le Alpi e la pianura: https://nicoladallap-ops.github.io/aria/
 
-Prende le stazioni meteo in diretta, le unisce al modello ICON-RUC e al rilievo, e ricostruisce l'aria in tre dimensioni: temperatura, vapore, vento, moto verso l'alto e verso il basso. Il calcolo si rifà ogni 5 minuti nel browser di chi guarda, senza server e senza costi.
+Il calcolo si rifà ogni 5 minuti nel browser di chi guarda, senza server e senza costi.
 
-## Cosa si può fare
+## Cosa c'è
 
-- **Vista 3D** (o dall'alto) con il vento animato vicino al suolo o alla quota scelta. Blu: l'aria sale. Arancione: scende.
-- **Traccia una sezione** dove si vuole: si trascina da un estremo all'altro, poi si spostano A e B. Si vedono terreno, coperchi, aria satura, strati che si mescolano e l'aria che si muove.
-- **Tocca un punto**, sulla mappa o nella sezione: da dove viene quell'aria (seguita all'indietro per 3 ore), se è scesa o salita, cosa la trattiene, che spinta le serve per scavalcare il monte davanti, dove va. Sotto c'è il sondaggio simulato, con il modello da solo tratteggiato.
-- **Linea del tempo**: da tre ore fa a tre ore avanti. Le ore passate usano le stazioni di allora; le prossime usano ICON-RUC corretto con gli errori visti adesso, che contano sempre meno col passare del tempo.
-- **Colori**: temperatura, peso dell'aria, vapore, umidità e nubi, sale e scende, velocità del vento, peso delle stazioni.
-- **Salva questo momento** scarica tutto quello che serve per rivederlo. L'indirizzo della pagina ricorda sezione o punto: si può mandare a qualcuno.
+- **Quota**: dal suolo a 10 400 m (850, 700, 600, 500, 400, 300, 250 hPa). In quota il colore è un foglio orizzontale: i monti più alti lo bucano, e si vede in quali valli e sopra quali valichi l'aria passa.
+- **Punto di vista**: bussola da trascinare (un tocco rimette il nord in alto), due tasti per ruotare, un cursore per l'inclinazione da 0° a 80°. Anche con il tasto destro del mouse o con due dita.
+- **Colore**: temperatura, temperatura potenziale (quella virtuale, che dice quanto l'aria è pesante a parità di quota), vapore, umidità relativa, vento, moto verticale, peso delle stazioni.
+- **Un tocco su un punto**: valori, strada dell'aria nelle ultime 3 ore e nella prossima, sondaggio fino a 11 km, coperchio, condensazione, zero termico, vento che serve per scavalcare il monte davanti.
+- **Sezione** da A a B, bassa, fino a 6 km o fino a 11 km. Frecce: vento che passa sulle creste. Forchette: di quanti gradi il coperchio chiude i fondovalle. Tratteggio: strati che si mescolano.
+- **Ora**: da tre ore fa a tre ore avanti. Le prossime sono ICON-RUC corretto con gli errori visti adesso, che contano sempre meno col passare del tempo.
+- **Dati**: errore misurato nascondendo le stazioni, stazioni escluse e perché, salvataggio di un momento.
 
-Non ci sono nomi di fenomeni: solo cosa fa l'aria e da quali numeri si capisce.
+Blu: l'aria sale. Arancione: scende.
+
+## Controllo qualità delle stazioni
+
+**A mano**: nel file [`esclusioni.json`](esclusioni.json) si scrive il nome della stazione e cosa non usare. Si modifica direttamente su GitHub (matita in alto a destra) e vale dopo pochi minuti.
+
+```json
+{
+  "Marcellise": { "direzione": "segna sempre nord" },
+  "Un'altra stazione": { "T": "in pieno sole", "vento": "riparata" }
+}
+```
+
+Si può scrivere `direzione`, `vento`, `T`, `UR` o `tutto`, ognuno con il motivo. `"tieni": true` ferma invece il controllo automatico su quella stazione.
+
+**Automatico**, a ogni giro:
+
+| Cosa | Quando si esclude |
+|---|---|
+| Direzione bloccata | da almeno 36 ore il 95 % delle letture è nello stesso ventaglio di 22,5°, mentre il vento atteso gira |
+| Anemometro ghiacciato | cima a zero con temperatura sotto zero e umidità alta, mentre il modello ha vento |
+| Anemometro fermo | su una cima: a zero mentre dovrebbero passare 60 km di vento; altrove: sempre a zero per 48 ore |
+| Temperatura o umidità ferma | stesso valore per 5 o 8 ore mentre dovrebbe cambiare (il 95-100 % di nebbia non conta) |
+| Sensore storto | per almeno 4 giorni 3 °C o più dalle vicine, di giorno e di notte allo stesso modo |
+| Lettura fuori posto | in quel momento 5 °C o più dalle vicine, o quota dichiarata lontana da quella del rilievo |
+
+Una conca che di notte tiene il freddo non viene esclusa: il suo scarto va e viene. Quando una stazione torna a posto rientra da sola.
 
 ## Come ragiona
 
-1. **Modello.** Ogni ora GitHub scarica ICON-D2-RUC (2 km) su 27 livelli, le ore vicine sempre dalla corsa più recente, dal suolo a 11 km. Se manca usa ICON-D2.
+1. **Modello.** Ogni ora GitHub scarica ICON-D2-RUC (2 km) su 30 livelli dal suolo a 12 km, le ore vicine sempre dalla corsa più recente. Se manca usa ICON-D2.
 2. **Stazioni.** Ogni stazione dice di quanto il modello sbaglia lì. La correzione si propaga dove c'è la stessa aria: lungo la valle, o oltre il valico se l'aria può arrivarci, a quote simili e senza uno strato stabile in mezzo.
 3. **Terreno.** Il vento corretto viene adattato al rilievo in modo che l'aria non entri nella roccia e non si crei né sparisca. Dove è stabile salire costa, quindi gira attorno; dove è rimescolata scavalca. Celle di 2 km su tutta la zona, 500 m in quella inquadrata.
-4. **Meccanica.** Dai campi 3D si ricavano la strada dell'aria, i coperchi, la spinta che serve per superare una cresta, gli strati che si arrotolano, i venti che si scontrano, i salti tra due arie.
+4. **Meccanica.** Dai campi 3D si ricavano la strada dell'aria, i coperchi, la spinta che serve per superare una cresta, gli strati che si arrotolano.
 
 ## Quanto fidarsi
 
-A ogni giro si nascondono le stazioni e si prova a indovinarle. Il 22 dicembre 2026 alle 21:33, con aria calma e umida:
+Il 22 dicembre 2026 alle 21:33, con aria calma e umida:
 
 | Errore tipico | modello da solo | stazioni da sole | Aria |
 |---|---|---|---|
@@ -34,20 +61,19 @@ A ogni giro si nascondono le stazioni e si prova a indovinarle. Il 22 dicembre 2
 
 Il numero aggiornato è nella pagina, la media di ogni giorno in `registro_errori.csv`.
 
-**Limiti.** Con vento debole il guadagno è piccolo: dire sempre "calma" sbaglierebbe di 5,4 km/h. L'adattamento del vento al terreno finora non ha migliorato né peggiorato la prova, ma è stato controllato solo con vento debole: le giornate ventose vengono messe da parte (`dati-prova`) per regolarlo su casi veri. Tra una stazione e l'altra e in quota è una ricostruzione, non una misura. Valli più strette di 500 m, raffiche e temporali singoli non ci stanno. Nebbia e nubi basse sono dedotte dall'umidità, non viste.
+**Limiti.** Sopra i 3000 m non ci sono quasi stazioni: lì è ICON-RUC, e il peso delle stazioni lo dice. Con vento debole il guadagno è piccolo: dire sempre "calma" sbaglierebbe di 5,4 km/h. L'adattamento del vento al terreno finora non ha migliorato né peggiorato la prova, ma è stato controllato solo con vento debole: le giornate ventose vengono messe da parte (`dati-prova`) per regolarlo su casi veri. Tra una stazione e l'altra è una ricostruzione, non una misura. Valli più strette di 500 m, raffiche e temporali singoli non ci stanno. Nebbia e nubi sono dedotte dall'umidità, non viste.
 
 ## Com'è fatto
 
 | | |
 |---|---|
 | `preparazione/scarica_sfondo.py` | scarica e riduce ICON-RUC |
-| `preparazione/giro.mjs` | fotografa le stazioni, controlla gli errori, scrive l'indice |
-| `sito/js/` | motore (`analisi`, `ricostruisci`, `flusso`, `dinamica`, `racconto`) e pagina (`vista`, `grafici`, `app`) |
+| `preparazione/giro.mjs` | fotografa le stazioni, ne controlla la qualità, misura gli errori, scrive l'indice |
+| `esclusioni.json`, `qualita.json` | esclusioni scritte a mano; quello che il controllo automatico ha imparato |
+| `sito/js/` | motore (`analisi`, `ricostruisci`, `flusso`, `dinamica`, `fatti`, `qualita`) e pagina (`vista`, `trame`, `grafici`, `app`) |
 | `sito/fissi/` | rilievo a 160 m, laghi, fiumi, località, libreria 3D, caratteri |
 | `prove/prova.mjs` | prove con soluzione nota: `node prove/prova.mjs` |
 | `.github/workflows/aggiorna.yml` | aggiornamento due volte l'ora e pubblicazione |
-
-Per tenere le ultime ore delle stazioni ogni 5 minuti per tutti basterebbe che il servizio Meteo4 le conservasse; adesso GitHub ne tiene una ogni mezz'ora.
 
 ## Fonti
 

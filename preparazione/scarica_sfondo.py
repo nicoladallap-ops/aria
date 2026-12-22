@@ -13,7 +13,7 @@ import requests
 BASE = "https://opendata.dwd.de/weather/nwp/v1/m"
 USCITA = Path(__file__).resolve().parent.parent / "sito" / "dati" / "sfondo"
 G = {"lon0": 10.32, "dlon": 0.03, "nx": 96, "lat0": 44.72, "dlat": 0.02, "ny": 122}      # griglia regolare, da sud a nord
-QUOTE = [10, 36, 76, 126, 185, 250, 322, 402, 490, 586, 688, 798, 915, 1040, 1170, 1310, 1600, 1900, 2250, 2650, 3100, 3700, 4500, 5600, 7000, 9000, 11500]
+QUOTE = [10, 36, 76, 126, 185, 250, 322, 402, 490, 586, 688, 798, 915, 1040, 1170, 1310, 1600, 1900, 2250, 2650, 3100, 3700, 4400, 5200, 6100, 7100, 8100, 9200, 10400, 11800]
 PASSO_ALTO = 3                       # sopra i 4000 m bastano un punto ogni tre
 SUPERFICIE = ["T_2M", "TD_2M", "U_10M", "V_10M", "PS", "CLCT", "CLCL"]
 sess = requests.Session(); sess.headers["User-Agent"] = "aria-3d (uso personale, un giro all'ora)"
@@ -129,7 +129,7 @@ def quote_livelli(modello, corsa, gr, cartella):
 def una_ora(modello, corsa, passo, gr, liv, z):
     inizio = datetime.strptime(corsa, "%Y-%m-%dT%H").replace(tzinfo=timezone.utc); valida = inizio + timedelta(hours=passo)
     bassi = [k for k in range(len(liv)) if np.median(z[k]) - np.median(z[0]) < 4000]
-    lavori = [(p, k, liv[k]) for p in ("T", "QV", "U", "V") for k in range(len(liv))] + [("W", k, liv[k]) for k in bassi[4::3]] + [(p, None, None) for p in SUPERFICIE]
+    lavori = [(p, k, liv[k]) for p in ("T", "QV", "U", "V") for k in range(len(liv))] + [("W", k, liv[k]) for k in bassi[4::3] + [k for k in range(len(liv)) if k not in bassi][1::3]] + [(p, None, None) for p in SUPERFICIE]
     def fai(l):
         p, k, lv = l
         try: return l, gr.porta(grib(prendi(url(modello, p, corsa, passo, lv))))
@@ -160,6 +160,11 @@ def ultima_corsa(modello, passi, adesso, eta_max):
 
 def principale(ore_avanti=4, ore_tenute=6):
     adesso = datetime.now(timezone.utc); cartella = Path(os.environ.get("ARIA_CACHE", USCITA.parent.parent.parent / "cache")); USCITA.mkdir(parents=True, exist_ok=True)
+    # file scritti con un altro elenco di livelli: non si possono mescolare, si ricomincia
+    formato, segno_f = f"{len(QUOTE)} livelli", cartella / "formato.txt"
+    if not segno_f.exists() or segno_f.read_text() != formato:
+        for f in [*USCITA.glob("*.bin"), *cartella.glob("quote_*.npz"), *cartella.glob("ultima_corsa.txt")]: f.unlink()
+        cartella.mkdir(parents=True, exist_ok=True); segno_f.write_text(formato)
     corsa = modello = None
     for m, eta in (("icon-d2-ruc", 4), ("icon-d2", 12)):
         try: corsa = ultima_corsa(m, [ore_avanti], adesso, eta)
@@ -176,6 +181,14 @@ def principale(ore_avanti=4, ore_tenute=6):
         if passo > da + 1 and (USCITA / f"{inizio + timedelta(hours=passo):%Y%m%d%H}.bin").exists(): continue
         try: una_ora(modello, corsa, passo, gr, liv, z)
         except FileNotFoundError as e: print("  manca", e)
+    # se mancano le ore appena passate (prima accensione, giri saltati) si recuperano dalle corse di allora
+    if modello == "icon-d2-ruc":
+        note = set(corse(modello))
+        for h in range(1, 5):
+            v = adesso - timedelta(hours=h); c = f"{v - timedelta(hours=1):%Y-%m-%dT%H}"
+            if (USCITA / f"{v:%Y%m%d%H}.bin").exists() or c not in note: continue
+            try: una_ora(modello, c, 1, gr, liv, z)
+            except Exception as e: print("  ora passata non recuperata:", v, type(e).__name__)
     print(f"  scaricato in {time.time() - t0:.0f} s")
     cartella.mkdir(parents=True, exist_ok=True); segno.write_text(f"{modello} {corsa}")
     for f in USCITA.glob("??????????.bin"):

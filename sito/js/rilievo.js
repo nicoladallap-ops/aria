@@ -24,7 +24,7 @@ export class Rilievo {
   }
 }
 // Bordi degli strati di calcolo, in metri sul mare: fitti in basso, larghi in alto.
-export const BORDI = [-20, 80, 160, 240, 320, 400, 500, 600, 700, 800, 900, 1000, 1120, 1240, 1360, 1480, 1600, 1750, 1900, 2050, 2200, 2400, 2600, 2800, 3000, 3250, 3500, 3800, 4200, 4700, 5300];
+export const BORDI = [-20, 80, 160, 240, 320, 400, 500, 600, 700, 800, 900, 1000, 1120, 1240, 1360, 1480, 1600, 1750, 1900, 2050, 2200, 2400, 2600, 2800, 3000, 3250, 3500, 3800, 4200, 4700, 5300, 6000, 6800, 7700, 8700, 9800, 11000, 12200];
 /** Griglia regolare in gradi; l'indice corre prima in verticale: c = (j*nx + i)*nz + k, con j da sud a nord. */
 export class Griglia {
   constructor({ lon0, lat0, nx, ny, dlon, dlat }, rilievo, sotto = 4) {

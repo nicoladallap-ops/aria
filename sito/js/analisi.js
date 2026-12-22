@@ -2,7 +2,7 @@
 // dove c'è la stessa aria: lungo la valle o oltre il valico solo se l'aria può arrivarci, a quote simili e senza uno strato stabile in mezzo.
 import { KM_LAT, kmLon } from './rilievo.js';
 import { aQuota, colonna } from './sfondo.js';
-import { vapore, theta, mediana } from './fisica.js';
+import { vapore, theta, umidita, mediana } from './fisica.js';
 
 const SALITE = [0, 300, 900];                     // m: quanto si accetta di salire sopra la stazione lungo il cammino
 export class Percorsi {
@@ -46,7 +46,7 @@ export function nelModello(S, s, c) {
   c = colonna(S, s.lat, s.lon, c); const dz = s.z - c.hs, d2 = c.t2 - c.T[0], f = Math.max(0, Math.min(1, (dz - 40) / 320));
   s.Tm = .6 * (aQuota(c, s.z, 'T') + d2) + .4 * (c.t2 - .0065 * dz); s.pm = aQuota(c, s.z, 'p');
   const q2 = vapore(c.td2, 100, c.p[0]); s.qm = Math.max(.05, .5 * (aQuota(c, s.z, 'q') + q2 - c.q[0]) + .5 * q2 * Math.exp(-dz / 2600));
-  s.um = (1 - f) * c.u10 + f * .72 * aQuota(c, s.z + 30, 'u'); s.vm = (1 - f) * c.v10 + f * .72 * aQuota(c, s.z + 30, 'v'); s.thm = theta(aQuota(c, s.z, 'T'), s.pm); s.hm = c.hs; return c;
+  s.um = (1 - f) * c.u10 + f * .72 * aQuota(c, s.z + 30, 'u'); s.vm = (1 - f) * c.v10 + f * .72 * aQuota(c, s.z + 30, 'v'); s.thm = theta(aQuota(c, s.z, 'T'), s.pm); s.hm = c.hs; s.urm = Math.min(100, umidita(s.Tm, s.qm, s.pm)); return c;
 }
 /** Matrice delle somiglianze tra stazioni (0-1). */
 export function somiglianza(st, perc, P, th) {

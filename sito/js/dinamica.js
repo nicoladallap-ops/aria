@@ -25,7 +25,7 @@ export function segui(tempo, R, limiti, lat, lon, z, t, ore, dt = 60) {
   for (let i = 1; i <= n; i++) {
     const kx = 1 / (kmLon(lat) * 1000), ky = 1 / (KM_LAT * 1000), la = lat + s.v * passo * .5 * ky, lo = lon + s.u * passo * .5 * kx, zz = Math.max(R.h(la, lo) + 12, z + s.w * passo * .5), m = tempo.in(t + passo * 500, la, lo, zz, e);
     lat += m.v * passo * ky; lon += m.u * passo * kx; z += m.w * passo; t += passo * 1000; if (lat < limiti.lat[0] || lat > limiti.lat[1] || lon < limiti.lon[0] || lon > limiti.lon[1]) { P.fuori = true; break; }
-    h = R.h(lat, lon); if (z < h + 12) z = h + 12; if (z > 5000) z = 5000; s = tempo.in(t, lat, lon, z, o); if (i % Math.round(300 / dt) === 0) P.push([t, lat, lon, z, s.T, s.q, s.th, h]);
+    h = R.h(lat, lon); if (z < h + 12) z = h + 12; if (z > 11800) z = 11800; s = tempo.in(t, lat, lon, z, o); if (i % Math.round(300 / dt) === 0) P.push([t, lat, lon, z, s.T, s.q, s.th, h]);
   }
   return P;
 }
@@ -55,9 +55,9 @@ export function richardson(th1, th2, u1, v1, u2, v2, dz) { const s = ((u2 - u1) 
 export function taglio(e, R, linea, { nx = 260, zmax = null, nk = 90 } = {}) {
   const cum = [0]; for (let i = 1; i < linea.length; i++) cum.push(cum[i - 1] + Math.hypot((linea[i][0] - linea[i - 1][0]) * KM_LAT, (linea[i][1] - linea[i - 1][1]) * kmLon(linea[i][0]))); const lungo = cum[cum.length - 1], n = nx * nk, S = { nx, nk, lungo, lat: new Float32Array(nx), lon: new Float32Array(nx), h: new Float32Array(nx) };
   const dir = []; for (let i = 0; i < nx; i++) { const d = lungo * i / (nx - 1); let s = 0; while (s < linea.length - 2 && cum[s + 1] < d) s++; const f = (d - cum[s]) / Math.max(1e-6, cum[s + 1] - cum[s]); S.lat[i] = linea[s][0] + f * (linea[s + 1][0] - linea[s][0]); S.lon[i] = linea[s][1] + f * (linea[s + 1][1] - linea[s][1]); const ex = (linea[s + 1][1] - linea[s][1]) * kmLon(S.lat[i]), ey = (linea[s + 1][0] - linea[s][0]) * KM_LAT, m = Math.hypot(ex, ey) || 1; dir.push([ex / m, ey / m]); S.h[i] = R.h(S.lat[i], S.lon[i]); }
-  const hM = Math.max(...S.h), hm = Math.min(...S.h); S.zmin = Math.max(-20, Math.floor(hm / 100) * 100 - 40); S.zmax = zmax || Math.min(5000, Math.max(hM + 900, hm + 1800)); const dz = S.dz = (S.zmax - S.zmin) / (nk - 1);
+  const hM = Math.max(...S.h), hm = Math.min(...S.h); S.zmin = Math.max(-20, Math.floor(hm / 100) * 100 - 40); S.zmax = zmax || Math.min(6000, Math.max(hM + 900, hm + 1800)); const dz = S.dz = (S.zmax - S.zmin) / (nk - 1);
   for (const c of ['T', 'th', 'q', 'ur', 's', 'w', 'n', 'conta', 'ri', 'thp']) S[c] = new Float32Array(n).fill(NaN); const o = {}, det = e.det;
-  for (let i = 0; i < nx; i++) { const A = det && det.G.dentro(S.lat[i], S.lon[i], 1) ? det : e.reg; let pu = 0, pv = 0; for (let k = 0; k < nk; k++) { const z = S.zmin + k * dz, q = i * nk + k; if (z < S.h[i] - dz) continue; sonda(A, S.lat[i], S.lon[i], Math.max(z, S.h[i] + 5), o); S.T[q] = o.T; S.th[q] = o.th; S.q[q] = o.q; S.ur[q] = umidita(o.T, o.q, o.p); S.thp[q] = o.T + .0065 * (z - 0); S.s[q] = o.u * dir[i][0] + o.v * dir[i][1]; S.n[q] = -o.u * dir[i][1] + o.v * dir[i][0]; S.w[q] = o.w; S.conta[q] = o.conta; if (k && Number.isFinite(S.th[q - 1])) S.ri[q] = richardson(S.th[q - 1], S.th[q], pu, pv, o.u, o.v, dz); pu = o.u; pv = o.v; } }
+  for (let i = 0; i < nx; i++) { const A = det && det.G.dentro(S.lat[i], S.lon[i], 1) ? det : e.reg; let pu = 0, pv = 0; for (let k = 0; k < nk; k++) { const z = S.zmin + k * dz, q = i * nk + k; if (z < S.h[i] - dz) continue; sonda(A, S.lat[i], S.lon[i], Math.max(z, S.h[i] + 5), o); S.T[q] = o.T; S.th[q] = o.th; S.q[q] = o.q; S.ur[q] = umidita(o.T, o.q, o.p); S.thp[q] = o.T + .0065 * (z - 0); S.s[q] = o.u * dir[i][0] + o.v * dir[i][1]; S.n[q] = -o.u * dir[i][1] + o.v * dir[i][0]; S.w[q] = o.w; S.conta[q] = o.conta; if (k && z < A.G.zc[A.G.nz - 1] && Number.isFinite(S.th[q - 1])) S.ri[q] = richardson(S.th[q - 1], S.th[q], pu, pv, o.u, o.v, dz); pu = o.u; pv = o.v; } }
   return S;
 }
 export { daTheta, thetaE };

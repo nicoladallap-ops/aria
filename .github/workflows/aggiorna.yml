@@ -33,8 +33,10 @@ jobs:
           path: |
             sito/dati
             cache
-          key: dati-v1-${{ github.run_id }}
-          restore-keys: dati-v1-
+          key: dati-v2-${{ github.run_id }}
+          restore-keys: |
+            dati-v2-
+            dati-v1-
       - name: Prove del motore
         if: github.event_name == 'push'
         run: node prove/prova.mjs
@@ -48,7 +50,7 @@ jobs:
           path: |
             sito/dati
             cache
-          key: dati-v1-${{ github.run_id }}
+          key: dati-v2-${{ github.run_id }}
       - uses: actions/upload-pages-artifact@v3
         with: { path: sito }
       - id: pubblica
