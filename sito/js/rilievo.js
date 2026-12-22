@@ -17,6 +17,12 @@ export class Rilievo {
     for (let k = 0; k < n; k++) { const v = byte[k] | byte[n + k] << 8; z[k] = v & 1 ? -(v + 1) / 2 : v / 2; }
     this.z = Int16Array.from(ricomponi(z, this.nx, this.ny));
   }
+  /** Zone fredde in teoria: °C rispetto alla campagna aperta in una notte serena e calma, un byte per cella (0,2 °C) sulla stessa griglia. */
+  conFredde(byte) { this.f = ricomponi(byte, this.nx, this.ny); return this; }
+  fredda(lat, lon) {
+    if (!this.f) return 0; const x = Math.max(0, Math.min(this.nx - 1.001, (lon - this.lon0) / this.dlon)), y = Math.max(0, Math.min(this.ny - 1.001, (this.latN - lat) / this.dlat)), i = x | 0, j = y | 0, a = x - i, b = y - j, k = j * this.nx + i, f = this.f;
+    return ((f[k] * (1 - a) + f[k + 1] * a) * (1 - b) + (f[k + this.nx] * (1 - a) + f[k + this.nx + 1] * a) * b) * .2 - 15;
+  }
   /** Quota in metri (interpolata). */
   h(lat, lon) {
     const x = Math.max(0, Math.min(this.nx - 1.001, (lon - this.lon0) / this.dlon)), y = Math.max(0, Math.min(this.ny - 1.001, (this.latN - lat) / this.dlat)), i = x | 0, j = y | 0, a = x - i, b = y - j, k = j * this.nx + i, z = this.z;

@@ -14,7 +14,7 @@ import { scale, trame, quotaStrato } from '../sito/js/trame.js';
 import { impara, giudica, conNumero } from '../sito/js/qualita.js';
 let ok = 0, ko = 0; const v = (n, c, x = '') => { c ? ok++ : ko++; console.log((c ? 'ok  ' : 'NO  ') + n + (x !== '' ? '  [' + x + ']' : '')); };
 let seme = 11; const caso = () => { seme = (seme * 16807) % 2147483647; return seme / 2147483647; }, g = () => Math.sqrt(-2 * Math.log(caso())) * Math.cos(6.283185 * caso());
-const QUI = new URL('../sito/fissi/', import.meta.url).pathname, ab = f => { const b = fs.readFileSync(QUI + f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, M = await Motore.crea(ab('terreno.bin'), JSON.parse(fs.readFileSync(QUI + 'luoghi.json'))), R = M.R;
+const QUI = new URL('../sito/fissi/', import.meta.url).pathname, ab = f => { const b = fs.readFileSync(QUI + f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, M = await Motore.crea(ab('terreno.bin'), JSON.parse(fs.readFileSync(QUI + 'luoghi.json')), ab('fredde.bin')), R = M.R;
 // ---- fisica
 v('vapore a 20 °C e 50 % sul mare ~7,2 g/kg', Math.abs(F.vapore(20, 50, 1013) - 7.2) < .15); v('andata e ritorno umidità', Math.abs(F.umidita(12, F.vapore(12, 63, 950), 950) - 63) < .01); v('punto di rugiada', Math.abs(F.rugiada(F.vapore(18, 100, 980), 980) - 18) < .05);
 const s1 = F.solleva(20, F.vapore(20, 50, 1013), 0, 1000); v('salendo secca perde 9,8 °C al km', Math.abs(s1.t - 10.24) < .1, s1.t.toFixed(2)); const s2 = F.solleva(20, F.vapore(10, 100, 1013), 0, 3000); v('T 20 e rugiada 10: condensa attorno a 1250 m', Math.abs(s2.cond - 1250) < 110, s2.cond); v('sole di mezzogiorno il 21 giugno a Trento ~67°', Math.abs(F.sole(Date.UTC(2026, 5, 21, 11, 17), 46.07, 11.12) - 67.4) < .6);

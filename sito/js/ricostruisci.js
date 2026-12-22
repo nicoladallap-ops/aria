@@ -5,14 +5,19 @@ import { theta, virtuale, umidita, mediana, saturo, vapore } from './fisica.js';
 
 // Somma di due portate (vicina e lontana) più tendenze comuni a tutta la zona. Numeri scelti nascondendo le stazioni su ore vere (prove/).
 export const FORMA = {
-  T: { sc: [[1.15, 10, 500, 7, 1280], [.8, 52, 480, 3, 4000]], so: .9, c0: .3, cz: .4, cd: .6 },
-  q: { sc: [[.45, 10, 600, 5, 1280], [.35, 42, 480, 6, 2000]], so: .3, c0: .3, cz: .2, cd: .1 },
-  // gli anemometri amatoriali sono spesso riparati: a parità di vento misurano meno della metà di quelli ufficiali (22 dicembre 2026). Un riparo toglie vento, non lo crea:
-  // quando segnano molto meno del modello pesano ancora meno.
-  V: { sc: [[.72, 28.8, 270, 8, 350]], so: 1.3, cb: .5, molt: s => { const manca = Math.max(0, Math.hypot(s.um, s.vm) - Math.hypot(s.u, s.v) - (s.uff ? 3 : .5)); return (s.uff ? 1 : 3) + (s.uff ? .3 : .8) * manca * manca; } },
+  T: { sc: [[1.15, 10, 500, 7, 1280], [.8, 52, 480, 3, 4000]], so: .9, c0: .3, cz: .4, cd: .6, fz: { s: .5, c: .4, L: 40 }, molt: s => s.locale ? 16 : 1 },
+  q: { sc: [[.45, 10, 600, 5, 1280], [.35, 42, 480, 6, 2000]], so: .3, c0: .3, cz: .2, cd: .1, molt: s => s.locale ? 16 : 1 },
+  // vento: una portata larga che corregge il modello e una di pochi km che fa passare l'aria per quello che misurano le stazioni.
+  // Nascondendo le stazioni la seconda non peggiora il vento altrove e migliora la direzione vicino a quelle amatoriali (22 dicembre 2026).
+  // Ogni anemometro e' prima riportato all'aperto con il suo rapporto (fat): quelli riparati misurano meno della meta'.
+  V: { sc: [[.72, 28.8, 270, 8, 350], [1.1, 5, 200, 6, 250]], so: .9, cb: .5, molt: s => { const manca = Math.max(0, Math.hypot(s.um, s.vm) - Math.hypot(s.u, s.v) * (s.fat || 1) - (s.uff ? 3 : .5)); return (s.uff ? 1 : 3) + (s.uff ? .3 : .8) * manca * manca; } },
 };
 const T0 = 1.4;                       // scarto tipico per cui i numeri sopra sono stati scelti (°C)
 const barriere = (o, su, Hb) => { let m = o[0]; const a = o[1] * Math.exp(-Math.max(0, SALITE[1] - su) / Hb), b = o[2] * Math.exp(-Math.max(0, SALITE[2] - su) / Hb); if (a > m) m = a; return b > m ? b : m; };
+
+const legame = (f, a, b) => f.s * f.s * (f.c + (1 - f.c) * Math.exp(-Math.hypot((a.lat - b.lat) * 111.2, (a.lon - b.lon) * 77.4) / f.L));
+/** Quanto sono accese adesso le zone fredde in un punto: 0 = per niente, 1 = come in una notte serena e calma tipica. */
+export function accese(Y, p) { if (!Y.F.fz) return 0; let a = 0; for (let i = 0; i < Y.n; i++) if (Y.st[i].zf) a += legame(Y.F.fz, p, Y.st[i]) * Y.st[i].zf * Y.r[0].x[i]; return a; }
 
 /** Prepara il sistema per una grandezza: matrice tra stazioni, pesi, errore a stazione nascosta. */
 export function sistema(st, perc, F, D, dir = null) {
@@ -22,6 +27,8 @@ export function sistema(st, perc, F, D, dir = null) {
   const a = st.map(s => s.z / 1000 - .8), b = st.map(s => (s.z - s.hm) / 300), c0 = (F.c0 || 0) ** 2, cz = (F.cz || 0) ** 2, cd = (F.cd || 0) ** 2, cb = (F.cb || 0) ** 2;
   if (c0 || cz || cd) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) K[i * n + j] += c0 + cz * a[i] * a[j] + cd * b[i] * b[j];
   if (cb) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) K[i * n + j] += cb * (st[i].um * st[j].um + st[i].vm * st[j].vm);
+  // zone fredde: la mappa teorica moltiplicata per quanto è accesa adesso, che lo dicono le stazioni e può cambiare da zona a zona
+  if (F.fz) for (let i = 0; i < n; i++) if (st[i].zf) for (let j = 0; j < n; j++) K[i * n + j] += st[i].zf * st[j].zf * legame(F.fz, st[i], st[j]);
   const so2 = st.map(s => F.so * F.so * (F.molt ? F.molt(s) : 1)), r = risolvi(K, n, so2, D);
   // somme pronte per le tendenze
   const tend = r.map(({ x }) => { let s0 = 0, sz = 0, sd = 0, su = 0, sv = 0; for (let i = 0; i < n; i++) { s0 += x[i]; sz += x[i] * a[i]; sd += x[i] * b[i]; su += x[i] * (st[i].um || 0); sv += x[i] * (st[i].vm || 0); } return { c0: c0 * s0, cz: cz * sz, cd: cd * sd, bu: cb * su, bv: cb * sv }; });
@@ -74,6 +81,6 @@ export function ventoA10(A, G, lat, lon, z) {
 }
 export function prepara(st, S, perc) {
   let c; for (const s of st) c = nelModello(S, s, c); const buone = st.filter(s => !s.scarto), T = buone.filter(s => s.T != null), q = buone.filter(s => s.q != null), V = buone.filter(s => s.vento && !s.conca);
-  return { T: sistema(T, perc, FORMA.T, [T.map(s => s.T - s.Tm)]), q: sistema(q, perc, FORMA.q, [q.map(s => s.q - s.qm)]), V: sistema(V, perc, FORMA.V, [V.map(s => s.u - s.um), V.map(s => s.v - s.vm)]) };
+  return { T: sistema(T, perc, FORMA.T, [T.map(s => s.T - s.Tm)]), q: sistema(q, perc, FORMA.q, [q.map(s => s.q - s.qm)]), V: sistema(V, perc, FORMA.V, [V.map(s => s.u * (s.fat || 1) - s.um), V.map(s => s.v * (s.fat || 1) - s.vm)]) };
 }
 export { mediana, umidita, saturo };
