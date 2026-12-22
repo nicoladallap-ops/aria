@@ -1,0 +1,26 @@
+name: Raccogli dati di prova
+on:
+  workflow_dispatch:
+  push:
+    branches: [raccolta]
+permissions:
+  contents: write
+jobs:
+  raccogli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: preparazione/requirements.txt }
+      - run: pip install -r preparazione/requirements.txt
+      - run: python prove/raccogli.py
+      - name: Salva nel ramo dati-prova
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
+          mv raccolta /tmp/raccolta; du -sh /tmp/raccolta
+          git fetch origin dati-prova && git checkout -f dati-prova || git checkout --orphan dati-prova
+          git rm -rfq --cached . || true; git clean -fdxq
+          mkdir -p raccolta; cp -r /tmp/raccolta/. raccolta/
+          git add raccolta && git commit -qm "dati di prova $(date -u +%FT%H:%M)" && git push -u origin dati-prova
