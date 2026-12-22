@@ -50,7 +50,7 @@ la = np.array([s[2] for s in ST]); lo = np.array([s[3] for s in ST]); ix = {s[0]
 ORE = sorted({t + timedelta(hours=a) for t in PART for a in ANT if t + timedelta(hours=a) <= adesso}); jo = {t: i for i, t in enumerate(ORE)}
 O = {v: np.full((len(ORE), len(ST)), np.nan, np.float32) for v in ("T", "UR", "P", "W", "WD")}
 for (k, t), d in OB.items():
-    if t in jo:
+    if t in jo and k in ix:
         for v, x in d.items(): O[v][jo[t], ix[k]] = x
 np.savez_compressed("uscita/ripasso_oss.npz", ore=np.array([t.strftime("%Y%m%d%H") for t in ORE]), part=np.array([t.strftime("%Y%m%d%H") for t in PART]), ant=np.array(ANT), cod=np.array([s[0] for s in ST]), nome=np.array([s[1] for s in ST]), lat=la, lon=lo, quota=np.array([s[4] for s in ST]), **O)
 ses = requests.Session()
