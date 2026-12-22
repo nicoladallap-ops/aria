@@ -56,7 +56,7 @@ export function raccontaSezione(S, luoghi, sond) {
     if (Math.abs(s) < 1) { F.push(`${ln} l'aria quasi non passa da una parte all'altra.`); continue; }
     // da che quota in su l'aria a monte ha la spinta per scavalcare
     let im = c.i, lo = c.h; for (let k = c.i; verso > 0 ? k >= c.a : k <= c.b; k -= verso) if (H[k] < lo) { lo = H[k]; im = k; } const L = sond(im); let zp = null; for (const l of L) { if (l.z > c.h) break; const U = Math.max(0, at('s', im, l.z) * verso); if (U >= spintaPer(L, l.z, c.h)) { zp = l.z; break; } }
-    let w = 0; for (let k = c.i; verso > 0 ? k <= c.b : k >= c.a; k += verso) for (let z = H[k] + 40; z < H[k] + 400; z += dz) { const v = at('w', k, z); if (v < w) w = v; } const vers = verso > 0 ? 'destra' : 'sinistra';
+    let w = 0; for (let k = c.i; verso > 0 ? k <= c.b : k >= c.a; k += verso) for (let z = H[k] + 40; z < H[k] + 400; z += dz) { const v = at('w', k, z); if (v < w) w = v; } const vers = verso > 0 ? 'B' : 'A';
     let t = `${ln} l'aria passa verso ${vers} a ${kmh(Math.abs(s))} km/h.`; if (zp == null || c.h - zp < 120) t += ` Quella sotto non ha la spinta per salire: resta chiusa o gira attorno.`; else if (zp - lo < 150) t += ' Anche quella del fondovalle ha la spinta per scavalcare.'; else t += ` Scavalca solo quella che sta sopra i ${metri(zp)}; più in basso resta o gira attorno.`; if (w < -.15) t += ` Dall'altra parte scende fino a ${cifra(-w)} m/s, e scendendo si scalda e si asciuga.`; F.push(t);
   }
   // coperchio nei fondovalle

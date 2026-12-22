@@ -9,6 +9,7 @@ Prende le stazioni meteo in diretta, le unisce al modello ICON-RUC e al rilievo,
 - **Vista 3D** (o dall'alto) con il vento animato vicino al suolo o alla quota scelta. Blu: l'aria sale. Arancione: scende.
 - **Traccia una sezione** dove si vuole: si trascina da un estremo all'altro, poi si spostano A e B. Si vedono terreno, coperchi, aria satura, strati che si mescolano e l'aria che si muove.
 - **Tocca un punto**, sulla mappa o nella sezione: da dove viene quell'aria (seguita all'indietro per 3 ore), se è scesa o salita, cosa la trattiene, che spinta le serve per scavalcare il monte davanti, dove va. Sotto c'è il sondaggio simulato, con il modello da solo tratteggiato.
+- **Linea del tempo**: da tre ore fa a tre ore avanti. Le ore passate usano le stazioni di allora; le prossime usano ICON-RUC corretto con gli errori visti adesso, che contano sempre meno col passare del tempo.
 - **Colori**: temperatura, peso dell'aria, vapore, umidità e nubi, sale e scende, velocità del vento, peso delle stazioni.
 - **Salva questo momento** scarica tutto quello che serve per rivederlo. L'indirizzo della pagina ricorda sezione o punto: si può mandare a qualcuno.
 
@@ -16,7 +17,7 @@ Non ci sono nomi di fenomeni: solo cosa fa l'aria e da quali numeri si capisce.
 
 ## Come ragiona
 
-1. **Modello.** Ogni ora GitHub scarica ICON-D2-RUC (2 km) su 27 livelli, dal suolo a 11 km. Se manca usa ICON-D2.
+1. **Modello.** Ogni ora GitHub scarica ICON-D2-RUC (2 km) su 27 livelli, le ore vicine sempre dalla corsa più recente, dal suolo a 11 km. Se manca usa ICON-D2.
 2. **Stazioni.** Ogni stazione dice di quanto il modello sbaglia lì. La correzione si propaga dove c'è la stessa aria: lungo la valle, o oltre il valico se l'aria può arrivarci, a quote simili e senza uno strato stabile in mezzo.
 3. **Terreno.** Il vento corretto viene adattato al rilievo in modo che l'aria non entri nella roccia e non si crei né sparisca. Dove è stabile salire costa, quindi gira attorno; dove è rimescolata scavalca. Celle di 2 km su tutta la zona, 500 m in quella inquadrata.
 4. **Meccanica.** Dai campi 3D si ricavano la strada dell'aria, i coperchi, la spinta che serve per superare una cresta, gli strati che si arrotolano, i venti che si scontrano, i salti tra due arie.
