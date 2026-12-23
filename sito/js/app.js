@@ -65,10 +65,14 @@ function mappa(quale) {
 // ---- scheda delle zone fredde
 let Z = null, luoghi = null, giroZ = 0;
 async function zona(q, vola) {
-  const mio = ++giroZ, h = V.R.h(q.lat, q.lon); if (vola) V.inquadra('', false, q.lat, q.lon, 14); V.segniZona = [{ n: '', p: V.punto(q.lat, q.lon, h), cl: 'qui' }]; V.mosso = true; const a = await V.zon.attorno(q.lat, q.lon, 300); if (mio !== giroZ || V.quale !== 'zone') return; const g = v => v * .12 - 20, freddo = a?.v.reduce((x, y) => y[1] < x[1] ? y : x, [0, 255, 0, 0]);
-  Z = { ...q, h, v: a?.qui != null ? g(a.qui) : V.R.fredda(q.lat, q.lon), min: freddo && a.v.length ? { v: g(freddo[1]), d: freddo[0], da: ROSA[Math.round((Math.atan2(freddo[2], freddo[3]) * 180 / Math.PI + 360) / 22.5) % 16], lat: q.lat + freddo[3] * a.px / 111200, lon: q.lon + freddo[2] * a.px / (111320 * Math.cos(q.lat * Math.PI / 180)) } : null }; const sc = $('#scheda'), n = Math.round(Z.v * 2) / 2;
-  sc.replaceChildren(el('div', { className: 'capo' }, el('div', {}, el('h2', { textContent: luoghi.nome(q.lat, q.lon) }), el('p', { textContent: metri(h) })), chiudi(chiudiZona)), el('dl', { className: 'valori' }, dato('Rispetto alla campagna', segno(n), '°C', 'due'), Z.min && Z.min.d > 25 && Z.min.v < Z.v - .6 ? dato('Più freddo vicino', segno(Math.round(Z.min.v * 2) / 2), `°C, a ${Math.round(Z.min.d / 10) * 10} m verso ${Z.min.da}`, 'due') : null));
-  sc.classList.remove('attesa'); if (stretto()) $('#livelli').hidden = true; sc.hidden = false; $('#scena').classList.add('conscheda'); segna();
+  const mio = ++giroZ, h = V.R.h(q.lat, q.lon); if (vola) V.inquadra('', false, q.lat, q.lon, 14); V.segniZona = [{ n: '', p: V.punto(q.lat, q.lon, h), cl: 'qui' }]; V.mosso = true;
+  disegnaZona(q, h, null); if (stretto()) $('#livelli').hidden = true; segna(); const a = await V.zon.attorno(q.lat, q.lon, 300); if (mio === giroZ && V.quale === 'zone') disegnaZona(q, h, a);
+}
+/** a: valori della mappa fine attorno al punto; finché non arrivano vale quella a 160 m. */
+function disegnaZona(q, h, a) {
+  const g = v => v * .12 - 20, mezzo = v => Math.round(v * 2) / 2, f = a?.v.length ? a.v.reduce((x, y) => y[1] < x[1] ? y : x) : null, v = a?.qui != null ? g(a.qui) : V.R.fredda(q.lat, q.lon), sc = $('#scheda'); Z = { ...q, h, v };
+  sc.replaceChildren(el('div', { className: 'capo' }, el('div', {}, el('h2', { textContent: luoghi.nome(q.lat, q.lon) }), el('p', { textContent: metri(h) })), chiudi(chiudiZona)), el('dl', { className: 'valori' }, dato('Rispetto alla campagna', segno(mezzo(v)), '°C', 'due'), f && f[0] > 25 && g(f[1]) < v - .6 ? dato('Più freddo vicino', segno(mezzo(g(f[1]))), `°C, a ${Math.round(f[0] / 10) * 10} m verso ${ROSA[Math.round((Math.atan2(f[2], f[3]) * 180 / Math.PI + 360) / 22.5) % 16]}`, 'due') : null));
+  sc.classList.remove('attesa'); sc.hidden = false; $('#scena').classList.add('conscheda');
 }
 function chiudiZona() { giroZ++; Z = null; V.segniZona = null; V.mosso = true; $('#scheda').hidden = true; $('#scena').classList.remove('conscheda'); segna(); }
 function scegliQuota(q) { quota = q; if (q != null && SUOLO.includes($('#colore').value)) $('#colore').value = 'T'; $('#quota').value = q ?? ''; const r = document.querySelector(`#quote input[value="${q ?? ''}"]`); if (r) r.checked = true; V.aQuota(q); colora(); if (P) chiediPunto({ lat: P.lat, lon: P.lon }); }
