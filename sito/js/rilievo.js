@@ -25,7 +25,8 @@ export class Rilievo {
   }
   /** Quota in metri (interpolata). */
   h(lat, lon) {
-    const x = Math.max(0, Math.min(this.nx - 1.001, (lon - this.lon0) / this.dlon)), y = Math.max(0, Math.min(this.ny - 1.001, (this.latN - lat) / this.dlat)), i = x | 0, j = y | 0, a = x - i, b = y - j, k = j * this.nx + i, z = this.z;
+    const x = Math.max(0, Math.min(this.nx - 1.001, (lon - this.lon0) / this.dlon)), y = Math.max(0, Math.min(this.ny - 1.001, (this.latN - lat) / this.dlat)); if (this.fini) { const a = Math.floor(x / 128) * 128, b = Math.floor(y / 128) * 128, f = this.fini.get(b * 4096 + a); if (f) { const u = (x - a) * 3, v = (y - b) * 3, i = u | 0, j = v | 0, p = u - i, q = v - j, k = j * f.n + i, H = f.H; return (H[k] * (1 - p) + H[k + 1] * p) * (1 - q) + (H[k + f.n] * (1 - p) + H[k + f.n + 1] * p) * q; } }          // dove è arrivato il terreno fine si usa quello
+    const i = x | 0, j = y | 0, a = x - i, b = y - j, k = j * this.nx + i, z = this.z;
     return (z[k] * (1 - a) + z[k + 1] * a) * (1 - b) + (z[k + this.nx] * (1 - a) + z[k + this.nx + 1] * a) * b;
   }
 }

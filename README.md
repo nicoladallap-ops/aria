@@ -7,8 +7,11 @@ Il calcolo si rifà ogni 5 minuti nel browser di chi guarda, senza server e senz
 ## Cosa c'è
 
 - **Quota**: dal suolo a 10 400 m (850, 700, 600, 500, 400, 300, 250 hPa). In quota il colore è un foglio orizzontale: i monti più alti lo bucano, e si vede in quali valli e sopra quali valichi l'aria passa.
+- **Livelli**: un pannello solo per scegliere colore e intensità e per accendere stazioni, vento animato, curve di livello, nomi. Le stazioni hanno i colori di temperatura della mappa di Meteo4 e la loro quota; un tocco apre la scheda di quel posto. Le curve si infittiscono avvicinandosi, da 500 a 20 m.
+- **Satellite**: la fotografia di Sentinel-2 senza nuvole stesa sul rilievo, da guardare da sola o sotto i colori.
+- **Zone fredde**: una mappa a parte, fissa, con circa 13 m di dettaglio (vedi sotto).
 - **Punto di vista**: bussola da trascinare (un tocco rimette il nord in alto), due tasti per ruotare, un cursore per l'inclinazione da 0° a 80°. Anche con il tasto destro del mouse o con due dita.
-- **Colore**: temperatura, temperatura potenziale (quella virtuale, che dice quanto l'aria è pesante a parità di quota), vapore, umidità relativa, vento, moto verticale, precipitazioni, quota neve, zone fredde, peso delle stazioni. La quota neve ha una fascia rosa dove può cadere pioggia o neve: è larga quanto il margine d'errore, mai meno di 100 m sopra e sotto.
+- **Colore**: temperatura, temperatura potenziale (quella virtuale, che dice quanto l'aria è pesante a parità di quota), vapore, umidità relativa, vento, moto verticale, precipitazioni, quota neve, peso delle stazioni. La quota neve ha una fascia rosa dove può cadere pioggia o neve: è larga quanto il margine d'errore, mai meno di 100 m sopra e sotto.
 - **Un tocco su un punto**: valori, prossime 24 ore, strada dell'aria nelle ultime 3 ore e nella prossima, sondaggio fino a 11 km, coperchio, condensazione, zero termico, vento che serve per scavalcare il monte davanti.
 - **Colonna**: passando sul grafico si leggono temperatura, rugiada, umidità e vento a ogni quota. La linea arancione dice a quanti gradi arriverebbe quell'aria scendendo al suolo, quella blu a che quota condenserebbe salendo. Toccando una quota, o trascinando il cerchio, si sceglie quale aria seguire sulla mappa.
 - **Sezione** da A a B, bassa, fino a 6 km o fino a 11 km. Frecce: vento che passa sulle creste. Forchette: di quanti gradi il coperchio chiude i fondovalle. Tratteggio: strati che si mescolano.
@@ -16,6 +19,12 @@ Il calcolo si rifà ogni 5 minuti nel browser di chi guarda, senza server e senz
 - **Dati**: da dove viene quello che si vede, quanto conta ogni modello e quanto sbaglia, errore misurato nascondendo le stazioni, stazioni escluse e perché, salvataggio di un momento.
 
 Blu: l'aria sale. Arancione: scende. Al suolo temperatura e umidità sono a 2 m e il vento a 10 m, come li misurano le stazioni.
+
+## Stazioni
+
+Un elenco unico da due fonti: la rete Meteo4, che comprende già ARPAV, Alto Adige e una parte di Meteotrentino, e il file aperto di Meteotrentino per tutte le altre sue stazioni (63 il 23 dicembre 2026: molte misurano solo temperatura e pioggia). La stessa stazione si riconosce da posto, quota e nome e non entra due volte. Nei posti di queste 63 la mappa sbagliava di 1,8 °C; alle stazioni che c'erano già l'errore non cambia.
+
+Meteo4 si legge in diretta, Meteotrentino a ogni giro di GitHub, un file solo ogni quarto d'ora. Una lettura vecchia di più di 12 minuti si porta a adesso con parte del cambiamento visto dal modello: su letture di 30-70 minuti l'errore passa da 0,68 a 0,61 °C.
 
 ## Controllo qualità delle stazioni
 
@@ -46,6 +55,8 @@ Si può scrivere `direzione`, `vento`, `T`, `UR` o `tutto`, ognuno con il motivo
 Le conche che tengono il freddo non si escludono: restano sulla mappa e valgono solo per il loro posto. Quando una stazione torna a posto rientra da sola.
 
 ## Zone fredde
+
+Ce ne sono due versioni. Quella che si guarda, nella scheda **Zone fredde**, è fissa e fine: circa 13 m, dal terreno TINITALY a 10 m, con 53 000 conche chiuse calcolate una per una, di cui 4300 profonde più di 5 m. Dentro la provincia di Verona il dettaglio è quello della mappa v8, dal terreno LiDAR; dove ci sono entrambe le forme più piccole di 400 m si somigliano (correlazione 0,82), ma le doline qui sono un po' meno fredde (-7,6 °C dove la v8 ne dà -10,1). Il terreno a 10 m non vede le doline più piccole. Quella che entra nella ricostruzione in diretta è a 160 m, descritta qui sotto.
 
 È la mappa teorica della provincia di Verona (v8) allargata a tutto il territorio. In più tiene conto dell'aria fredda che scivola e riempie le valli: una simulazione di 8 ore di notte serena su tutto il rilievo. Il peso di ogni regola è stato scelto sulle minime vere di 292 stazioni (ARPAV 2025-2026, Alto Adige 2026), poi controllato su zone lasciate fuori dalla scelta. Dentro la provincia di Verona il dettaglio fine resta quello della v8. Attorno alle stazioni (circa 12 km, a quote simili) la mappa è poi avvicinata alle minime misurate.
 
@@ -109,11 +120,12 @@ Il numero aggiornato è nella pagina, la media di ogni giorno in `registro_error
 | `preparazione/previsione.py`, `modelli.py`, `fredde.py`, `modelli.json` | previsione al suolo a più modelli, lettore dei file, zone fredde imparate, errori di partenza |
 | `preparazione/giro.mjs` | fotografa le stazioni, ne controlla la qualità, misura gli errori, scrive l'indice |
 | `esclusioni.json`, `qualita.json` | esclusioni scritte a mano; quello che il controllo automatico ha imparato |
-| `sito/js/` | motore (`analisi`, `ricostruisci`, `flusso`, `dinamica`, `fatti`, `qualita`, `miscela`, `pioggia`, `moto`) e pagina (`vista`, `trame`, `grafici`, `app`) |
-| `sito/fissi/` | rilievo e zone fredde a 160 m, laghi, fiumi, località, libreria 3D, caratteri |
+| `sito/js/` | motore (`analisi`, `ricostruisci`, `flusso`, `dinamica`, `fatti`, `qualita`, `miscela`, `pioggia`, `moto`) e pagina (`vista`, `teli`, `trame`, `grafici`, `app`) |
+| `preparazione/zone_fini.py` | fatto una volta: zone fredde a 13 m e rilievo a 55 m dal terreno a 10 m |
+| `sito/fissi/` | rilievo e zone fredde a 160 m, `rilievo/` a 55 m e `zone/` a 13 m a riquadri, laghi, fiumi, località, libreria 3D, caratteri |
 | `prove/prova.mjs` | prove con soluzione nota: `node prove/prova.mjs` |
-| `.github/workflows/aggiorna.yml` | aggiornamento due volte l'ora e pubblicazione |
+| `.github/workflows/aggiorna.yml` | aggiornamento ogni quarto d'ora e pubblicazione |
 
 ## Fonti
 
-Stazioni: Meteo4, Meteotrentino, ARPAV, Provincia di Bolzano. Modelli: Deutscher Wetterdienst (ICON-D2, ICON-D2-RUC), MeteoSvizzera (ICON-CH1), ItaliaMeteo-ARPAE (ICON-2I), Météo-France (AROME), GeoSphere Austria (C-LAEF), via Open-Meteo dove indicato. Radar: Dipartimento della Protezione Civile (CC BY-SA 4.0). Copertura del suolo: ESA WorldCover (CC BY 4.0). Rilievo: Copernicus DEM. Località: GeoNames (CC BY 4.0). Libreria 3D: three.js (MIT). Carattere: Barlow (OFL).
+Stazioni: Meteo4 (con ARPAV e Provincia di Bolzano); Meteotrentino, Provincia autonoma di Trento (CC BY 4.0, letture controllate ed elaborate). Modelli: Deutscher Wetterdienst (ICON-D2, ICON-D2-RUC), MeteoSvizzera (ICON-CH1), ItaliaMeteo-ARPAE (ICON-2I), Météo-France (AROME), GeoSphere Austria (C-LAEF), via Open-Meteo dove indicato. Radar: Dipartimento della Protezione Civile (CC BY-SA 4.0). Copertura del suolo: ESA WorldCover (CC BY 4.0). Rilievo: Copernicus DEM; TINITALY 1.1, INGV (CC BY 4.0, doi:10.13127/tinitaly/1.1). Satellite: Sentinel-2 cloudless, https://s2maps.eu di EOX IT Services GmbH, contiene dati Copernicus Sentinel 2024 modificati (CC BY-NC-SA 4.0: solo uso non commerciale). Località: GeoNames (CC BY 4.0). Libreria 3D: three.js (MIT). Carattere: Barlow (OFL).

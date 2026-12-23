@@ -12,12 +12,13 @@
 <body>
 <main id="scena">
   <div id="velo"><p id="velotesto">Carico il rilievo</p></div>
-  <header id="testa"><h1>Aria</h1><p id="stato" role="status"></p></header>
-  <div id="comandi"><button id="traccia" class="pieno" aria-pressed="false">Sezione</button><button id="apridati" aria-expanded="false" aria-controls="dati">Dati</button></div>
+  <header id="testa"><h1>Aria</h1><div id="mappe" class="gruppo" role="group" aria-label="Mappa"><button data-mappa="diretta" aria-pressed="true">Diretta</button><button data-mappa="zone" aria-pressed="false">Zone fredde</button></div><p id="stato" role="status"></p></header>
+  <div id="comandi"><button id="aprilivelli" class="pieno" aria-expanded="false" aria-controls="livelli"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 21 8.5l-9 5-9-5zM3.5 12.5l8.5 4.7 8.5-4.7M3.5 16.5l8.5 4.7 8.5-4.7"/></svg>Livelli</button><button id="traccia" aria-pressed="false">Sezione</button><button id="apridati" aria-expanded="false" aria-controls="dati">Dati</button></div>
   <div id="tempo" role="group" aria-label="Ora mostrata"><button id="adesso">Adesso</button><div id="linea"><input id="ore" type="range" min="-3" max="24" step="1" value="0" aria-label="Ore da adesso"><div id="tacche" aria-hidden="true"></div></div><output id="quando" for="ore"></output></div>
   <p id="aiuto" role="status" hidden></p>
   <fieldset id="quote"><legend>Quota</legend></fieldset>
-  <div id="colori"><select id="colore" aria-label="Colore"></select><select id="quota" aria-label="Quota"></select><div id="legenda" class="legenda"></div></div>
+  <div id="colori"><button id="nomecolore" aria-controls="livelli" title="Cambia colore"></button><select id="colore" hidden></select><select id="quota" aria-label="Quota"></select><div id="legenda" class="legenda"></div><p id="notazone">Teorica: notte serena e calma, rispetto alla campagna aperta.</p></div>
+  <p id="credito" hidden><a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> di <a href="https://eox.at" target="_blank" rel="noopener">EOX</a>, dati Copernicus Sentinel 2024 modificati</p>
   <div id="giro" role="group" aria-label="Punto di vista">
     <button id="giras" aria-label="Ruota in senso antiorario"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 1 2.6 5.4M5 6.5V12h5.4"/></svg></button>
     <button id="bussola" aria-label="Nord in alto"><svg viewBox="0 0 64 64"><g id="ago"><circle cx="32" cy="32" r="29"/><path class="tacche" d="M32 3v0M61 32h-6M32 61v-6M3 32h6"/><path class="nord" d="M32 14l6.5 18h-13z"/><path class="sud" d="M32 50l6.5-18h-13z"/><text x="32" y="12.5">N</text></g></svg></button>
@@ -28,6 +29,7 @@
 <section id="cassetto" hidden aria-label="Sezione"><div class="riga"><h2 id="titolosez"></h2><div id="legendasez" class="legenda"></div><select id="coloresez" aria-label="Colore della sezione"></select><div id="cimasez" class="gruppo" role="group" aria-label="Altezza della sezione"></div><button id="chiudisez" class="chiudi" aria-label="Chiudi la sezione">×</button></div><div id="telaio"><canvas id="sezferma"></canvas><canvas id="sezmossa" aria-label="Sezione verticale"></canvas><canvas id="sezscritte" aria-hidden="true"></canvas><div id="lettura" hidden></div></div></section>
 <section id="scheda" hidden aria-label="Punto scelto"></section>
 <section id="dati" hidden aria-label="Dati e stazioni"></section>
+<section id="livelli" hidden aria-label="Livelli"></section>
 <input id="file" type="file" accept=".gz,.json,.aria" hidden>
 <script type="module" src="js/app.js"></script>
 </body>
