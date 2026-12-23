@@ -22,9 +22,9 @@ Blu: l'aria sale. Arancione: scende. Al suolo temperatura e umidità sono a 2 m 
 
 ## Stazioni
 
-Un elenco unico da due fonti: la rete Meteo4, che comprende già ARPAV, Alto Adige e una parte di Meteotrentino, e il file aperto di Meteotrentino per tutte le altre sue stazioni (63 il 23 dicembre 2026: molte misurano solo temperatura e pioggia). La stessa stazione si riconosce da posto, quota e nome e non entra due volte. Nei posti di queste 63 la mappa sbagliava di 1,8 °C; alle stazioni che c'erano già l'errore non cambia.
+Un elenco unico da due fonti: la rete Meteo4, che comprende già ARPAV, Alto Adige e una parte di Meteotrentino, e il file aperto di Meteotrentino per tutte le altre sue stazioni (63 il 23 dicembre 2026: molte misurano solo temperatura e pioggia). La stessa stazione si riconosce da posto, quota e nome e non entra due volte. Nei posti di queste 63, quella mattina, la mappa sbagliava di 1,8 °C; alle stazioni che c'erano già l'errore non è cambiato.
 
-Meteo4 si legge in diretta, Meteotrentino a ogni giro di GitHub, un file solo ogni quarto d'ora. Una lettura vecchia di più di 12 minuti si porta a adesso con parte del cambiamento visto dal modello: su letture di 30-70 minuti l'errore passa da 0,68 a 0,61 °C.
+Meteo4 si legge in diretta, Meteotrentino a ogni giro di GitHub, un file solo ogni quarto d'ora. Una lettura vecchia di più di 12 minuti si porta a adesso con parte del cambiamento visto dal modello: su letture di 30-70 minuti, in una notte, l'errore passa da 0,68 a 0,61 °C.
 
 ## Controllo qualità delle stazioni
 
@@ -56,7 +56,7 @@ Le conche che tengono il freddo non si escludono: restano sulla mappa e valgono 
 
 ## Zone fredde
 
-Ce ne sono due versioni. Quella che si guarda, nella scheda **Zone fredde**, è fissa e fine: circa 13 m, dal terreno TINITALY a 10 m, con 53 000 conche chiuse calcolate una per una, di cui 4300 profonde più di 5 m. Dentro la provincia di Verona il dettaglio è quello della mappa v8, dal terreno LiDAR; dove ci sono entrambe le forme più piccole di 400 m si somigliano (correlazione 0,82), ma le doline qui sono un po' meno fredde (-7,6 °C dove la v8 ne dà -10,1). Il terreno a 10 m non vede le doline più piccole. Quella che entra nella ricostruzione in diretta è a 160 m, descritta qui sotto.
+Ce ne sono due versioni. Quella che si guarda, nella scheda **Zone fredde**, è fissa e fine: circa 13 m, dal terreno TINITALY a 10 m, con le conche chiuse calcolate una per una: circa 3000 sono profonde più di 5 m. Dentro la provincia di Verona il dettaglio è quello della mappa v8, dal terreno LiDAR; dove ci sono entrambe le forme più piccole di 400 m si somigliano (correlazione 0,82), ma le doline qui sono un po' meno fredde (-7,6 °C dove la v8 ne dà -10,1). Il terreno a 10 m non vede le doline più piccole. Quella che entra nella ricostruzione in diretta è a 160 m, descritta qui sotto.
 
 È la mappa teorica della provincia di Verona (v8) allargata a tutto il territorio. In più tiene conto dell'aria fredda che scivola e riempie le valli: una simulazione di 8 ore di notte serena su tutto il rilievo. Il peso di ogni regola è stato scelto sulle minime vere di 292 stazioni (ARPAV 2025-2026, Alto Adige 2026), poi controllato su zone lasciate fuori dalla scelta. Dentro la provincia di Verona il dettaglio fine resta quello della v8. Attorno alle stazioni (circa 12 km, a quote simili) la mappa è poi avvicinata alle minime misurate.
 

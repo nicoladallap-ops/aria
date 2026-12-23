@@ -50,12 +50,17 @@ function disegnaLivelli() {
     el('label', { className: 'leva forza' }, el('span', { textContent: 'Intensità del colore' }), forza), el('fieldset', { className: 'leve' }, el('legend', { textContent: 'Sopra la mappa' }), SOPRA.filter(([k]) => !zone || k === 'curve' || k === 'nomi').map(leva))]);
   box.scrollTop = su; if (qui && !box.contains(document.activeElement)) document.getElementById(qui)?.focus?.({ preventScroll: true });
 }
-function accendi(k, v, zitto) { V.accendi(k, v); if (k === 'fondo') { V.accendi('forza', null); $('#scena').classList.toggle('sat', v === 'satellite'); $('#credito').hidden = v !== 'satellite'; } scrivi('livelli', { ...V.acceso, forza: null }); if (!zitto) disegnaLivelli(); }
+let coloreRilievo = null;
+function accendi(k, v, zitto) {
+  V.accendi(k, v); if (k === 'fondo') {
+    // la fotografia si vede intera; un colore si può sempre rimettere sopra. Tornando al rilievo torna anche il colore di prima
+    const c = $('#colore').value; if (V.quale !== 'zone') { if (v === 'satellite' && c) { coloreRilievo = c; scegliColore(''); } else if (v === 'rilievo' && !c) scegliColore(coloreRilievo || 'T'); }
+    V.accendi('forza', null); $('#scena').classList.toggle('sat', v === 'satellite'); $('#credito').hidden = v !== 'satellite'; } scrivi('livelli', { ...V.acceso, forza: null }); if (!zitto) disegnaLivelli(); }
 function apriLivelli(si) { if (si && !$('#dati').hidden) apriDati(false); $('#livelli').hidden = !si; for (const q of ['#aprilivelli', '#nomecolore']) $(q).setAttribute('aria-expanded', si); $('#scena').classList.toggle('conlivelli', si); if (si) disegnaLivelli(); if (stretto()) { $('#scheda').hidden = si || !(P || Z); $('#cassetto').hidden = si || !S || !!P; } }
 function scegliColore(v) { $('#colore').value = v; $('#colore').onchange(); }
 /** Passa dalla mappa in diretta a quella fissa delle zone fredde e viceversa. */
 function mappa(quale) {
-  if (V.quale === quale) return; const zone = quale === 'zone'; if (P) chiudiPunto(); if (Z) chiudiZona(); if (S && zone) chiudiSez(); if (zone && !$('#dati').hidden) apriDati(false); V.mappa(quale); $('#scena').classList.toggle('zone', zone); for (const b of document.querySelectorAll('#mappe button')) b.setAttribute('aria-pressed', b.dataset.mappa === quale); colora(); segna();
+  if (V.quale === quale) return; const zone = quale === 'zone'; if (P) chiudiPunto(); if (Z) chiudiZona(); if (S && zone) chiudiSez(); if (zone && quota != null) scegliQuota(null); if (zone && !$('#dati').hidden) apriDati(false); V.mappa(quale); $('#scena').classList.toggle('zone', zone); for (const b of document.querySelectorAll('#mappe button')) b.setAttribute('aria-pressed', b.dataset.mappa === quale); colora(); segna();
 }
 // ---- scheda delle zone fredde
 let Z = null, luoghi = null, giroZ = 0;
