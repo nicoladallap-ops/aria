@@ -13,7 +13,7 @@ export function daMeteo4(j, zona) {
   for (const s of j.rete || []) {
     const lat = num(s.Lat), lon = num(s.Long), z = num(s.Altezza); if (lat == null || lon == null || z == null || lat < zona.lat[0] || lat > zona.lat[1] || lon < zona.lon[0] || lon > zona.lon[1]) continue;
     const m = /^(\d+)\/(\d+)\/(\d+)$/.exec(s.Giorno || ''), o = /^(\d+)[.:](\d+)$/.exec(s.Ora || '');
-    out.push({ id: String(s.ID), nome: nomePulito(s.Paese), uff: UFF.test(s.Strumentazione || '') || / ARPAV$/i.test(s.Paese || ''), lat, lon, z, T: num(s.T), UR: num(s.UR), PR: num(s.PR), W: num(s.WIND), G: num(s.RAFF), gr: gradi(s.WIND_DIR), P: num(s.RAINR), t: m && o ? oraRoma(2000 + (+m[3] % 100), +m[2], +m[1], +o[1], +o[2]) : null });
+    out.push({ id: String(s.ID), nome: nomePulito(s.Paese), uff: UFF.test(s.Strumentazione || '') || / ARPAV$/i.test(s.Paese || ''), lat, lon, z, T: num(s.T), UR: num(s.UR), PR: num(s.PR), W: num(s.WIND), G: num(s.RAFF), gr: gradi(s.WIND_DIR), P: num(s.RAINR), R: num(s.RAIN), t: m && o ? oraRoma(2000 + (+m[3] % 100), +m[2], +m[1], +o[1], +o[2]) : null });
   }
   return out;
 }

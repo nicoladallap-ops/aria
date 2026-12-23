@@ -52,6 +52,28 @@ La scheda **Dati** dice a ogni giro quanto ICON-RUC va d'accordo con il satellit
 
 **KNMI.** Il servizio è libero, con una quota oraria comune a tutti. Aria chiede un'immagine sola ogni 10 minuti, da GitHub, mai la stessa due volte; se KNMI rifiuta si ferma per un'ora. Con una chiave propria la quota non è più quella comune: si chiede gratis su [developer.dataplatform.knmi.nl](https://developer.dataplatform.knmi.nl/) (API "WMS") e si mette tra i segreti del progetto su GitHub (Settings, Secrets and variables, Actions) con il nome `KNMI_KEY`. Nel codice non va mai scritta.
 
+## Radar: l'ora prima e l'ora dopo
+
+Nel livello Precipitazioni si sceglie la pioggia caduta negli ultimi 15, 30, 45 o 60 minuti e quella attesa nei prossimi; il triangolo fa scorrere le immagini da un'ora fa a un'ora dopo. Nella scheda di un punto ci sono le barre ogni 5 minuti e gli stessi accumuli (`nowcast.js`, `moto.js`). La Protezione Civile dà una cumulata di un'ora, rifatta ogni ora; questa si rifà a ogni immagine.
+
+- **Tempo di caduta.** Il radar vede la pioggia in quota. In Alto Adige quello che vede arriva al pluviometro 10 minuti dopo entro 30 km dal radar del Macaion e 25-30 nelle valli lontane, dove il fascio passa più alto. L'altezza del fascio si calcola dal rilievo e dalla posizione dei radar (`preparazione/fascio.mjs`); la neve scende a 1,5 m/s fino allo zero termico, la pioggia a 5,5. Errore sul ritardo 6 minuti, contro 8,5 di un ritardo uguale per tutti.
+- **Pluviometri vicini.** Il rapporto tra quanto hanno misurato nell'ultima ora e quanto ha visto il radar sopra di loro corregge la mappa attorno, su una quindicina di chilometri. Conta quanto è fresca la lettura: dopo mezz'ora aiuta ancora, dopo un'ora non più. Si scartano i pluviometri che non vanno d'accordo con i vicini e, sotto i 2 °C, quelli amatoriali, che non sono riscaldati e non vedono la neve.
+- **Moto degli echi.** Prima di cercarlo si toglie la media dell'ultima ora, cioè la pioggia che insiste sui rilievi: quella ferma inganna il confronto e il 20 dicembre, per otto ore, dava 0 km/h con gli echi che andavano a 80.
+- **Ora dopo.** La parte ferma resta, l'altra si sposta. Quanto conta la parte ferma lo decide la mezz'ora appena passata: con i rovesci isolati si sposta tutto.
+
+Controlli sulle piogge del 18-20 dicembre 2026, con 494 immagini e 61 pluviometri dell'Alto Adige che misurano ogni 5 minuti, nascosti uno alla volta. Volte su 100 in cui l'accumulo era tra la metà e il doppio del vero (quando ne erano caduti almeno 0,2 mm):
+
+| | 15 min | 30 | 45 | 60 |
+|---|---|---|---|---|
+| Caduti, solo radar | 62 | 61 | 62 | 63 |
+| Caduti, con i vicini appena letti | 72 | 72 | 74 | 76 |
+| Caduti, con i vicini letti 25 minuti prima | 66 | 67 | 69 | 72 |
+| Attesi, con la regola di prima (metà fermo e metà spostato) | 61 | 58 | 57 | 56 |
+| Attesi, adesso, vicini appena letti | 68 | 65 | 66 | 67 |
+| Attesi, adesso, vicini letti 25 minuti prima | 65 | 63 | 64 | 65 |
+
+Errore tipico a un'ora: caduti da 0,47 a 0,33 mm, attesi da 0,52 a 0,42. Sono due piogge larghe d'inverno in montagna: con i temporali e in pianura non è ancora provato, e le regole sono state scelte e controllate sugli stessi giorni.
+
 ## Temporali
 
 Dai profili ricostruiti (stazioni in basso, ICON-D2-RUC in quota, fino a 15 km) si calcolano, casella per casella ogni 2 km e per ogni ora mostrata:
@@ -157,7 +179,7 @@ Le righe "partendo dalla stazione" valgono dove c'è una stazione; più lontano 
 
 - **Zone fredde**: nelle ore dopo conta solo il freddo in più che i modelli non hanno già. Contro 14 000 letture del 17-22 dicembre 2026 ne resta circa un decimo di quello teorico nelle notti nuvolose e due decimi di giorno. Per le notti serene si parte da 0,35, che è una stima: il giro su GitHub la corregge da solo con le stazioni (`preparazione/fredde.py`).
 - **Quota neve e precipitazioni**: le stesse della [mappa della neve](https://nicoladallap-ops.github.io/neve-nord-italia/).
-- **Precipitazioni di adesso**: radar della Protezione Civile, intensità al suolo. La scala (0,25 mm/h per unità) è stata misurata su 1829 ore di pluviometri. Per le 3 ore dopo il radar viene portato avanti, metà spostato e metà fermo, e mescolato sempre di più ai modelli: a un'ora la somiglianza con il radar vero è 0,53 invece di 0,42 (42 momenti del 18-20 dicembre 2026).
+- **Precipitazioni di adesso**: radar della Protezione Civile, intensità al suolo. La scala (0,25 mm/h per unità) è stata misurata su 1829 ore di pluviometri. Per le 3 ore dopo il radar viene portato avanti, metà spostato e metà fermo, e mescolato sempre di più ai modelli: a un'ora la somiglianza con il radar vero è 0,53 invece di 0,42 (42 momenti del 18-20 dicembre 2026). L'ora prima e l'ora dopo, di 5 minuti in 5 minuti, seguono le regole qui sotto.
 
 ## Quanto fidarsi
 

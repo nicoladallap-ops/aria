@@ -1,0 +1,13 @@
+// A che altezza passa il fascio radar più basso che vede ogni punto. Si calcola una volta sola: node preparazione/fascio.mjs → sito/fissi/fascio.json
+// Da ogni antenna della rete nazionale si cammina verso il punto e si tiene l'angolo minimo che non tocca il rilievo; tra i radar vale quello che passa più in basso.
+import fs from 'fs';
+import { Motore } from '../sito/js/motore.js';
+import { RETE as G } from '../sito/js/pioggia.js';
+const F = new URL('../sito/fissi/', import.meta.url).pathname, ab = f => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, M = await Motore.crea(ab(F + 'terreno.bin'), JSON.parse(fs.readFileSync(F + 'luoghi.json')), ab(F + 'fredde.bin')), R = M.R;
+/** Antenne che arrivano fin qui, dal file pubblico della Protezione Civile (SITES): latitudine, longitudine, quota. */
+const ANTENNE = { Sagittaria: [45.6894, 12.7906, 14], 'Monte Grande': [45.3561, 11.6739, 472], Macaion: [46.4894, 11.2072, 1890], Gattatico: [44.7894, 10.4906, 34], 'San Pietro Capofiume': [44.6561, 11.6239, 11], Fossalon: [45.7228, 13.4739, 25], 'Zouf Plan': [46.5561, 12.9739, 1999], Flero: [45.4814, 10.1768, 174] };
+const RE = 4 / 3 * 6371000, est = R.lon0 + (R.nx - 1) * R.dlon, sud = R.latN - (R.ny - 1) * R.dlat, quota = (la, lo) => la > R.latN || la < sud || lo < R.lon0 || lo > est ? 40 : R.h(la, lo);
+/** Centro del fascio più basso: 0,8° di elevazione, o di più se in mezzo c'è un monte. 0,8° perché con quello il tempo di caduta torna meglio ai pluviometri dell'Alto Adige. */
+export function fascio(la, lo, min = .8) { let m = 1e9; for (const [a, b, q] of Object.values(ANTENNE)) { const D = Math.hypot((la - a) * 111200, (lo - b) * 111200 * Math.cos((a + la) / 2 * Math.PI / 180)); if (D > 160e3) continue; const n = Math.max(1, Math.round(D / 700)); let s = Math.tan(min * Math.PI / 180); for (let i = 1; i < n; i++) { const d = D * i / n, t = (quota(a + (la - a) * i / n, b + (lo - b) * i / n) + Math.min(60, .003 * d) - q - d * d / 2 / RE) / d; if (t > s && d > 1500) s = t; } m = Math.min(m, q + D * s + D * D / 2 / RE); } return m; }
+const PASSO = 4, UNITA = 25, nx = Math.ceil((G.nx - 1) / PASSO) + 1, ny = Math.ceil((G.ny - 1) / PASSO) + 1, o = new Uint8Array(nx * ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) o[j * nx + i] = Math.min(255, Math.round(fascio(G.latN - j * PASSO * G.dlat, G.lon0 + i * PASSO * G.dlon) / UNITA));
+fs.writeFileSync(F + 'fascio.json', JSON.stringify({ passo: PASSO, nx, ny, unita: UNITA, b64: Buffer.from(o).toString('base64') })); console.log('fascio:', nx, 'x', ny, 'da', Math.min(...o) * UNITA, 'a', Math.max(...o) * UNITA, 'm');

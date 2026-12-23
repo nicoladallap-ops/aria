@@ -35,15 +35,25 @@ export class Neve {
 }
 
 // ---- radar: tessere "a valori" del sito radar.protezionecivile.it (SRI, una ogni 5 minuti); trasparente = fuori copertura
-const S3 = 'https://s3-prod-dpc-radar-webp-cache.s3.eu-south-1.amazonaws.com/SRI/', Z = 7, X = [67, 68], Y = [44, 45, 46], G = { lon0: 10.34, latN: 47.12, dlon: .01, dlat: .0075, nx: 281, ny: 318 };
+const S3 = 'https://s3-prod-dpc-radar-webp-cache.s3.eu-south-1.amazonaws.com/SRI/', Z = 7, X = [67, 68], Y = [44, 45, 46], CINQUE = 3e5;
+/** Griglia su cui si leggono le immagini: celle di circa 0,8 km, da nord a sud. */
+export const RETE = { lon0: 10.34, latN: 47.12, dlon: .01, dlat: .0075, nx: 281, ny: 318 };
+const G = RETE;
 const due = n => String(n).padStart(2, '0'), via = t => { const d = new Date(t); return `${d.getUTCFullYear()}/${due(d.getUTCMonth() + 1)}/${due(d.getUTCDate())}/${due(d.getUTCHours())}${due(d.getUTCMinutes())}`; };
 export class Radar {
   constructor() { this.m = new Map(); }
   async tessera(t, x, y) { const r = await fetch(`${S3}${via(t)}/${Z}/${x}/${y}/sri.webp`, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(r.status); const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = new OffscreenCanvas(256, 256), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return g.getImageData(0, 0, 256, 256).data; }
   /** Immagine più vicina prima di t (una ogni 5 minuti; l'ultima ci mette qualche minuto ad arrivare). */
   async leggi(t) {
-    const base = Math.floor(t / 3e5) * 3e5; for (let k = 0; k < 5; k++) { const v = base - k * 3e5; if (this.m.has(v)) return this.m.get(v); try { const T = await Promise.all(X.flatMap(x => Y.map(y => this.tessera(v, x, y)))), o = this.unisci(T, v); if (this.m.size > 14) this.m.delete(this.m.keys().next().value); this.m.set(v, o); return o; } catch (e) { /* non ancora pronta: si prova quella prima */ } } return null;
+    const base = Math.floor(t / CINQUE) * CINQUE; for (let k = 0; k < 5; k++) { const o = await this.esatta(base - k * CINQUE); if (o) return o; } return null;          // non ancora pronta: si prova quella prima
   }
+  /** Immagine di un istante preciso, o null se non c'è. Quelle già lette restano in memoria: tre ore bastano per tutto quello che serve qui. */
+  async esatta(v) {
+    if (this.m.has(v)) return this.m.get(v); let o; try { const T = await Promise.all(X.flatMap(x => Y.map(y => this.tessera(v, x, y)))); o = this.unisci(T, v); } catch (e) { return null; }
+    if (this.m.size > 40) this.m.delete(Math.min(...this.m.keys())); this.m.set(v, o); return o;
+  }
+  /** Le n immagini che finiscono all'istante t (dalla più nuova; null dove manca), sei alla volta. */
+  async serie(t, n) { const o = Array(n).fill(null); let k = 0; const una = async () => { while (k < n) { const i = k++; o[i] = await this.esatta(t - i * CINQUE); } }; await Promise.all(Array.from({ length: 4 }, una)); return o; }
   unisci(T, t) {
     const n = 2 ** Z, { nx, ny } = G, d = new Uint8Array(nx * ny); let visti = 0;
     for (let j = 0; j < ny; j++) { const la = G.latN - j * G.dlat, gy = (1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * n, ty = Math.floor(gy), py = Math.floor((gy - ty) * 256); for (let i = 0; i < nx; i++) { const gx = (G.lon0 + i * G.dlon + 180) / 360 * n, tx = Math.floor(gx), a = T[(tx - X[0]) * Y.length + ty - Y[0]]; if (!a) continue; const k = (py * 256 + Math.floor((gx - tx) * 256)) * 4; if (!a[k + 3]) continue; visti++; if (a[k]) d[j * nx + i] = inByte(daSri(a[k])); } }

@@ -51,7 +51,8 @@ button.pieno{background:var(--ink);color:#fff;border-color:var(--ink)}button:is(
 #colori{left:var(--m);bottom:var(--m);padding:9px 14px 9px 10px;display:flex;align-items:center;gap:14px}#nomecolore+.info{margin:0 2px 0 -4px}#nomecolore+span{display:none}#nomecolore{min-width:128px;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:0 10px 0 12px;text-align:left}#nomecolore::after{content:'';flex:none;width:7px;height:7px;margin-bottom:-3px;border:solid currentColor;border-width:2px 0 0 2px;transform:rotate(45deg)}#nomecolore[aria-expanded=true]{background:#fff;color:var(--ink);border-color:var(--ink)}#notazone{display:none;font:500 13px/1.3 var(--stretto);color:var(--muto);max-width:270px}
 #credito{display:none;left:var(--m);bottom:calc(var(--m) + 62px);padding:2px 8px 3px;border-radius:5px;background:rgba(252,252,250,.82);font:500 12px/1.3 var(--stretto);color:var(--muto)}#credito a{color:inherit}#scena.piana #credito{display:block}
 /* mappa fissa delle zone fredde: spariscono i comandi che dipendono dall'ora e dalla quota */
-#scena.zone :is(#tempo,#quote,#quota,#traccia,#apridati){display:none!important}#scena:is(.zone,.connota) #notazone{display:block}
+#scena.zone :is(#tempo,#quote,#quota,#traccia,#apridati){display:none!important}#scena:is(.zone,.connota,.conradar) #notazone{display:block}
+#radar{display:flex;gap:8px;align-items:center}#radar[hidden]{display:none}#radar .gruppo{flex:1}#radar .gruppo button{flex:1 1 auto;padding:0 8px;min-height:32px;font-variant-numeric:tabular-nums}#girafilm{flex:none;min-height:36px;padding:0 8px;border-radius:8px}#girafilm svg{display:block;width:18px;height:18px;fill:currentColor}#girafilm .sta,#girafilm[aria-pressed=true] .va{display:none}#girafilm[aria-pressed=true] .sta{display:inline}
 .legenda{width:250px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;font:500 13px/1 var(--stretto);color:var(--muto)}.legenda small{font-size:13px}.legenda i{display:block;height:11px;background:#eceee6 border-box;border-radius:3px;border:1px solid rgba(22,38,46,.16)}.legenda div{position:relative;height:14px}.legenda span{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%)}.legenda span:first-child{transform:none}.legenda span:last-child{transform:translateX(-100%)}
 #giro{right:var(--m);bottom:var(--m);padding:8px 10px 6px;display:grid;grid-template-columns:auto 58px auto;gap:4px 8px;align-items:center;transition:right .2s}#scena.conscheda #giro{right:calc(var(--m) + 396px)}
 #giro button{width:40px;min-height:40px;padding:8px}#giro svg{display:block;width:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#giro #bussola{width:58px;height:58px;padding:0;border:0;background:none;border-radius:50%;touch-action:none;cursor:grab}
@@ -99,6 +100,8 @@ table{border-collapse:collapse;width:100%;font:500 14.5px/1.3 var(--stretto);fon
 @media(max-width:1000px){.riga{flex-wrap:wrap;gap:6px 12px}.riga h2{flex:1 1 60%}.riga .legenda{order:1}.riga .chiudi{order:2}.riga select{order:3}.riga .gruppo{order:4;margin-left:auto}}
 
 @media(max-width:1180px){h1{font-size:15.5px;line-height:1.05}h1 span{display:block}}
+@container scena (max-width:1330px) and (min-width:721px){#scena.conscheda.conradar #giro{bottom:128px}}.accumuli td:nth-child(2){font-weight:500}
+@media(min-width:721px){#scena.conradar #colori{display:grid;grid-template-columns:auto auto auto minmax(120px,230px);gap:8px 12px}#scena.conradar #radar{grid-column:1/-1}}
 /* telefono */
 @media(max-width:720px){
 :root{--m:8px}
@@ -108,7 +111,7 @@ table{border-collapse:collapse;width:100%;font:500 14.5px/1.3 var(--stretto);fon
 #quote{display:none}#quota{display:block}
 #colori{right:var(--m);padding:7px 9px;gap:6px 8px;flex-wrap:wrap}#colori select{flex:1;min-width:0;min-height:40px}#colori .legenda{width:100%}#colori .legenda i{height:9px}#colori .legenda div{height:12px}
 #giro,#scena.conscheda #giro{right:var(--m);bottom:104px;padding:6px 8px 2px;grid-template-columns:1fr;justify-items:center;width:112px;gap:0}#giro #giras,#giro #girad{display:none}#giro #bussola{width:48px;height:48px}#inclina{grid-column:1;width:100%;gap:5px}#inclina svg{display:none}#inclina input{height:34px;width:56px}#scena:is(.conscheda,.condati,.conlivelli) #giro{display:none}
-#scena:is(.zone,.connota) :is(#giro,#credito){bottom:128px}#modo{grid-column:1;width:100%;margin-bottom:2px}#modo button{min-height:36px;padding:0 7px}#scena.piana #giro{grid-template-columns:1fr;padding:5px 6px}#scena.piana #giro .zoom{display:none}#scena.piana #modo{grid-column:1;margin:0}
+#scena:is(.zone,.connota) :is(#giro,#credito){bottom:128px}#scena.conradar :is(#giro,#credito){bottom:168px}#radar{width:100%;gap:6px}#radar .gruppo button{padding:0 2px;font-size:13.5px}#girafilm{padding:0 6px}#modo{grid-column:1;width:100%;margin-bottom:2px}#modo button{min-height:36px;padding:0 7px}#scena.piana #giro{grid-template-columns:1fr;padding:5px 6px}#scena.piana #giro .zoom{display:none}#scena.piana #modo{grid-column:1;margin:0}
 #aiuto{top:164px}#credito{bottom:104px;max-width:200px}#nomecolore{flex:1;min-height:40px}#notazone{max-width:none}
 #cassetto{padding:5px 8px 4px;grid-area:2/1}.riga select{flex:1}.riga .legenda{order:5;width:100%}
 #telaio{height:clamp(190px,32dvh,270px)}
