@@ -101,8 +101,8 @@ def esegui(coro):
     with ThreadPoolExecutor(1) as ex: return ex.submit(asyncio.run, coro).result()
 
 
-def scarica(m, variabili, ore, G, cartella, meta=None):
-    """Le ore chieste dell'ultima corsa di un modello: (corsa, quota del suo terreno, {ora: {variabile: campo sulla griglia G}})."""
+def scarica(m, variabili, ore, G, cartella, riduci, meta=None):
+    """Le ore chieste dell'ultima corsa di un modello: (corsa, {ora: campi sulla griglia G}). riduci(campi, quota del terreno del modello) decide cosa tenere."""
     fs = FsBlocchi()
     try:
         meta = meta or sess.get(f"{S3}/data_spatial/{m}/latest.json", timeout=30).json(); g = griglia(m, meta, fs, G, cartella); rif = tempo(meta["reference_time"]); valide = {tempo(v) for v in meta["valid_times"]}; var = [v for v in variabili if v in set(meta["variables"])]
@@ -122,6 +122,6 @@ def scarica(m, variabili, ore, G, cartella, meta=None):
             return await asyncio.gather(*[una(t) for t in manca])
         for t, d in esegui(tutte()) if manca else []:
             if not d: continue
-            d = {k: (v.ravel()[g["vert"]] * g["pesi"]).sum(1).astype(np.float16) for k, v in d.items()}; np.savez_compressed(dove / f"{t:%Y%m%d%H}.npz", **d); out[t] = {k: v.astype(np.float32) for k, v in d.items()}
-        return rif, g["hs"], out
+            out[t] = d = riduci({k: (v.ravel()[g["vert"]] * g["pesi"]).sum(1).astype(np.float32) for k, v in d.items()}, g["hs"]); np.savez_compressed(dove / f"{t:%Y%m%d%H}.npz", **{k: v.astype(np.float16) for k, v in d.items()})
+        return rif, out
     finally: fs.chiudi()

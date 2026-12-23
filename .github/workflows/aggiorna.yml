@@ -42,6 +42,8 @@ jobs:
         run: node prove/prova.mjs
       - name: Modello (ICON-RUC in 3D)
         run: python preparazione/scarica_sfondo.py || echo "modello non aggiornato, si va avanti con quello di prima"
+      - name: Previsione a piu' modelli
+        run: python preparazione/previsione.py || echo "miscela non aggiornata, resta quella di prima"
       - name: Stazioni, controllo degli errori e indice
         run: node preparazione/giro.mjs
       - name: Conserva i dati per il prossimo giro
