@@ -16,7 +16,7 @@ import { Motore, REGIONE, ZONA, campi, correzioni, prepara, rms } from '../sito/
 import { sistema, FORMA } from '../sito/js/ricostruisci.js';
 import { nelModello } from '../sito/js/analisi.js';
 import { colonna, aQuota } from '../sito/js/sfondo.js';
-import { pulisci, daMeteo4, oraRoma, gradi, ricorda } from '../sito/js/stazioni.js';
+import { pulisci, daMeteo4, oraRoma, gradi, ricorda, daMeteotrentino, unisci } from '../sito/js/stazioni.js';
 import { cambi } from '../sito/js/fatti.js';
 import { sonda, segui, Tempo, bolla, coperchi, spintaPer } from '../sito/js/dinamica.js';
 import { scale, trame, quotaStrato } from '../sito/js/trame.js';
@@ -75,6 +75,10 @@ v(`${tot} numeri, tutti validi`, !brutti.length, [...new Set(brutti)].slice(0, 6
 // ---- colonna: valori a ogni quota e aria che scende o sale
 { const L = [{ z: 100, T: 10, td: 5, Tm: 10, ur: 70, u: 0, v: 0 }, { z: 300, T: 8, td: 1, Tm: 9, ur: 60, u: 2, v: -2 }], a = allaQuota(L, 200), m = muovi({ z: 2000, T: 0, td: -10 }, 100, 5000);
   v('colonna: a metà tra due livelli si legge la media', a.T === 9 && a.td === 3 && a.u === 1 && allaQuota(L, 0).T === 10); v('aria da 2000 a 100 m: +18,6 °C e molto più secca', Math.abs(m.suolo.T - 18.6) < .1 && m.suolo.ur > 12 && m.suolo.ur < 18, `${m.suolo.T.toFixed(1)} °C, ${m.suolo.ur.toFixed(0)} %`); v('la stessa aria, se sale, condensa circa 1200 m più su', m.cond >= 3100 && m.cond <= 3350 && m.su.at(-1)[1] === 5000, m.cond + ' m'); }
+// ---- stazioni di Meteotrentino e doppioni
+{ const f = (code, staz, z, lon, lat, T, W) => ({ properties: { code, staz, elevation: String(z), temperature: { data: [{ datetime: '2026-12-23T10:45:00+01', avg: '1.0' }, { datetime: '2026-12-23T11:00:00+01', avg: T }] }, humidity: { data: [] }, wind: { data: W ? [{ avg: W, max: '4', dvmed: '90' }] : [] }, precipitation: { data: [{ tot: '0.2' }, { tot: '0.0' }, { tot: '0.4' }] }, snowgauge: { data: [{ avg: '34' }] } }, geometry: { coordinates: [lon, lat] } }), zona = { lat: [44.79, 47.09], lon: [10.37, 13.1] };
+  const l = daMeteotrentino({ features: [f('T0074', "Male'", 720, 10.9184, 46.3516, '-1.8', '1.0'), f('T0009', "Centa San Nicolo'", 805, 11.2342, 45.9701, '3.5'), f('T9999', 'Fuori', 100, 9, 46, '3')] }, zona), a = [{ id: '1', nome: 'Malè', uff: true, lat: 46.3517, lon: 10.9185, z: 720 }, { id: '2', nome: 'Centa Maso Uezi', uff: false, lat: 45.9735, lon: 11.2342, z: 836 }], n = unisci(a, l);
+  v('Meteotrentino: nomi, unità e ora', l.length === 2 && l[0].nome === 'Malè' && l[0].W === 3.6 && l[0].gr === 90 && l[1].T === 3.5 && l[1].P === 2.4 && l[1].t === Date.parse('2026-12-23T10:00:00Z')); v('la stessa stazione non entra due volte, una amatoriale vicina non la esclude', n.length === 1 && n[0].id === 'T0009' && a[0].HS === 34); }
 // ---- velocità del vento fuori misura
 { const s = (W, gr, um, x = {}) => { const r = gr * Math.PI / 180; return { lat: 46.5, lon: 12.5, z: 1500, vento: true, fat: 1, u: -Math.sin(r) * W / 3.6, v: -Math.cos(r) * W / 3.6, um: um / 3.6, vm: 0, ...x }; }, [g] = misura([s(138, 157, 4)]), [f] = misura([s(45, 0, 10)]), [c] = misura([s(27, 0, 5), s(25, 0, 5, { lat: 46.51 })]);
   v('138 km/h con 4 attorno: anemometro guasto', !!g.guasto && !g.vento); v('45 km/h con 10 attesi: direzione tenuta, velocità ridotta', f.vento && f.v < 0 && f.fat * 45 > 20 && f.fat * 45 < 32); v('vento forte confermato da una vicina: resta quasi intero', c.fat * 27 >= 26); }

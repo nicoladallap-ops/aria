@@ -3,13 +3,17 @@
 import fs from 'fs';
 import zlib from 'zlib';
 import { Motore, ZONA, prepara, correzioni, campi, ventoA10, ventoFine, rms } from '../sito/js/motore.js';
-import { daMeteo4 } from '../sito/js/stazioni.js';
+import { daMeteo4, daMeteotrentino, unisci } from '../sito/js/stazioni.js';
 import { impara, giudica, conNumero, rapporti } from '../sito/js/qualita.js';
 const D = new URL('../sito/dati/', import.meta.url).pathname, F = new URL('../sito/fissi/', import.meta.url).pathname, T0 = Date.now(), ab = f => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, chi = t => new Date(t).toISOString().replace(/\D/g, '').slice(0, 12);
 const FONTI = ['https://www.meteo4.com/stazioni/rete/MappaLeaflet/online_json.json', 'https://meteo4-proxy.paolo-pao71.workers.dev/'], ORE_ISTANTANEE = 5, FOLD = 5;
 fs.mkdirSync(D + 'stazioni', { recursive: true }); fs.mkdirSync(D + 'sfondo', { recursive: true });
-async function leggi() { for (const u of FONTI) for (let k = 0; k < 2; k++) try { const r = await fetch(u, { signal: AbortSignal.timeout(40000), headers: { 'user-agent': 'aria-3d (un giro ogni mezz\'ora)' } }); if (!r.ok) throw new Error(r.status); const g = daMeteo4(await r.json(), ZONA); if (g.length > 40) return g; } catch (e) { console.log('stazioni:', u, String(e.message || e)); } return null; }
-const g = await leggi(); if (g) { fs.writeFileSync(`${D}stazioni/${chi(T0)}.json`, JSON.stringify({ t: T0, st: g })); console.log('istantanea:', g.length, 'stazioni'); }
+async function leggi() { for (const u of FONTI) for (let k = 0; k < 2; k++) try { const r = await fetch(u, { signal: AbortSignal.timeout(40000), headers: { 'user-agent': 'aria-3d (un giro ogni quarto d\'ora)' } }); if (!r.ok) throw new Error(r.status); const g = daMeteo4(await r.json(), ZONA); if (g.length > 40) return g; } catch (e) { console.log('stazioni:', u, String(e.message || e)); } return null; }
+/** Le stazioni di Meteotrentino che in Meteo4 non ci sono: dati aperti (CC BY 4.0), un solo file con tutte, letto una volta a giro. */
+const TRENTINO = 'https://www.meteotrentino.it/wp-content/uploads/jsonfiles/mappahome.json';
+async function trentino() { for (let k = 0; k < 2; k++) try { const r = await fetch(TRENTINO, { signal: AbortSignal.timeout(30000), headers: { 'user-agent': 'aria-3d (github.com/nicoladallap-ops/aria, un giro ogni quarto d\'ora)' } }); if (!r.ok) throw new Error(r.status); return daMeteotrentino(await r.json(), ZONA).filter(s => T0 - s.t < 90 * 6e4); } catch (e) { console.log('Meteotrentino:', String(e.message || e)); } return []; }
+const g = await leggi(); if (g) { const mt = await trentino(), piu = unisci(g, mt); g.push(...piu); fs.writeFileSync(D + 'trentino.json', JSON.stringify({ t: T0, st: piu })); console.log('Meteotrentino:', mt.length, 'stazioni,', piu.length, 'non erano in Meteo4'); }
+if (g) { fs.writeFileSync(`${D}stazioni/${chi(T0)}.json`, JSON.stringify({ t: T0, st: g })); console.log('istantanea:', g.length, 'stazioni'); }
 for (const f of fs.readdirSync(D + 'stazioni')) { const k = f.slice(0, 12), t = Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), +k.slice(8, 10), +k.slice(10, 12)); if (T0 - t > ORE_ISTANTANEE * 36e5) fs.unlinkSync(D + 'stazioni/' + f); }
 const sfondi = fs.readdirSync(D + 'sfondo').filter(f => /^\d{10}\.bin$/.test(f)).map(f => f.slice(0, 10)).sort(), q = fs.readdirSync(D + 'sfondo').filter(f => f.startsWith('quote_')).sort(); const quote = q.find(f => f.includes('ruc')) || q[0];
 // ---- controllo qualità: quello che si è imparato sulle stazioni, più le esclusioni scritte a mano in esclusioni.json

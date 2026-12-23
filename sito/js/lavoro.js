@@ -1,6 +1,6 @@
 // Processo a parte: legge i dati e fa i conti senza bloccare la pagina.
 import { Motore } from './motore.js';
-import { daMeteo4, ricorda } from './stazioni.js';
+import { daMeteo4, ricorda, unisci } from './stazioni.js';
 import { scale, trame, mezzo } from './trame.js';
 import { ZONA } from './motore.js';
 import { theta, virtuale, vapore, saturo } from './fisica.js';
@@ -21,9 +21,11 @@ async function avvia() {
 async function leggiIndice() { const prima = indice?.corse; indice = await (await prendi(new URL(`indice.json?${Math.floor(Date.now() / 6e4)}`, DATI), 20000, 'no-store')).json(); if (M) { M.esclusi = indice.esclusi || {}; M.rapporti = indice.rapporti || {}; for (const k of [...M.file.keys()]) if (prima?.[k] !== indice.corse?.[k]) M.file.delete(k); } }          // un'ora rifatta con una corsa più nuova si rilegge
 /** Quote dei livelli del modello: si rileggono solo se cambiano. */
 async function leggiQuote() { if (quote === indice.quote) return; await M.quote(await (await prendi(new URL(indice.quote, DATI))).arrayBuffer()); quote = indice.quote; }
+/** Stazioni di Meteotrentino che Meteo4 non ha: le raccoglie GitHub ogni quarto d'ora. */
+async function trentine() { try { return (await (await prendi(new URL(`trentino.json?${Math.floor(Date.now() / 6e4)}`, DATI), 15000, 'no-store')).json()).st; } catch (e) { return []; } }
 /** Stazioni in diretta; se la diretta non risponde, l'ultima lettura salvata su GitHub. */
 async function stazioni() {
-  try { const j = await (await prendi(DIRETTA, 25000, 'no-store')).json(), g = daMeteo4(j, ZONA); if (g.length > 40) return { g, t: adesso(), viva: true }; } catch (e) { /* si prova con la copia */ }
+  try { const j = await (await prendi(DIRETTA, 25000, 'no-store')).json(), g = daMeteo4(j, ZONA); if (g.length > 40) return { g: g.concat(unisci(g, await trentine())), t: adesso(), viva: true }; } catch (e) { /* si prova con la copia */ }
   const k = indice.istantanee[indice.istantanee.length - 1]; if (!k) throw new Error('nessuna stazione'); const g = await (await prendi(new URL(`stazioni/${k}.json`, DATI))).json(); return { g: g.st, t: g.t, viva: false };
 }
 const vento = A => ({ G: { nx: A.G.nx, ny: A.G.ny, nz: A.G.nz, lon0: A.G.lon0, lat0: A.G.lat0, dlon: A.G.dlon, dlat: A.G.dlat, zc: A.G.zc.slice(), vol: A.G.vol.slice(), k0: A.G.k0.slice() }, u: A.u.slice(), v: A.v.slice(), w: A.w.slice() });

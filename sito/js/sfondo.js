@@ -14,17 +14,20 @@ export function quote(t) {
   return { g, L, hs, z };
 }
 /** Unisce due ore (f = peso della seconda) in un solo sfondo, con l'indice che corre prima in verticale. */
-export function componi(Q, A, B, f) {
+export function componi(Q, A, B, f, ore = 0) {
   const { g, L } = Q, n = g.nx * g.ny, S = { g, L, hs: Q.hs, z: Q.z, corsa: B && f > .5 ? B.corsa : A.corsa, modello: A.modello }, p = A.passo_alto;
   const campo = (nome, l) => { const a = A.c[nome]?.[l]; if (!a) return null; const x = pieno(a, g, p); if (!B || !(f > 0) || !B.c[nome]?.[l]) return x; const y = pieno(B.c[nome][l], g, p), r = new Float32Array(n); for (let c = 0; c < n; c++) r[c] = x[c] * (1 - f) + y[c] * f; return r; };
   for (const [nome, chi] of [['T', 'T'], ['QV', 'q'], ['U', 'u'], ['V', 'v']]) { const v = S[chi] = new Float32Array(n * L); for (let l = 0; l < L; l++) { const x = campo(nome, l); for (let c = 0; c < n; c++) v[c * L + l] = x[c]; } }
   S.lw = Object.keys(A.c.W || {}).map(Number).sort((a, b) => a - b); S.w = new Float32Array(n * Math.max(1, S.lw.length)); S.lw.forEach((l, m) => { const x = campo('W', l); for (let c = 0; c < n; c++) S.w[c * S.lw.length + m] = x[c]; });
   for (const [nome, chi] of [['T_2M', 't2'], ['TD_2M', 'td2'], ['U_10M', 'u10'], ['V_10M', 'v10'], ['PS', 'ps'], ['CLCT', 'nubi'], ['CLCL', 'nubiBasse']]) S[chi] = campo(nome, -1);
+  if (B && ore) { const x = pieno(A.c.T_2M[-1], g, p), y = pieno(B.c.T_2M[-1], g, p); S.varT = Float32Array.from(x, (v, c) => (y[c] - v) / ore); }          // quanto cambia la temperatura in un'ora, qui e adesso
   // pressione ai livelli: si sale dal suolo con il peso dell'aria
   S.p = new Float32Array(n * L);
   for (let c = 0; c < n; c++) { let p0 = S.ps ? S.ps[c] : 1013.25 * Math.pow(1 - 2.25577e-5 * S.hs[c], 5.25588), z0 = S.hs[c], t0 = S.T[c * L]; for (let l = 0; l < L; l++) { const k = c * L + l, tv = virtuale((S.T[k] + t0) / 2 + 273.15, S.q[k]); p0 *= Math.exp(-G * (S.z[k] - z0) / (RD * tv)); S.p[k] = p0; z0 = S.z[k]; t0 = S.T[k]; } }
   return S;
 }
+/** Un campo al suolo del modello in un punto. */
+export function inPunto({ g }, f, lat, lon) { const x = Math.max(0, Math.min(g.nx - 1.001, (lon - g.lon0) / g.dlon)), y = Math.max(0, Math.min(g.ny - 1.001, (lat - g.lat0) / g.dlat)), i = x | 0, j = y | 0, a = x - i, b = y - j, k = j * g.nx + i; return (f[k] * (1 - a) + f[k + 1] * a) * (1 - b) + (f[k + g.nx] * (1 - a) + f[k + g.nx + 1] * a) * b; }
 /** Colonna del modello in un punto (media pesata dei quattro punti vicini). Riusa l'oggetto c per non creare memoria. */
 export function colonna(S, lat, lon, c = { z: new Float64Array(S.L), T: new Float64Array(S.L), q: new Float64Array(S.L), u: new Float64Array(S.L), v: new Float64Array(S.L), p: new Float64Array(S.L), w: new Float64Array(S.lw.length), zw: new Float64Array(S.lw.length) }) {
   const { g, L } = S, x = Math.max(0, Math.min(g.nx - 1.001, (lon - g.lon0) / g.dlon)), y = Math.max(0, Math.min(g.ny - 1.001, (lat - g.lat0) / g.dlat)), i = x | 0, j = y | 0, a = x - i, b = y - j, k = j * g.nx + i;

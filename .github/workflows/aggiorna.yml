@@ -2,7 +2,7 @@ name: Aggiorna l'aria
 on:
   schedule:
     - cron: "37 * * * *"      # la corsa ICON-RUC dell'ora è pronta circa 35 minuti dopo
-    - cron: "8 * * * *"       # a metà strada: solo una nuova fotografia delle stazioni
+    - cron: "7,22,52 * * * *"  # negli altri quarti d'ora: solo una nuova fotografia delle stazioni
   workflow_dispatch:
   push:
     branches: [main]

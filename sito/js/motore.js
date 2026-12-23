@@ -1,6 +1,6 @@
 // Mette insieme i pezzi. Lo usano sia la pagina (in un processo a parte) sia i controlli su GitHub.
 import { Rilievo, Griglia, espandi } from './rilievo.js';
-import { leggiFile, quote, componi, colonna, aQuota } from './sfondo.js';
+import { leggiFile, quote, componi, colonna, aQuota, inPunto } from './sfondo.js';
 import { pulisci, ricorda } from './stazioni.js';
 import { fattore, misura } from './qualita.js';
 import { Percorsi, nelModello, pelle, pelleQ } from './analisi.js';
@@ -20,7 +20,7 @@ export class Motore {
   async sfondo(t, prendi, disponibili) {
     const ore = disponibili.map(k => ({ k, t: Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), +k.slice(8, 10)) })).sort((a, b) => a.t - b.t); let a = null, b = null; for (const o of ore) { if (o.t <= t) a = o; else if (!b) b = o; }
     if (!a) { a = b; b = null; } if (!a || Math.abs(t - a.t) > 4 * 36e5) return null; const leggi = async o => { if (!this.file.has(o.k)) { if (this.file.size > 9) this.file.delete(this.file.keys().next().value); this.file.set(o.k, await leggiFile(await prendi(o.k))); } return this.file.get(o.k); };
-    const A = await leggi(a), B = b && t > a.t && b.t - a.t < 3.1 * 36e5 ? await leggi(b) : null, S = componi(this.Q, A, B, B ? (t - a.t) / (b.t - a.t) : 0); S.eta = (t - Date.parse(S.corsa)) / 36e5; return S;
+    const A = await leggi(a), B = b && t > a.t && b.t - a.t < 3.1 * 36e5 ? await leggi(b) : null, S = componi(this.Q, A, B, B ? (t - a.t) / (b.t - a.t) : 0, B ? (b.t - a.t) / 36e5 : 0); S.eta = (t - Date.parse(S.corsa)) / 36e5; return S;
   }
   /** Cima o cresta: almeno 250 m più in alto del terreno medio nei dintorni. */
   esposta(s) { const k = s.lat + ',' + s.lon, M = this.esp ??= new Map(); if (!M.has(k)) { let m = 0; for (let i = 0; i < 24; i++) { const r = i % 2 ? 2 : 4, a = i * Math.PI / 12; m += this.R.h(s.lat + r * Math.sin(a) / 111.2, s.lon + r * Math.cos(a) / 77.4) / 24; } M.set(k, m); } return s.z - M.get(k) > 250; }
@@ -29,6 +29,8 @@ export class Motore {
   /** Tutto quello che si sa al tempo t: stazioni pulite, sistema delle correzioni, campi sulla regione. */
   istante(S, grezze, t, adesso = t) {
     let c; const st = pulisci(grezze, adesso, this.R, s => { c = colonna(S, s.lat, s.lon, c); return aQuota(c, s.z, 'p'); }, this.esclusi).filter(s => this.G.dentro(s.lat, s.lon, 1));
+    // una lettura di mezz'ora fa si porta a adesso con il cambiamento che il modello vede nel frattempo; il vapore resta quello misurato
+    if (this.eta !== false && S.varT) for (const s of st) if (s.eta > 12 && s.T != null) { const d = Math.max(-2.5, Math.min(2.5, .6 * inPunto(S, S.varT, s.lat, s.lon) * s.eta / 60)); s.T = Math.round((s.T + d) * 10) / 10; if (s.q != null) { s.UR = Math.min(100, Math.round(umidita(s.T, s.q, s.p))); if (s.UR === 100) s.q = Math.min(s.q, vapore(s.T, 100, s.p)); } }
     // anemometro di una cima fermo a zero sotto zero e nell'aria umida, mentre il modello ha vento: con ogni probabilità è ghiacciato
     if (this.ghiaccio !== false) for (const s of st) if (s.vento && s.W < .5 && !(s.G >= 1) && s.T < 0 && s.UR >= 85 && this.esposta(s)) { nelModello(S, s); if (Math.hypot(s.um, s.vm) >= 1.1) { s.vento = false; s.u = s.v = undefined; s.fermo = `0 invece di ${(3.6 * Math.hypot(s.um, s.vm)).toFixed(0)} km/h, a ${s.T.toFixed(0).replace('-', '−')} °C`; } }
     for (const s of st) { s.fat = fattore(s, this.rapporti); nelModello(S, s); s.zf = sporge(this.R.fredda(s.lat, s.lon), s.hd - s.hm); } if (this.misura !== false) misura(st); let sis = prepara(st, S, this.perc);

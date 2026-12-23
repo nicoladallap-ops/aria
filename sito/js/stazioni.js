@@ -17,6 +17,23 @@ export function daMeteo4(j, zona) {
   }
   return out;
 }
+/** Dal file di Meteotrentino (tutte le sue stazioni con le ultime letture) allo stesso formato. */
+export function daMeteotrentino(j, zona) {
+  const out = [], ultima = a => { const d = a?.data; return d?.length ? d[d.length - 1] : null; };
+  for (const { properties: p, geometry: g } of j?.features || []) {
+    const lon = num(g?.coordinates?.[0]), lat = num(g?.coordinates?.[1]), z = num(p.elevation); if (lat == null || lon == null || z == null || lat < zona.lat[0] || lat > zona.lat[1] || lon < zona.lon[0] || lon > zona.lon[1]) continue;
+    const T = ultima(p.temperature), U = ultima(p.humidity), V = ultima(p.wind), H = ultima(p.snowgauge), pr = (p.precipitation?.data || []).slice(-3), t = Date.parse(String((T || V || U)?.datetime || '').replace(/([+-]\d\d)$/, '$1:00')); if (!Number.isFinite(t)) continue;
+    const km = x => { const v = num(x); return v == null ? null : +(v * 3.6).toFixed(1); }, W = km(V?.avg);
+    out.push({ id: String(p.code), nome: nomePulito(p.staz).replace(/([aeiou])'(?=[ )]|$)/gi, (x, v) => ({ a: 'à', e: 'è', i: 'ì', o: 'ò', u: 'ù' })[v.toLowerCase()]), uff: true, lat, lon, z, T: num(T?.avg), UR: num(U?.avg), PR: null, W, G: km(V?.max), gr: W ? num(V?.dvmed) : null, P: pr.length ? +(pr.reduce((a, x) => a + (num(x.tot) || 0), 0) * 12 / pr.length).toFixed(1) : null, HS: num(H?.avg), t });
+  }
+  return out;
+}
+/** Aggiunge le stazioni che nella prima lista non ci sono. La stessa stazione si riconosce dal posto e dalla quota, oppure dal nome. */
+export function unisci(a, altre) {
+  const chiave = n => n.normalize('NFD').toLowerCase().replace(/\bloc\b/g, '').replace(/[^a-z]/g, ''), u = a.filter(s => s.uff).map(s => ({ s, k: chiave(s.nome) })), km = (p, q) => Math.hypot((p.lat - q.lat) * 111.2, (p.lon - q.lon) * 77.4), nuove = [];
+  for (const x of altre || []) { const k = chiave(x.nome), g = u.find(({ s, k: c }) => { const d = km(s, x); return (d < .25 && Math.abs(s.z - x.z) < 60) || (d < 4 && c === k); }); if (!g) nuove.push(x); else if (x.HS != null) g.s.HS = x.HS; }
+  return nuove;
+}
 /** Ora locale italiana → millisecondi, senza dipendere dal fuso di chi guarda. */
 export function oraRoma(a, me, g, h, mi) {
   const utc = Date.UTC(a, me - 1, g, h, mi), ult = m => { const d = new Date(Date.UTC(a, m + 1, 0)); return Date.UTC(a, m, d.getUTCDate() - d.getUTCDay(), 1); };

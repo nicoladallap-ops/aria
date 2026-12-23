@@ -69,7 +69,13 @@ function disegnaDati() {
     ...origini(), ...modelli_(), el('h3', { textContent: 'Errore nascondendo ogni stazione a turno' }), el('table', { className: 'errori' }, el('thead', {}, el('tr', {}, ['', 'Aria', 'solo modello', 'solo stazioni', 'quante'].map(t => el('th', { textContent: t })))), el('tbody', {}, r('Temperatura, °C', e.T, 1), r('Vapore, g/kg', e.q, 2), r('Vento, km/h', e.V, 1))),
     el('h3', { textContent: `Stazioni con dati esclusi: ${new Set(sc.map(x => x.id)).size}` }), el('table', { className: 'escluse' }, sc.map(x => el('tr', { su: () => { if (x.lat == null) return; V.inquadra('', false, x.lat, x.lon, 38); if (stretto()) apriDati(false); } }, el('th', { scope: 'row', textContent: x.nome }), el('td', { textContent: x.cosa }), el('td', { textContent: x.motivo })))),
     el('p', { className: 'azioni' }, el('button', { id: 'salva', textContent: 'Salva questo momento', su: e => { e.target.disabled = true; W.postMessage({ fai: 'salva' }); } }), el('button', { textContent: fermo ? 'Torna in diretta' : 'Apri un momento', su: () => { if (fermo) { fermo = false; aggiorna(); } else $('#file').click(); } })),
-    el('p', { className: 'fonti', textContent: 'Stazioni: Meteo4, Meteotrentino, ARPAV, Provincia di Bolzano. Modelli: ICON-D2-RUC e ICON-D2 (DWD), ICON-CH1 (MeteoSvizzera), ICON-2I (ItaliaMeteo-ARPAE), AROME (Météo-France), C-LAEF (GeoSphere Austria), via Open-Meteo. Radar: Dipartimento della Protezione Civile, CC BY-SA. Rilievo: Copernicus. Località: GeoNames.' }));
+    fonti());
+}
+/** Da chi vengono i dati, con le licenze. */
+function fonti() {
+  const a = (t, h) => el('a', { href: h, target: '_blank', rel: 'noopener', textContent: t }), r = (n, ...x) => el('p', { className: 'fonti' }, el('b', { textContent: n + ' ' }), ...x);
+  return el('div', {}, el('h3', { textContent: 'Fonti' }), r('Stazioni', a('Meteo4', 'https://www.meteo4.com/'), ' (con ARPAV e Provincia di Bolzano); ', a('Meteotrentino', 'https://www.meteotrentino.it/'), ', Provincia autonoma di Trento, ', a('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/deed.it'), '. Letture controllate ed elaborate da Aria.'),
+    r('Modelli', 'ICON-D2-RUC e ICON-D2 (DWD), ICON-CH1 (MeteoSvizzera), ICON-2I (ItaliaMeteo-ARPAE), AROME (Météo-France), C-LAEF (GeoSphere Austria), via Open-Meteo.'), r('Radar', 'Dipartimento della Protezione Civile, CC BY-SA.'), r('Rilievo', 'Copernicus; Italia a 10 m ', a('TINITALY 1.1', 'https://doi.org/10.13127/tinitaly/1.1'), ', INGV, CC BY 4.0.'), r('Località', 'GeoNames.'));
 }
 /** Chi c'è dietro a quello che si vede, e quanto conta ogni modello nella previsione. */
 const MODELLI = { icon_d2_ruc: ['ICON-D2-RUC', 'Germania'], icon_d2: ['ICON-D2', 'Germania'], meteoswiss_icon_ch1: ['ICON-CH1', 'Svizzera'], italia_meteo_arpae_icon_2i: ['ICON-2I', 'Italia'], meteofrance_arome_france0025: ['AROME', 'Francia'], geosphere_claef_austria: ['C-LAEF', 'Austria'] };
