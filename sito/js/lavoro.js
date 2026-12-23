@@ -71,16 +71,21 @@ async function vai(h) {
 /** Quali ore si possono mostrare adesso. */
 const oraDi = k => Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), +k.slice(8, 10));
 function ore() { const l = []; for (const h of [-3, -2, -1]) if (serie.some(s => s.e && Math.abs(s.t - E0.t - h * 36e5) < 32 * 6e4)) l.push(h); l.push(0); const d = (salvato ? ore_(salvato.sfondi) : indice.sfondi).map(oraDi).sort((a, b) => a - b); for (let h = 1; h <= 24; h++) { const t = E0.t + h * 36e5, prima = d.filter(x => x <= t).pop(), dopo = d.find(x => x >= t); if (prima && (dopo ? dopo - prima < 3.1 * 36e5 : t - prima < 36e5)) l.push(h); } manda({ tipo: 'ore', ore: l }); }
-/** Le ore passate servono per dire da dove viene l'aria: si calcolano con calma, dopo. */
-async function passato() {
-  const mio = giro, base = E0.t, tieni = new Map(serie.map(s => [s.chi, s])), nuove = []; const ist = salvato ? salvato.passate : indice.istantanee.map(k => ({ k, t: Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), +k.slice(8, 10), +k.slice(10, 12)) }));
-  for (const h of [1, 2, 3]) { const v = base - h * 36e5; let b = null; for (const i of ist) if (Math.abs(i.t - v) < 32 * 6e4 && (!b || Math.abs(i.t - v) < Math.abs(b.t - v))) b = i; if (!b) continue; if (tieni.has(b.k)) { nuove.push(tieni.get(b.k)); continue; }
-    try { const g = b.g || (await (await prendi(new URL(`stazioni/${b.k}.json`, DATI))).json()).st, S = await M.sfondo(b.t, byteSfondo, salvato ? ore_(salvato.sfondi) : indice.sfondi); if (!S || mio !== giro) continue; const e = M.istante(S, g, b.t); nuove.push({ chi: b.k, t: b.t, reg: e.reg, g, e }); await new Promise(r => setTimeout(r)); } catch (e) { /* un'ora in meno non è un problema */ } }
-  if (mio !== giro) return; serie = nuove; ore(); if (ultimoPunto) punto(ultimoPunto);
+/** Le ore passate servono per dire da dove viene l'aria: si calcolano con calma, una alla volta, così chi intanto tocca la mappa non aspetta che finiscano tutte. */
+function passato() {
+  const mio = giro, base = E0.t, tieni = new Map(serie.map(s => [s.chi, s])), nuove = [], quali = [], ist = salvato ? salvato.passate : indice.istantanee.map(k => ({ k, t: Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), +k.slice(8, 10), +k.slice(10, 12)) }));
+  for (const h of [1, 2, 3]) { const v = base - h * 36e5; let b = null; for (const i of ist) if (Math.abs(i.t - v) < 32 * 6e4 && (!b || Math.abs(i.t - v) < Math.abs(b.t - v))) b = i; if (b) quali.push(b); }
+  const una = async n => {
+    if (mio !== giro) return; if (n >= quali.length) { serie = nuove; ore(); if (ultimoPunto) punto(ultimoPunto); return; } const b = quali[n];
+    if (tieni.has(b.k)) nuove.push(tieni.get(b.k)); else try { const g = b.g || (await (await prendi(new URL(`stazioni/${b.k}.json`, DATI))).json()).st, S = await M.sfondo(b.t, byteSfondo, salvato ? ore_(salvato.sfondi) : indice.sfondi); if (S && mio === giro) { const e = M.istante(S, g, b.t); nuove.push({ chi: b.k, t: b.t, reg: e.reg, g, e }); } } catch (e) { /* un'ora in meno non è un problema */ }
+    accoda(() => una(n + 1));
+  };
+  return una(0);
 }
 function dettaglio(f) { finestra = f; if (!E) return; const A = M.dettaglio(E, f.lat, f.lon); mandaCampi('dettaglio', A); }
 function punto(p) { ultimoPunto = p; const r = M.punto(E, E === E0 ? serie : [...serie, { t: E0.t, reg: E0.reg }, ...[...futuri.values()].filter(f => f !== E)], p.lat, p.lon, p.quota); r.L = r.L.map(l => ({ z: l.z, T: l.T, td: l.td, Tm: l.Tm, u: l.u, v: l.v, ur: l.ur, conta: l.conta })); if (r.stazione) r.stazione = (({ nome, d, T, UR, W, gr, vento, P }) => ({ nome, d, T, UR, W, gr, vento, P }))(r.stazione); r.neve = neve?.quota(E.t, p.lat, p.lon) ?? null; r.fascia = neve?.fascia(E.t, p.lat, p.lon) ?? 150; r.mm = E.pioggia && E.pioggia.tipo !== 'modelli' ? radar.mm(E.pioggia, p.lat, p.lon) : neve?.mm(E.t, p.lat, p.lon) ?? null; r.dopo = dopo(p);
-  if (E !== E0 && quando > 0 && r.quota == null) { const f = dueMetri(p); if (f && mm.copre(E.t)) { const v = r.fatti.valori, T = f(E.t), d = T - v.T; v.ur = Math.min(100, v.ur * saturo(v.T) / saturo(T)); v.T = T; v.th += d; } }          // lo stesso numero del grafico
+  for (const l of r.L) { const g = .72 + .28 * Math.min(1, (l.z - r.h - 10) / 60); if (g >= 1) break; l.u *= g; l.v *= g; }
+  if (E !== E0 && quando > 0 && r.quota == null) { const f = dueMetri(p); if (f && mm.copre(E.t)) { const v = r.fatti.valori, T = f(E.t), d = T - v.T; for (const l of r.L) { const g = d * Math.exp((r.h + 10 - l.z) / 45); if (Math.abs(g) < .02) break; l.ur = Math.min(100, l.ur * saturo(l.T) / saturo(l.T + g)); l.T += g; l.td = Math.min(l.td, l.T); } v.ur = Math.min(100, v.ur * saturo(v.T) / saturo(T)); v.T = T; v.th += d; } }          // lo stesso numero del grafico
   manda({ tipo: 'punto', ...r, quando }); }
 /** Temperatura a 2 m nelle ore dopo: miscela dei modelli, più lo scarto di adesso che svanisce, più le zone fredde. È la formula provata alle stazioni. */
 function dueMetri(p) {

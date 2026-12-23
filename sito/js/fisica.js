@@ -21,6 +21,12 @@ export function solleva(t, q, z0, z1, passo = 50) {
   }
   return { t, q, cond };
 }
+/** Dove finisce l'aria presa a quota z senza scambiare calore: scende fino al suolo h, sale fino a cima. */
+export function muovi(p, h, cima) {
+  const q = vapore(p.td, 100, pressioneStd(p.z)), giu = solleva(p.T, q, p.z, h), su = [[p.T, p.z]]; let t = p.T, r = q, cond = null;
+  for (let z = p.z; z < cima - 1; z += 50) { const a = solleva(t, r, z, Math.min(cima, z + 50)); if (cond == null && a.cond != null) cond = z; t = a.t; r = a.q; su.push([t, Math.min(cima, z + 50)]); }
+  return { suolo: { T: giu.t, ur: Math.min(100, umidita(giu.t, q, pressioneStd(h))) }, su, cond };
+}
 export const nord = g => ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ovest', 'ovest', 'nord-ovest'][Math.round(((g % 360) + 360) % 360 / 45) % 8];
 /** Direzione da cui soffia (gradi) a partire dalle componenti. */
 export const daDove = (u, v) => (Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360;

@@ -47,6 +47,8 @@ export function sondaggio(A, R, lat, lon, modello, aQuota, giu = 0, giuQ = 0, ci
   while (z < cima) { sonda(A, lat, lon, Math.min(z, top), o); if (giu || giuQ) raffredda(o, giu, z - h - 10, giuQ); const Tm = aQuota(modello, z, 'T'), qm = aQuota(modello, z, 'q'); if (z < 4300) L.push({ z, T: o.T, q: o.q, p: o.p, u: o.u, v: o.v, w: o.w, th: o.th, conta: o.conta, Tm, qm }); else { const p = aQuota(modello, z, 'p'); L.push({ z, T: Tm, q: qm, p, u: aQuota(modello, z, 'u'), v: aQuota(modello, z, 'v'), w: o.w, th: virtuale(theta(Tm, p), qm), conta: 0, Tm, qm }); } z += z - h < 600 ? 40 : z < 4000 ? 100 : 250; }
   for (const l of L) { l.ur = Math.min(100, umidita(l.T, l.q, l.p)); l.td = Math.min(l.T, rugiada(l.q, l.p)); } L.h = h; return L;
 }
+/** Valori della colonna a una quota qualsiasi. */
+export const allaQuota = (L, z) => { let i = 1; while (i < L.length - 1 && L[i].z < z) i++; const a = L[i - 1], b = L[i], f = Math.max(0, Math.min(1, (z - a.z) / (b.z - a.z))), o = { z }; for (const k of ['T', 'td', 'Tm', 'ur', 'u', 'v']) o[k] = a[k] + f * (b[k] - a[k]); return o; };
 /** Strati stabili (dove la temperatura a parità di quota cresce in fretta): base, cima, salto. Il più forte sotto i 3000 m è il coperchio. */
 export function coperchi(L) {
   const out = []; let s = null;

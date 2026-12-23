@@ -1,3 +1,5 @@
+import { muovi } from '../sito/js/fisica.js';
+import { allaQuota } from '../sito/js/dinamica.js';
 import { misura } from '../sito/js/qualita.js';
 import { sporge } from '../sito/js/dinamica.js';
 // Prove con soluzione nota, senza bisogno di dati: node prove/prova.mjs
@@ -70,6 +72,9 @@ v(`${tot} numeri, tutti validi`, !brutti.length, [...new Set(brutti)].slice(0, 6
 { const f = (la, lo) => R.fredda(la, lo), q = { T: 2, q: 4.2, p: 950, th: 279 }; v('zone fredde: piana del Cansiglio molto fredda, Monte Verena no', f(46.075, 12.407) < -6 && f(45.930, 11.413) > 1); v('conca riconosciuta anche senza nome', M.raccoglie({ lat: 46.075, lon: 12.407, zf: f(46.075, 12.407) }) && !M.raccoglie({ lat: 45.930, lon: 11.413, zf: 4 }));
   raffredda(q, -6, 0); v('aria raffreddata: la temperatura scende e il vapore in più si deposita', Math.abs(q.T + 4) < .01 && Math.abs(F.umidita(q.T, q.q, q.p) - 100) < 1); }
 { const c = { z: [310, 340, 400, 700], T: [4, 4.4, 5, 3], hs: 300, t2: 1.5 }; v('aria a 2 m più fredda del primo livello: il colore al suolo ne tiene conto', Math.abs(pelle(c, 300) + 2.5) < .2, `${pelle(c, 300).toFixed(2)} °C`); }
+// ---- colonna: valori a ogni quota e aria che scende o sale
+{ const L = [{ z: 100, T: 10, td: 5, Tm: 10, ur: 70, u: 0, v: 0 }, { z: 300, T: 8, td: 1, Tm: 9, ur: 60, u: 2, v: -2 }], a = allaQuota(L, 200), m = muovi({ z: 2000, T: 0, td: -10 }, 100, 5000);
+  v('colonna: a metà tra due livelli si legge la media', a.T === 9 && a.td === 3 && a.u === 1 && allaQuota(L, 0).T === 10); v('aria da 2000 a 100 m: +18,6 °C e molto più secca', Math.abs(m.suolo.T - 18.6) < .1 && m.suolo.ur > 12 && m.suolo.ur < 18, `${m.suolo.T.toFixed(1)} °C, ${m.suolo.ur.toFixed(0)} %`); v('la stessa aria, se sale, condensa circa 1200 m più su', m.cond >= 3100 && m.cond <= 3350 && m.su.at(-1)[1] === 5000, m.cond + ' m'); }
 // ---- velocità del vento fuori misura
 { const s = (W, gr, um, x = {}) => { const r = gr * Math.PI / 180; return { lat: 46.5, lon: 12.5, z: 1500, vento: true, fat: 1, u: -Math.sin(r) * W / 3.6, v: -Math.cos(r) * W / 3.6, um: um / 3.6, vm: 0, ...x }; }, [g] = misura([s(138, 157, 4)]), [f] = misura([s(45, 0, 10)]), [c] = misura([s(27, 0, 5), s(25, 0, 5, { lat: 46.51 })]);
   v('138 km/h con 4 attorno: anemometro guasto', !!g.guasto && !g.vento); v('45 km/h con 10 attesi: direzione tenuta, velocità ridotta', f.vento && f.v < 0 && f.fat * 45 > 20 && f.fat * 45 < 32); v('vento forte confermato da una vicina: resta quasi intero', c.fat * 27 >= 26); }
