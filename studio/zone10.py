@@ -121,7 +121,8 @@ def fatti():
         f = 2 ** (Z_ - z); a = Z if f == 1 else None; ny_, nx_ = H, W; pad = (y0 % f) * 512, (x0 % f) * 512; g = np.pad(im, ((pad[0], (-(H + pad[0])) % (512 * f)), (pad[1], (-(W + pad[1])) % (512 * f))), mode="edge") if f > 1 else im; g = cv2.resize(g, (g.shape[1] // f, g.shape[0] // f), interpolation=cv2.INTER_AREA) if f > 1 else g; t = 0
         for yy in range(g.shape[0] // 512):
             for xx in range(g.shape[1] // 512):
-                p = D_ / str(z) / str(x0 // f + xx); p.mkdir(parents=True, exist_ok=True); s = cv2.imencode(".webp", cv2.cvtColor(g[yy * 512:yy * 512 + 512, xx * 512:xx * 512 + 512], cv2.COLOR_GRAY2BGR), [cv2.IMWRITE_WEBP_QUALITY, 72])[1].tobytes(); (p / f"{y0 // f + yy}.webp").write_bytes(s); t += len(s)
+                p = D_ / str(z) / str(x0 // f + xx); p.mkdir(parents=True, exist_ok=True); q_ = cv2.cvtColor(g[yy * 512:yy * 512 + 512, xx * 512:xx * 512 + 512], cv2.COLOR_GRAY2BGR); cod = lambda k: cv2.imencode(".webp", q_, [cv2.IMWRITE_WEBP_QUALITY, k])[1].tobytes(); s = cod(101); s = s if len(s) < 48000 else cod(84);          # senza perdita dove basta poco (pianura): la compressione normale lascia dei quadretti
+                (p / f"{y0 // f + yy}.webp").write_bytes(s); t += len(s)
         peso_[z] = (g.shape[0] // 512 * (g.shape[1] // 512), t >> 10)
     dico("scritti (riquadri, kB)", peso_)
 
