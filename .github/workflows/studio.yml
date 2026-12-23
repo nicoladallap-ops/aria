@@ -19,7 +19,7 @@ jobs:
           path: |
             sito/dati
             cache
-          key: dati-v2-studio
+          key: dati-v2-studio3
           restore-keys: dati-v2-
       - run: bash studio/lancia2.sh
       - name: Tiene i risultati nel ramo studio-dati
