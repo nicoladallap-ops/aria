@@ -1,3 +1,5 @@
+import { misura } from '../sito/js/qualita.js';
+import { sporge } from '../sito/js/dinamica.js';
 // Prove con soluzione nota, senza bisogno di dati: node prove/prova.mjs
 import { accesaA } from '../sito/js/miscela.js';
 import { pelle } from '../sito/js/analisi.js';
@@ -68,6 +70,11 @@ v(`${tot} numeri, tutti validi`, !brutti.length, [...new Set(brutti)].slice(0, 6
 { const f = (la, lo) => R.fredda(la, lo), q = { T: 2, q: 4.2, p: 950, th: 279 }; v('zone fredde: piana del Cansiglio molto fredda, Monte Verena no', f(46.075, 12.407) < -6 && f(45.930, 11.413) > 1); v('conca riconosciuta anche senza nome', M.raccoglie({ lat: 46.075, lon: 12.407, zf: f(46.075, 12.407) }) && !M.raccoglie({ lat: 45.930, lon: 11.413, zf: 4 }));
   raffredda(q, -6, 0); v('aria raffreddata: la temperatura scende e il vapore in più si deposita', Math.abs(q.T + 4) < .01 && Math.abs(F.umidita(q.T, q.q, q.p) - 100) < 1); }
 { const c = { z: [310, 340, 400, 700], T: [4, 4.4, 5, 3], hs: 300, t2: 1.5 }; v('aria a 2 m più fredda del primo livello: il colore al suolo ne tiene conto', Math.abs(pelle(c, 300) + 2.5) < .2, `${pelle(c, 300).toFixed(2)} °C`); }
+// ---- velocità del vento fuori misura
+{ const s = (W, gr, um, x = {}) => { const r = gr * Math.PI / 180; return { lat: 46.5, lon: 12.5, z: 1500, vento: true, fat: 1, u: -Math.sin(r) * W / 3.6, v: -Math.cos(r) * W / 3.6, um: um / 3.6, vm: 0, ...x }; }, [g] = misura([s(138, 157, 4)]), [f] = misura([s(45, 0, 10)]), [c] = misura([s(27, 0, 5), s(25, 0, 5, { lat: 46.51 })]);
+  v('138 km/h con 4 attorno: anemometro guasto', !!g.guasto && !g.vento); v('45 km/h con 10 attesi: direzione tenuta, velocità ridotta', f.vento && f.v < 0 && f.fat * 45 > 20 && f.fat * 45 < 32); v('vento forte confermato da una vicina: resta quasi intero', c.fat * 27 >= 26); }
+// ---- zone miti sopra al terreno del modello
+v('zona mite: non si aggiunge su una cima che sporge dal modello', sporge(4, 400) === 0 && sporge(4, 0) === 4 && sporge(-4, 400) === -4);
 // ---- zone fredde nelle ore dopo
 v('zone fredde previste: notte serena e calma > ventosa > coperta', accesaA(0, 1, -20) > accesaA(0, 5, -20) && accesaA(0, 5, -20) > accesaA(100, 1, -20) && accesaA(100, 1, -20) >= .05); v('zone fredde previste: si usano i numeri imparati', Math.abs(accesaA(0, 0, -20, [.2, 0, .5]) - .7) < 1e-9);
 // ---- radar e precipitazioni

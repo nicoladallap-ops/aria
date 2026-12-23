@@ -21,13 +21,15 @@ export class Neve {
   punto(v, lat, lon, passo) { const g = this.griglia, x = (lon - g.lon0) / g.dlon, y = (g.lat_n - lat) / g.dlat; if (x < 0 || y < 0 || x > g.nx - 1 || y > g.ny - 1) return null; const i = Math.min(g.nx - 2, x | 0), j = Math.min(g.ny - 2, y | 0), a = x - i, b = y - j, k = j * g.nx + i; let s = 0, w = 0; for (const [q, p] of [[k, (1 - a) * (1 - b)], [k + 1, a * (1 - b)], [k + g.nx, (1 - a) * b], [k + g.nx + 1, a * b]]) if (v[q] !== 255) { s += p * v[q]; w += p; } return w > .3 ? s / w * passo : null; }
   /** Quota neve (m) in un punto. */
   quota(t, lat, lon) { const q = this.tra(t); if (!q) return null; const [i, j, f] = q, a = this.punto(this.c.lim[i], lat, lon, 20), b = this.punto(this.c.lim[j], lat, lon, 20); return a == null ? b : b == null ? a : a + f * (b - a); }
+  /** Mezza fascia (m) attorno alla quota neve in cui può cadere pioggia o neve: il margine d'errore della mappa della neve, almeno 100 m. */
+  fascia(t, lat, lon) { const q = this.c.inc && this.tra(t); if (!q) return 150; const [i, j, f] = q, a = this.punto(this.c.inc[i], lat, lon, 10), b = this.punto(this.c.inc[j], lat, lon, 10), v = a == null ? b : b == null ? a : a + f * (b - a); return Math.max(100, Math.min(600, v ?? 150)); }
   mm(t, lat, lon) { const i = this.iPioggia(t); return i == null ? null : this.punto(this.c.prec[i], lat, lon, .1); }
   geo() { const g = this.griglia; return { nx: g.nx, ny: g.ny, r: [g.lon0 - g.dlon / 2, g.lat_n + g.dlat / 2, 1 / (g.nx * g.dlon), -1 / (g.ny * g.dlat)] }; }
-  /** Per la scheda grafica: quota neve ogni 20 m (dove manca si allarga la più vicina) e un segno dove c'è davvero. */
+  /** Per la scheda grafica: quota neve ogni 20 m (dove manca si allarga la più vicina), un segno dove c'è davvero, mezza fascia ogni 10 m. */
   limite(t) {
-    const q = this.tra(t); if (!q) return null; const [i, j, f] = q, A = this.c.lim[i], B = this.c.lim[j], { nx, ny } = this.griglia, n = nx * ny, v = new Float32Array(n).fill(-1), d = new Uint8Array(n * 2); for (let k = 0; k < n; k++) { v[k] = A[k] === 255 ? B[k] === 255 ? -1 : B[k] : B[k] === 255 ? A[k] : A[k] + f * (B[k] - A[k]); d[k * 2 + 1] = v[k] < 0 ? 0 : 255; }
+    const q = this.tra(t); if (!q) return null; const [i, j, f] = q, A = this.c.lim[i], B = this.c.lim[j], { nx, ny } = this.griglia, n = nx * ny, v = new Float32Array(n).fill(-1), I = this.c.inc?.[i], J = this.c.inc?.[j], d = new Uint8Array(n * 4); for (let k = 0; k < n; k++) { v[k] = A[k] === 255 ? B[k] === 255 ? -1 : B[k] : B[k] === 255 ? A[k] : A[k] + f * (B[k] - A[k]); d[k * 4 + 1] = v[k] < 0 ? 0 : 255; const a = I && I[k] !== 255 ? I[k] : 15, b = J && J[k] !== 255 ? J[k] : a; d[k * 4 + 2] = Math.round(Math.max(10, Math.min(60, a + f * (b - a)))); d[k * 4 + 3] = 255; }
     if (!v.some(x => x >= 0)) return null; for (let giro = 0; giro < 160 && v.some(x => x < 0); giro++) { const u = v.slice(); for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const k = y * nx + x; if (u[k] >= 0) continue; let s = 0, w = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < nx && Y < ny && u[Y * nx + X] >= 0) { s += u[Y * nx + X]; w++; } } if (w) v[k] = s / w; } }
-    for (let k = 0; k < n; k++) d[k * 2] = Math.max(0, Math.min(255, Math.round(v[k]))); return { ...this.geo(), d };
+    for (let k = 0; k < n; k++) d[k * 4] = Math.max(0, Math.min(255, Math.round(v[k]))); return { ...this.geo(), d };
   }
   pioggia(t) { const i = this.iPioggia(t); if (i == null) return null; return { ...this.geo(), d: Uint8Array.from(this.c.prec[i], x => x === 255 ? 0 : inByte(x * .1)), tipo: 'modelli', t: this.ore[i] }; }
 }

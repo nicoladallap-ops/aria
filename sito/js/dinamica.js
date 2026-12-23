@@ -30,10 +30,13 @@ export function segui(tempo, R, limiti, lat, lon, z, t, ore, dt = 60) {
   return P;
 }
 /** Colonna d'aria sopra un punto, dal suolo in su, con i valori della ricostruzione e, più in alto, del modello. */
-/** Gradi in più o in meno al suolo rispetto ai campi 3D: la mappa delle zone fredde per quanto è accesa adesso. */
-export function fondo(F, R, lat, lon) {
+/** Una costa o una cima che sporge dal terreno liscio del modello è già nella sua aria libera, più mite del fondovalle: lì la parte mite della mappa teorica non si aggiunge.
+    dh = metri sopra il terreno del modello. Provato sulle stazioni nascoste nella notte del 23 dicembre 2026: da 1,17 a 1,15 °C, oltre i 2000 m da 1,24 a 1,16. */
+export const sporge = (z, dh) => z > 0 ? z * Math.max(0, Math.min(1, 1 - dh / 300)) : z;
+/** Gradi in più o in meno al suolo rispetto ai campi 3D: la mappa delle zone fredde per quanto è accesa adesso. hs = quota del terreno nel modello. */
+export function fondo(F, R, lat, lon, hs) {
   if (!F || !R.f) return 0; const x = Math.max(0, Math.min(F.nx - 1.001, (lon - F.lon0) / F.dlon)), y = Math.max(0, Math.min(F.ny - 1.001, (lat - F.lat0) / F.dlat)), i = x | 0, j = y | 0, a = x - i, b = y - j, k = j * F.nx + i;
-  return ((F.a[k] * (1 - a) + F.a[k + 1] * a) * (1 - b) + (F.a[k + F.nx] * (1 - a) + F.a[k + F.nx + 1] * a) * b) * R.fredda(lat, lon);
+  return ((F.a[k] * (1 - a) + F.a[k + 1] * a) * (1 - b) + (F.a[k + F.nx] * (1 - a) + F.a[k + F.nx + 1] * a) * b) * sporge(R.fredda(lat, lon), R.h(lat, lon) - hs);
 }
 const PELLE = 45;                      // spessore tipico (m) dello strato freddo appoggiato al suolo
 /** Applica d gradi al suolo, sempre meno salendo: l'aria che si raffredda oltre la saturazione perde vapore. */
@@ -66,7 +69,7 @@ export function taglio(e, R, linea, { nx = 260, zmax = null, nk = 90, suolo = nu
   const dir = []; for (let i = 0; i < nx; i++) { const d = lungo * i / (nx - 1); let s = 0; while (s < linea.length - 2 && cum[s + 1] < d) s++; const f = (d - cum[s]) / Math.max(1e-6, cum[s + 1] - cum[s]); S.lat[i] = linea[s][0] + f * (linea[s + 1][0] - linea[s][0]); S.lon[i] = linea[s][1] + f * (linea[s + 1][1] - linea[s][1]); const ex = (linea[s + 1][1] - linea[s][1]) * kmLon(S.lat[i]), ey = (linea[s + 1][0] - linea[s][0]) * KM_LAT, m = Math.hypot(ex, ey) || 1; dir.push([ex / m, ey / m]); S.h[i] = R.h(S.lat[i], S.lon[i]); }
   const hM = Math.max(...S.h), hm = Math.min(...S.h); S.zmin = Math.max(-20, Math.floor(hm / 100) * 100 - 40); S.zmax = zmax || Math.min(6000, Math.max(hM + 900, hm + 1800)); const dz = S.dz = (S.zmax - S.zmin) / (nk - 1);
   for (const c of ['T', 'th', 'q', 'ur', 's', 'w', 'n', 'conta', 'ri', 'thp']) S[c] = new Float32Array(n).fill(NaN); const o = {}, det = e.det;
-  for (let i = 0; i < nx; i++) { const A = det && det.G.dentro(S.lat[i], S.lon[i], 1) ? det : e.reg, [sT, sQ] = suolo ? suolo(S.lat[i], S.lon[i]) : [0, 0], giu = fondo(e.F, R, S.lat[i], S.lon[i]) + sT; let pu = 0, pv = 0; for (let k = 0; k < nk; k++) { const z = S.zmin + k * dz, q = i * nk + k; if (z < S.h[i] - dz) continue; sonda(A, S.lat[i], S.lon[i], Math.max(z, S.h[i] + 5), o); if (giu || sQ) raffredda(o, giu, z - S.h[i] - 5, sQ); S.T[q] = o.T; S.th[q] = o.th; S.q[q] = o.q; S.ur[q] = umidita(o.T, o.q, o.p); S.thp[q] = o.T + .0065 * (z - 0); S.s[q] = o.u * dir[i][0] + o.v * dir[i][1]; S.n[q] = -o.u * dir[i][1] + o.v * dir[i][0]; S.w[q] = o.w; S.conta[q] = o.conta; if (k && z < A.G.zc[A.G.nz - 1] && Number.isFinite(S.th[q - 1])) S.ri[q] = richardson(S.th[q - 1], S.th[q], pu, pv, o.u, o.v, dz); pu = o.u; pv = o.v; } }
+  for (let i = 0; i < nx; i++) { const A = det && det.G.dentro(S.lat[i], S.lon[i], 1) ? det : e.reg, [sT, sQ, hs] = suolo ? suolo(S.lat[i], S.lon[i]) : [0, 0, S.h[i]], giu = fondo(e.F, R, S.lat[i], S.lon[i], hs) + sT; let pu = 0, pv = 0; for (let k = 0; k < nk; k++) { const z = S.zmin + k * dz, q = i * nk + k; if (z < S.h[i] - dz) continue; sonda(A, S.lat[i], S.lon[i], Math.max(z, S.h[i] + 5), o); if (giu || sQ) raffredda(o, giu, z - S.h[i] - 5, sQ); S.T[q] = o.T; S.th[q] = o.th; S.q[q] = o.q; S.ur[q] = umidita(o.T, o.q, o.p); S.thp[q] = o.T + .0065 * (z - 0); S.s[q] = o.u * dir[i][0] + o.v * dir[i][1]; S.n[q] = -o.u * dir[i][1] + o.v * dir[i][0]; S.w[q] = o.w; S.conta[q] = o.conta; if (k && z < A.G.zc[A.G.nz - 1] && Number.isFinite(S.th[q - 1])) S.ri[q] = richardson(S.th[q - 1], S.th[q], pu, pv, o.u, o.v, dz); pu = o.u; pv = o.v; } }
   return S;
 }
 export { daTheta, thetaE };

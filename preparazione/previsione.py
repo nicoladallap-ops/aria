@@ -92,7 +92,7 @@ def impara(E, nomi, zr):
                 l = np.percentile(np.abs(d), 97); ms = float(np.mean(np.clip(d, -l, l) ** 2)); s = E["errori"].setdefault(m, {}).setdefault(nome, [[0, 9.] for _ in FASCE])[fascia(h)]; s[0] = round(min(MEMORIA, s[0] + PASSO), 1); s[1] = round(s[1] + (ms - s[1]) * PASSO / s[0], 4); n += 1
     if len(fresche) >= 3:                                       # e le zone fredde: quanto manca alla miscela per arrivare alle stazioni
         ms = list(fresche); p = {c: pesi(E, {m: fresche[m][0] for m in ms}, c) for c in "TQV"}; mis = lambda c, chi: sum(a * fresche[m][1][c] for a, m in zip(p[chi], ms)); nan = lambda v: np.where(ok, v, np.nan)
-        try: ZF.impara(E, nan(T - mis("T", "T") - GRAD * (zs - z)), ZF.leggi(la, lo), z, mis("N", "Q"), np.hypot(mis("U", "V"), mis("V", "V")), ZF.sole(ora, la, lo), t)
+        try: ZF.impara(E, nan(T - mis("T", "T") - GRAD * (zs - z)), ZF.sporge(ZF.leggi(la, lo), z - zs), z, mis("N", "Q"), np.hypot(mis("U", "V"), mis("V", "V")), ZF.sole(ora, la, lo), t)
         except Exception as e: print(f"  zone fredde: {type(e).__name__} {str(e)[:140]}")
     E["ultima"] = t; return n
 

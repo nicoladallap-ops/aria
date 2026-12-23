@@ -39,6 +39,11 @@ def leggi(la, lo):
     return np.where(ok, (Z[j, i] * (1 - a) + Z[j, i + 1] * a) * (1 - b) + (Z[j + 1, i] * (1 - a) + Z[j + 1, i + 1] * a) * b, np.nan)
 
 
+def sporge(Z, dh):
+    """La parte mite non si aggiunge dove il posto sporge dal terreno del modello (la stessa regola di dinamica.js)."""
+    return np.where(Z > 0, Z * np.clip(1 - dh / 300, 0, 1), Z)
+
+
 def numeri(E):
     """I tre numeri da usare adesso."""
     f = E.get("fredde"); k = PARTENZA
