@@ -1,0 +1,73 @@
+ok 200 94524 1.0 s text/xml {'X-Ratelimit-Limit': '5000', 'X-Ratelimit-Remaining': '4413', 'X-Ratelimit-Reset': '1798059564', 'Access-Control-Allow-Origin': '*'}
+/home/runner/work/aria/aria/studio/sat1.py:17: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  c = chiedi(dict(DATASET=D, SERVICE="WMS", REQUEST="GetCapabilities")); s = c.decode() if c else ""; m = re.search(r'<Dimension name="time"[^>]*>([^<]*)', s) or re.search(r"(2026-12-\d\dT[\d:]+Z)/(2026[^/]+)/(PT\w+)", s); print("tempo", m.group(0)[:300] if m else None, "| adesso", dt.datetime.utcnow())
+tempo <Dimension name="time" units="ISO8601" default="2026-12-23T19:40:00Z" multipleValues="1" nearestValue="0" current="1">2026-12-16T20:10:00Z/2026-12-23T19:40:00Z/PT10M | adesso 2026-12-23 20:03:58.621132
+ok 200 8998 0.7 s text/xml {'X-Ratelimit-Limit': '5000', 'X-Ratelimit-Remaining': '4408', 'X-Ratelimit-Reset': '1798059564', 'Access-Control-Allow-Origin': '*'}
+b'<?xml version=\'1.0\' encoding="ISO-8859-1" standalone="no" ?>\n<WCS_Capabilities\n   version="1.0.0" \n   updateSequence="0" \n   xmlns="http://www.opengis.net/wcs" \n   xmlns:xlink="http://www.w3.org/1999/xlink" \n   xmlns:gml="http://www.opengis.net/gml" \n   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"\n   xsi:schemaLocation="http://www.opengis.net/wcs http://schemas.opengis.net/wcs/1.0.0/wcsCapabilities.xsd">\n<Service>\n  <name>ADAGUC_AUTO_WCS_mtg_cpp_products_1.0</name>\n  <label>ADAGUC_AUTO_WCS_mtg_cpp_products_1.0</label>\n  <abstract>ADAGUC_AUTO_WCS_mtg_cpp_products_1.0</abstract>\n  <ServerInfo>ADAGUCServer version 9.2.0, of Oct 28 2026 09:11:56</ServerInfo>\n  <fees>NONE</fees>\n  <accessConstraints>\n    NONE\n  </accessConstraints>\n</Service>\n<Capability>\n  <Request>\n    <GetCapabilities>\n      <DCPType>\n        <HTTP>\n          <Get><OnlineResource xlink:type="simple" xlink:href="https://anonymous.api.dataplatform.knmi.nl/wms/adaguc-server?DATASET=mtg_cpp_products_1.0&amp;SERVICE=WCS&amp;" /></Get>\n        </HTTP>\n      </DCPType>\n      <DCPType>\n        <HTTP>\n          <Post><OnlineResource xlink:type="simple" xlink:href="https://anonymous.api.dataplatform.knmi.nl/wms/adaguc-server?DATASET=mtg_cpp_products_1.0&amp;SERVICE=WCS&amp;" /></Post>\n        </HTTP>\n      </DCPType>\n    </GetCapabilities>\n    <DescribeCoverage>\n      <DCPType>\n        <HTTP>\n          <Get><OnlineResource xlink:type="simple" xlink:href="https://anonymous.api.dataplatform.knmi.nl/wms/adaguc-serv'
+ok 200 7583 0.7 s text/xml {'X-Ratelimit-Limit': '5000', 'X-Ratelimit-Remaining': '4402', 'X-Ratelimit-Reset': '1798059564', 'Access-Control-Allow-Origin': '*'}
+b'<?xml version=\'1.0\' encoding="ISO-8859-1" ?>\n<CoverageDescription\n   version="1.0.0" \n   updateSequence="0" \n   xmlns="http://www.opengis.net/wcs" \n   xmlns:xlink="http://www.w3.org/1999/xlink" \n   xmlns:gml="http://www.opengis.net/gml" \n   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"\n   xsi:schemaLocation="http://www.opengis.net/wcs http://schemas.opengis.net/wcs/1.0.0/describeCoverage.xsd">\n  <CoverageOffering>\n  <description>height_at_cloud_top</description>\n  <name>height_at_cloud_top</name>\n  <label>Cloud top height (m)</label>\n  <uom>m</uom>\n  <lonLatEnvelope srsName="urn:ogc:def:crs:OGC:1.3:CRS84">\n    <gml:pos>-80.000000 -82.000000</gml:pos>\n    <gml:pos>80.000000 82.000000</gml:pos>\n        <gml:TimePeriod>\n          <gml:begin>2026-12-16T20:10:00Z</gml:begin>\n          <gml:end>2026-12-23T19:40:00Z</gml:end>\n          <gml:duration>PT10M</gml:duration>\n        </gml:TimePeriod>\n  </lonLatEnvelope>\n  <domainSet>\n    <spatialDomain>\n        <gml:Envelope srsName="CRS:84">\n          <gml:pos>-80.000000 -82.000000</gml:pos>\n          <gml:pos>80.000000 82.000000</gml:pos>\n        </gml:Envelope>\n        <gml:Envelope srsName="EPSG:25831">\n          <gml:pos>-15829189.443243 -9888416.983481</gml:pos>\n          <gml:pos>14471377.776609 9888416.983481</gml:pos>\n        </gml:Envelope>\n        <gml:Envelope srsName="EPSG:25832">\n          <gml:pos>-15264657.753471 -9982275.529154</gml:pos>\n          <gml:pos>11945888.771744 9982275.529154</gml:pos>\n        </gml:Envelope>\n        <gml:Envelope srsName="EPSG:28992">\n          <gml:pos>-19038974.606623 -34469531.662814</gml:pos>\n          <gml:pos>16006947.008619 4740373.555817</gml:pos>\n        </gml:Envelope>\n        <gml:Envelope srsName="EPSG:3035">\n          <gml:pos>-5697643.374391 -8507113.291291</gml:pos>\n          <gml:pos>12601884.225424 7337807.221666</gml:pos>\n        </gml:Envelope>\n        <gml:Envelope srsName="EPSG:3067">\n          <gml:pos>-16161007.194382 -19283185.426750</gml:pos>\n          <gml:pos>7485035.220777 19283185.426750</gml:pos>\n        </gml:Envelope>\n        <gml:Envelope srsName="EPSG:32661">\n          <gml:pos>-174797979.804159 -177438962.292274</gml:pos>\n          <gml:pos>178797979.804159 1845526.405265</gml:pos>\n        </gml:Envelope>\n        <gml:Envelope srsName="EPSG:3411">\n          <gml:pos>-100472816.489776 -175160775.524988</gml:pos>\n          <gml:pos>175160775.524988 100472816.489776</gml:pos>\n        </gml:Envelope>\n        <gml:Envelope srsName="EPS'
+ok 200 70463 2.4 s application/netcdf {'X-Ratelimit-Limit': '5000', 'X-Ratelimit-Remaining': '4398', 'X-Ratelimit-Reset': '1798059564', 'Access-Control-Allow-Origin': '*'}
+crs () {'proj4_params': "b'+proj=longlat +ellps=WGS84 +datum=WGS84 +no_defs'", 'id': "b'EPSG:4326'"}
+cth (1, 270, 247) {'_Netcdf4Coordinates': '[2 1 0]', 'coordinates': "b'lat lon'", 'grid_mapping': "b'crs'", 'standard_name': "b'cloud_top_altitude'", 'long_name': "b'Cloud Top Altitude above geoid'", 'units': "b'm'", '_FillValue': '[-1.]'}
+    float32 -1.0 13512.0 [ -1. 169. 171. 172. 177. 178. 179. 180. 181. 182. 184. 186.]
+time (1,) {'_Netcdf4Coordinates': '[2]', 'units': "b'seconds since 1970-01-01 00:00:00'", 'standard_name': "b'time'", 'calendar': "b'standard'", 'bounds': "b'time_bnds'", 'long_name': "b'time'"}
+x (247,) {'_Netcdf4Coordinates': '[0]', 'standard_name': "b'projection_x_coordinate'"}
+y (270,) {'_Netcdf4Coordinates': '[1]', 'standard_name': "b'projection_y_coordinate'"}
+ok 200 39450 2.0 s application/netcdf {'X-Ratelimit-Limit': '5000', 'X-Ratelimit-Remaining': '4395', 'X-Ratelimit-Reset': '1798059564', 'Access-Control-Allow-Origin': '*'}
+cldmask (1, 270, 247) {'_Netcdf4Coordinates': '[2 1 0]', 'coordinates': "b'lat lon'", 'grid_mapping': "b'crs'", 'flag_values': '[0 1]', 'flag_meanings': "b'clear cloudy'", 'standard_name': "b'cloud_area_fraction status_flag'", 'long_name': "b'Cloud Mask'", 'units': "b'1'", '_FillValue': '[-1.]'}
+    float32 0.0 1.0 [0. 1.]
+crs () {'proj4_params': "b'+proj=longlat +ellps=WGS84 +datum=WGS84 +no_defs'", 'id': "b'EPSG:4326'"}
+time (1,) {'_Netcdf4Coordinates': '[2]', 'units': "b'seconds since 1970-01-01 00:00:00'", 'standard_name': "b'time'", 'calendar': "b'standard'", 'bounds': "b'time_bnds'", 'long_name': "b'time'"}
+x (247,) {'_Netcdf4Coordinates': '[0]', 'standard_name': "b'projection_x_coordinate'"}
+y (270,) {'_Netcdf4Coordinates': '[1]', 'standard_name': "b'projection_y_coordinate'"}
+ok 200 66581 2.5 s application/netcdf {'X-Ratelimit-Limit': '5000', 'X-Ratelimit-Remaining': '4389', 'X-Ratelimit-Reset': '1798059564', 'Access-Control-Allow-Origin': '*'}
+crs () {'proj4_params': "b'+proj=longlat +ellps=WGS84 +datum=WGS84 +no_defs'", 'id': "b'EPSG:4326'"}
+ctt (1, 270, 247) {'_Netcdf4Coordinates': '[2 1 0]', 'coordinates': "b'lat lon'", 'grid_mapping': "b'crs'", 'standard_name': "b'air_temperature_at_cloud_top'", 'long_name': "b'Cloud Top Temperature'", 'units': "b'K'", '_FillValue': '[-0.1]'}
+    float32 -0.1 282.2 [-1.000e-01  1.965e+02  1.966e+02  1.970e+02  1.975e+02  1.978e+02
+  1.981e+02  1.983e+02  1.985e+02  1.986e+02  1.988e+02  1.990e+02]
+time (1,) {'_Netcdf4Coordinates': '[2]', 'units': "b'seconds since 1970-01-01 00:00:00'", 'standard_name': "b'time'", 'calendar': "b'standard'", 'bounds': "b'time_bnds'", 'long_name': "b'time'"}
+x (247,) {'_Netcdf4Coordinates': '[0]', 'standard_name': "b'projection_x_coordinate'"}
+y (270,) {'_Netcdf4Coordinates': '[1]', 'standard_name': "b'projection_y_coordinate'"}
+ok 200 42686 2.1 s application/netcdf {'X-Ratelimit-Limit': '5000', 'X-Ratelimit-Remaining': '4382', 'X-Ratelimit-Reset': '1798059564', 'Access-Control-Allow-Origin': '*'}
+cph (1, 270, 247) {'_Netcdf4Coordinates': '[2 1 0]', 'coordinates': "b'lat lon'", 'grid_mapping': "b'crs'", 'flag_values': '[0 1 2]', 'flag_meanings': "b'clear liquid ice'", 'standard_name': "b'thermodynamic_phase_of_cloud_water_particles_at_cloud_top status_flag'", 'long_name': "b'Cloud Thermodynamic Phase'", 'units': "b'1'", '_FillValue': '[-1.]'}
+    float32 0.0 2.0 [0. 1. 2.]
+crs () {'proj4_params': "b'+proj=longlat +ellps=WGS84 +datum=WGS84 +no_defs'", 'id': "b'EPSG:4326'"}
+time (1,) {'_Netcdf4Coordinates': '[2]', 'units': "b'seconds since 1970-01-01 00:00:00'", 'standard_name': "b'time'", 'calendar': "b'standard'", 'bounds': "b'time_bnds'", 'long_name': "b'time'"}
+x (247,) {'_Netcdf4Coordinates': '[0]', 'standard_name': "b'projection_x_coordinate'"}
+y (270,) {'_Netcdf4Coordinates': '[1]', 'standard_name': "b'projection_y_coordinate'"}
+ok 200 100158 4.5 s application/netcdf {'X-Ratelimit-Limit': '5000', 'X-Ratelimit-Remaining': '4377', 'X-Ratelimit-Reset': '1798059564', 'Access-Control-Allow-Origin': '*'}
+crs () {'proj4_params': "b'+proj=longlat +ellps=WGS84 +datum=WGS84 +no_defs'", 'id': "b'EPSG:4326'"}
+mask (1, 270, 247) {'_Netcdf4Coordinates': '[2 1 0]', 'coordinates': "b'lat lon'", 'grid_mapping': "b'crs'", 'standard_name': "b'visible_mask status_flag'", 'long_name': "b'Visible mask'", 'units': "b'1'", 'valid_range': '[0 1]', 'flag_values': '[0 1]', 'flag_meanings': "b'no yes'", '_FillValue': '[-1]'}
+    int16 1 1 [1]
+satz (1, 270, 247) {'_Netcdf4Coordinates': '[2 1 0]', 'coordinates': "b'lat lon'", 'grid_mapping': "b'crs'", 'standard_name': "b'sensor_zenith_angle'", 'long_name': "b'Satellite Zenith Angle'", 'units': "b'degrees'", '_FillValue': '[327.66998]'}
+    float32 51.12 57.579998 [51.12     51.129997 51.14     51.149998 51.16     51.17     51.18
+ 51.19     51.199997 51.21     51.219997 51.23    ]
+sunz (1, 270, 247) {'_Netcdf4Coordinates': '[2 1 0]', 'coordinates': "b'lat lon'", 'grid_mapping': "b'crs'", 'standard_name': "b'solar_zenith_angle'", 'long_name': "b'Sun Zenith Angle'", 'units': "b'degrees'", '_FillValue': '[327.66998]'}
+    float32 120.18 124.829994 [120.18     120.189995 120.2      120.21     120.21999  120.229996
+ 120.24     120.25     120.259995 120.27     120.28     120.29    ]
+time (1,) {'_Netcdf4Coordinates': '[2]', 'units': "b'seconds since 1970-01-01 00:00:00'", 'standard_name': "b'time'", 'calendar': "b'standard'", 'bounds': "b'time_bnds'", 'long_name': "b'time'"}
+x (247,) {'_Netcdf4Coordinates': '[0]', 'standard_name': "b'projection_x_coordinate'"}
+y (270,) {'_Netcdf4Coordinates': '[1]', 'standard_name': "b'projection_y_coordinate'"}
+ok 200 102433 7.2 s application/netcdf {'X-Ratelimit-Limit': '5000', 'X-Ratelimit-Remaining': '4371', 'X-Ratelimit-Reset': '1798059564', 'Access-Control-Allow-Origin': '*'}
+cot (1, 270, 247) {'_Netcdf4Coordinates': '[2 1 0]', 'coordinates': "b'lat lon'", 'grid_mapping': "b'crs'", 'standard_name': "b'atmosphere_optical_thickness_due_to_cloud'", 'long_name': "b'Cloud Optical Thickness'", 'units': "b'1'", '_FillValue': '[-0.01]'}
+    float32 -0.01 -0.01 [-0.01]
+cph (1, 270, 247) {'_Netcdf4Coordinates': '[2 1 0]', 'coordinates': "b'lat lon'", 'grid_mapping': "b'crs'", 'flag_values': '[0 1 2]', 'flag_meanings': "b'clear liquid ice'", 'standard_name': "b'thermodynamic_phase_of_cloud_water_particles_at_cloud_top status_flag'", 'long_name': "b'Cloud Thermodynamic Phase'", 'units': "b'1'", '_FillValue': '[-1.]'}
+    float32 0.0 2.0 [0. 1. 2.]
+crs () {'proj4_params': "b'+proj=longlat +ellps=WGS84 +datum=WGS84 +no_defs'", 'id': "b'EPSG:4326'"}
+ctt (1, 270, 247) {'_Netcdf4Coordinates': '[2 1 0]', 'coordinates': "b'lat lon'", 'grid_mapping': "b'crs'", 'standard_name': "b'air_temperature_at_cloud_top'", 'long_name': "b'Cloud Top Temperature'", 'units': "b'K'", '_FillValue': '[-0.1]'}
+    float32 -0.1 282.2 [-1.000e-01  1.965e+02  1.966e+02  1.970e+02  1.975e+02  1.978e+02
+  1.981e+02  1.983e+02  1.985e+02  1.986e+02  1.988e+02  1.990e+02]
+cwp (1, 270, 247) {'_Netcdf4Coordinates': '[2 1 0]', 'coordinates': "b'lat lon'", 'grid_mapping': "b'crs'", 'standard_name': "b'atmosphere_cloud_condensed_water_content'", 'long_name': "b'Cloud Water Path'", 'units': "b'g m-2'", '_FillValue': '[-0.1]'}
+    float32 -0.1 -0.1 [-0.1]
+hiwc (1, 270, 247) {'_Netcdf4Coordinates': '[2 1 0]', 'coordinates': "b'lat lon'", 'grid_mapping': "b'crs'", 'standard_name': "b'high_ice_water_content status_flag'", 'long_name': "b'High ice water content'", 'units': "b'1'", 'valid_range': '[0 1]', 'flag_values': '[0 1]', 'flag_meanings': "b'no yes'", '_FillValue': '[-1]'}
+    int16 0 0 [0]
+time (1,) {'_Netcdf4Coordinates': '[2]', 'units': "b'seconds since 1970-01-01 00:00:00'", 'standard_name': "b'time'", 'calendar': "b'standard'", 'bounds': "b'time_bnds'", 'long_name': "b'time'"}
+x (247,) {'_Netcdf4Coordinates': '[0]', 'standard_name': "b'projection_x_coordinate'"}
+y (270,) {'_Netcdf4Coordinates': '[1]', 'standard_name': "b'projection_y_coordinate'"}
+ok 200 32290 2.2 s application/netcdf {'X-Ratelimit-Limit': '5000', 'X-Ratelimit-Remaining': '4357', 'X-Ratelimit-Reset': '1798059564', 'Access-Control-Allow-Origin': '*'}
+crs () {'proj4_params': "b'+proj=longlat +ellps=WGS84 +datum=WGS84 +no_defs'", 'id': "b'EPSG:4326'"}
+precip_ir (1, 270, 247) {'_Netcdf4Coordinates': '[2 1 0]', 'coordinates': "b'lat lon'", 'grid_mapping': "b'crs'", 'standard_name': "b'precipitation_flux'", 'long_name': "b'Precipitation Flux derived from infrared-only radiances'", 'units': "b'kg m-2 h-1'", '_FillValue': '[-0.01]'}
+    float32 -0.01 -0.01 [-0.01]
+time (1,) {'_Netcdf4Coordinates': '[2]', 'units': "b'seconds since 1970-01-01 00:00:00'", 'standard_name': "b'time'", 'calendar': "b'standard'", 'bounds': "b'time_bnds'", 'long_name': "b'time'"}
+x (247,) {'_Netcdf4Coordinates': '[0]', 'standard_name': "b'projection_x_coordinate'"}
+y (270,) {'_Netcdf4Coordinates': '[1]', 'standard_name': "b'projection_y_coordinate'"}
