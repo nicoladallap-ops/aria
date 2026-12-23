@@ -1,6 +1,6 @@
 // Prove con soluzione nota, senza bisogno di dati: node prove/prova.mjs
 import { raffredda } from '../sito/js/dinamica.js';
-import { daDbz, inByte, daByte } from '../sito/js/pioggia.js';
+import { daSri, inByte, daByte } from '../sito/js/pioggia.js';
 import fs from 'fs';
 import * as F from '../sito/js/fisica.js';
 import { Griglia, KM_LAT, kmLon } from '../sito/js/rilievo.js';
@@ -65,5 +65,5 @@ v(`${tot} numeri, tutti validi`, !brutti.length, [...new Set(brutti)].slice(0, 6
 { const f = (la, lo) => R.fredda(la, lo), q = { T: 2, q: 4.2, p: 950, th: 279 }; v('zone fredde: piana del Cansiglio molto fredda, Monte Verena no', f(46.075, 12.407) < -6 && f(45.930, 11.413) > 1); v('conca riconosciuta anche senza nome', M.raccoglie({ lat: 46.075, lon: 12.407, zf: f(46.075, 12.407) }) && !M.raccoglie({ lat: 45.930, lon: 11.413, zf: 4 }));
   raffredda(q, -6, 0); v('aria raffreddata: la temperatura scende e il vapore in più si deposita', Math.abs(q.T + 4) < .01 && Math.abs(F.umidita(q.T, q.q, q.p) - 100) < 1); }
 // ---- radar e precipitazioni
-v('radar: 40 dBZ sono circa 11,5 mm/h, sotto 10 dBZ niente', Math.abs(daDbz(40) - 11.5) < .3 && daDbz(8) === 0); v('precipitazione in un byte: errore sotto il 5 % a 2 mm/h', Math.abs(daByte(inByte(2)) - 2) < .1);
+v('radar: 20 nelle tessere sono 5 mm/h, 0 è asciutto', daSri(20) === 5 && daSri(0) === 0); v('precipitazione in un byte: errore sotto il 5 % a 2 mm/h', Math.abs(daByte(inByte(2)) - 2) < .1);
 console.log(`\n${ok} giuste, ${ko} sbagliate`); process.exit(ko ? 1 : 0);

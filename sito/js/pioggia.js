@@ -3,8 +3,9 @@
 import { espandi, ricomponi } from './rilievo.js';
 const MAX = 60, ORA = 36e5;                               // mm/h al valore più alto del byte
 export const inByte = p => Math.round(Math.sqrt(Math.max(0, Math.min(MAX, p)) / MAX) * 255), daByte = b => (b / 255) ** 2 * MAX;
-/** Da riflettività a mm/h (Marshall e Palmer); sotto 10 dBZ è rumore o pioviggine che non arriva al suolo. */
-export const daDbz = z => z < 10 ? 0 : (10 ** (z / 10) / 200) ** (1 / 1.6);
+/** Dal numero nelle tessere SRI (intensità al suolo) ai mm/h: 0,25 per unità. Misurato su 1829 ore di pluviometri dell'Alto Adige, 18-20 dicembre 2026:
+    somiglianza 0,7 contro 0,3 della riflettività VMI. Il valore 1 è quasi sempre fondo. */
+export const daSri = r => r < 1 ? 0 : r < 2 ? .12 : r * .25;
 
 export class Neve {
   static async leggi(buf) {
@@ -30,20 +31,20 @@ export class Neve {
   pioggia(t) { const i = this.iPioggia(t); if (i == null) return null; return { ...this.geo(), d: Uint8Array.from(this.c.prec[i], x => x === 255 ? 0 : inByte(x * .1)), tipo: 'modelli', t: this.ore[i] }; }
 }
 
-// ---- radar: tessere "a valori" del sito radar.protezionecivile.it, canale rosso = 2 (dBZ + 32), 0 = niente eco, trasparente = fuori copertura
-const S3 = 'https://s3-prod-dpc-radar-webp-cache.s3.eu-south-1.amazonaws.com/VMI/', Z = 7, X = [67, 68], Y = [44, 45, 46], G = { lon0: 10.34, latN: 47.12, dlon: .01, dlat: .0075, nx: 281, ny: 318 };
+// ---- radar: tessere "a valori" del sito radar.protezionecivile.it (SRI, una ogni 5 minuti); trasparente = fuori copertura
+const S3 = 'https://s3-prod-dpc-radar-webp-cache.s3.eu-south-1.amazonaws.com/SRI/', Z = 7, X = [67, 68], Y = [44, 45, 46], G = { lon0: 10.34, latN: 47.12, dlon: .01, dlat: .0075, nx: 281, ny: 318 };
 const due = n => String(n).padStart(2, '0'), via = t => { const d = new Date(t); return `${d.getUTCFullYear()}/${due(d.getUTCMonth() + 1)}/${due(d.getUTCDate())}/${due(d.getUTCHours())}${due(d.getUTCMinutes())}`; };
 export class Radar {
   constructor() { this.m = new Map(); }
-  async tessera(t, x, y) { const r = await fetch(`${S3}${via(t)}/${Z}/${x}/${y}/vmi.webp`, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(r.status); const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = new OffscreenCanvas(256, 256), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return g.getImageData(0, 0, 256, 256).data; }
+  async tessera(t, x, y) { const r = await fetch(`${S3}${via(t)}/${Z}/${x}/${y}/sri.webp`, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(r.status); const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = new OffscreenCanvas(256, 256), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return g.getImageData(0, 0, 256, 256).data; }
   /** Immagine più vicina prima di t (una ogni 5 minuti; l'ultima ci mette qualche minuto ad arrivare). */
   async leggi(t) {
     const base = Math.floor(t / 3e5) * 3e5; for (let k = 0; k < 5; k++) { const v = base - k * 3e5; if (this.m.has(v)) return this.m.get(v); try { const T = await Promise.all(X.flatMap(x => Y.map(y => this.tessera(v, x, y)))), o = this.unisci(T, v); if (this.m.size > 14) this.m.delete(this.m.keys().next().value); this.m.set(v, o); return o; } catch (e) { /* non ancora pronta: si prova quella prima */ } } return null;
   }
   unisci(T, t) {
-    const n = 2 ** Z, { nx, ny } = G, d = new Uint8Array(nx * ny), dbz = new Uint8Array(nx * ny); let visti = 0;
-    for (let j = 0; j < ny; j++) { const la = G.latN - j * G.dlat, gy = (1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * n, ty = Math.floor(gy), py = Math.floor((gy - ty) * 256); for (let i = 0; i < nx; i++) { const gx = (G.lon0 + i * G.dlon + 180) / 360 * n, tx = Math.floor(gx), a = T[(tx - X[0]) * Y.length + ty - Y[0]]; if (!a) continue; const k = (py * 256 + Math.floor((gx - tx) * 256)) * 4; if (!a[k + 3]) continue; visti++; if (a[k]) { const z = a[k] / 2 - 32; dbz[j * nx + i] = Math.max(0, z); d[j * nx + i] = inByte(daDbz(z)); } } }
-    return { nx, ny, r: [G.lon0 - G.dlon / 2, G.latN + G.dlat / 2, 1 / (nx * G.dlon), -1 / (ny * G.dlat)], d, dbz, t, tipo: 'radar', visti: visti / (nx * ny) };
+    const n = 2 ** Z, { nx, ny } = G, d = new Uint8Array(nx * ny); let visti = 0;
+    for (let j = 0; j < ny; j++) { const la = G.latN - j * G.dlat, gy = (1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * n, ty = Math.floor(gy), py = Math.floor((gy - ty) * 256); for (let i = 0; i < nx; i++) { const gx = (G.lon0 + i * G.dlon + 180) / 360 * n, tx = Math.floor(gx), a = T[(tx - X[0]) * Y.length + ty - Y[0]]; if (!a) continue; const k = (py * 256 + Math.floor((gx - tx) * 256)) * 4; if (!a[k + 3]) continue; visti++; if (a[k]) d[j * nx + i] = inByte(daSri(a[k])); } }
+    return { nx, ny, r: [G.lon0 - G.dlon / 2, G.latN + G.dlat / 2, 1 / (nx * G.dlon), -1 / (ny * G.dlat)], d, t, tipo: 'radar', visti: visti / (nx * ny) };
   }
   /** mm/h in un punto: media delle celle entro circa 1 km. */
   mm(o, lat, lon) { if (!o) return null; const x = Math.round((lon - G.lon0) / G.dlon), y = Math.round((G.latN - lat) / G.dlat); let s = 0, w = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const a = x + i, b = y + j; if (a < 0 || b < 0 || a >= G.nx || b >= G.ny) continue; s += daByte(o.d[b * G.nx + a]); w++; } return w ? s / w : null; }

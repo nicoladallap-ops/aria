@@ -5,8 +5,10 @@ import { scale, trame } from './trame.js';
 import { ZONA } from './motore.js';
 import { theta, virtuale } from './fisica.js';
 import { Neve, Radar } from './pioggia.js';
+import { Miscela, RIENTRO } from './miscela.js';
+import { fondo } from './dinamica.js';
 const DATI = new URL('../dati/', import.meta.url), FISSI = new URL('../fissi/', import.meta.url), DIRETTA = 'https://meteo4-proxy.paolo-pao71.workers.dev/';
-let M, quote = null, indice = null, E = null, E0 = null, serie = [], futuri = new Map(), quando = 0, memoria = [], scala = null, livelli = [], finestra = null, salvato = null, ultimoPunto = null, coda = Promise.resolve(), giro = 0, sposta = 0, neve = null, neveDa = 0, voluta = null; const radar = new Radar();
+let M, quote = null, indice = null, E = null, E0 = null, serie = [], futuri = new Map(), quando = 0, memoria = [], scala = null, livelli = [], finestra = null, salvato = null, ultimoPunto = null, coda = Promise.resolve(), giro = 0, sposta = 0, neve = null, neveDa = 0, voluta = null, mm = null, mmDa = 0; const radar = new Radar();
 const adesso = () => Date.now() + sposta;            // lo spostamento serve solo alle prove
 const manda = (m, t = []) => postMessage(m, t), stato = (testo, tipo = 'lavoro') => manda({ tipo: 'stato', testo, come: tipo });
 async function prendi(u, ms = 30000, cache = 'default') { const a = new AbortController(), t = setTimeout(() => a.abort(), ms); try { const r = await fetch(u, { signal: a.signal, cache }); if (!r.ok) throw new Error(`${r.status} ${u}`); return r; } finally { clearTimeout(t); } }
@@ -48,15 +50,17 @@ function strati(e) {
   if (!fut && !e.radar && !salvato && typeof OffscreenCanvas !== 'undefined') radar.leggi(t).then(o => { if (o) { e.radar = o; if (E === e) { invia(o); if (ultimoPunto) accoda(() => ultimoPunto && punto(ultimoPunto)); } } }).catch(() => { /* resta la previsione */ });
 }
 async function leggiNeve() { if (!indice.neve || (neve && neveDa === indice.neve.creato && indice.neve.creato)) return; try { neve = await Neve.leggi(await (await prendi(new URL(`neve.bin?${indice.neve.creato || Math.floor(Date.now() / 36e5)}`, DATI))).arrayBuffer()); neveDa = indice.neve.creato; } catch (e) { console.warn('neve:', e.message); } }
+/** Miscela dei modelli per le 24 ore: se manca si va avanti con il solo RUC. */
+async function leggiMiscela() { const k = indice.futuro; if (!k || (mm && mmDa === k)) return; try { mm = await Miscela.leggi(await (await prendi(new URL(`futuro.bin?${k}`, DATI))).arrayBuffer()); mmDa = k; } catch (e) { console.warn('miscela:', e.message); } }
 async function aggiorna() {
-  salvato = null; const mio = ++giro; stato('Leggo le stazioni in diretta'); try { await leggiIndice(); await leggiQuote(); await leggiNeve(); } catch (e) { if (!indice || !quote) throw e; } const { g, t, viva } = await stazioni(); if (mio !== giro) return;
+  salvato = null; const mio = ++giro; stato('Leggo le stazioni in diretta'); try { await leggiIndice(); await leggiQuote(); await Promise.all([leggiNeve(), leggiMiscela()]); } catch (e) { if (!indice || !quote) throw e; } const { g, t, viva } = await stazioni(); if (mio !== giro) return;
   const S = await M.sfondo(t, byteSfondo, indice.sfondi); if (!S) { stato('Il modello su GitHub è fermo da troppe ore: non posso ricostruire l\'aria.', 'errore'); return; }
   await calcola(S, g, t, viva, memoria); if (viva) { memoria.push(ricorda(E.st, t)); let u = null; memoria = memoria.sort((a, b) => b.t - a.t).filter(x => { const e = (t - x.t) / 6e4; if (e > 185 || (u != null && u - x.t < (e <= 62 ? 24e4 : 168e4))) return false; u = x.t; return true; }).reverse(); manda({ tipo: 'memoria', memoria }); }
   ore(); stato(viva ? 'In diretta' : 'Diretta non raggiungibile: uso l\'ultima lettura salvata', viva ? 'vivo' : 'avviso'); accoda(passato);
 }
 async function vai(h) {
   if (!E0 || (voluta != null && h !== voluta)) return; let e = E0; if (h < 0) { const v = E0.t + h * 36e5; e = null; for (const s of serie) if (s.e && Math.abs(s.t - v) < 32 * 6e4 && (!e || Math.abs(s.t - v) < Math.abs(e.t - v))) e = s.e; if (e) e.passata = h; }
-  if (h > 0) { e = futuri.get(h); if (!e) { stato(h === 1 ? "Calcolo la prossima ora" : `Calcolo tra ${h} ore`); const S = await M.sfondo(E0.t + h * 36e5, byteSfondo, salvato ? ore_(salvato.sfondi) : indice.sfondi); if (S) { e = M.futuro(E0, S, h); if (futuri.size > 9) futuri.delete(futuri.keys().next().value); futuri.set(h, e); } } }
+  if (h > 0) { e = futuri.get(h); if (!e) { stato(h === 1 ? "Calcolo la prossima ora" : `Calcolo tra ${h} ore`); const S = await M.sfondo(E0.t + h * 36e5, byteSfondo, salvato ? ore_(salvato.sfondi) : indice.sfondi); if (S) { e = M.futuro(E0, S, h, salvato ? null : mm); if (futuri.size > 9) futuri.delete(futuri.keys().next().value); futuri.set(h, e); } } }
   if (!e) { manda({ tipo: 'manca', quando: h }); if (quando) { quando = 0; E = E0; mostra(); } return; } quando = h; E = e; mostra(); stato('', 'pronto');
 }
 /** Quali ore si possono mostrare adesso. */
@@ -71,8 +75,12 @@ async function passato() {
 }
 function dettaglio(f) { finestra = f; if (!E) return; const A = M.dettaglio(E, f.lat, f.lon); mandaCampi('dettaglio', A); }
 function punto(p) { ultimoPunto = p; const r = M.punto(E, E === E0 ? serie : [...serie, { t: E0.t, reg: E0.reg }, ...[...futuri.values()].filter(f => f !== E)], p.lat, p.lon, p.quota); r.L = r.L.map(l => ({ z: l.z, T: l.T, td: l.td, Tm: l.Tm, u: l.u, v: l.v, ur: l.ur, conta: l.conta })); if (r.stazione) r.stazione = (({ nome, d, T, UR, W, gr, vento, P }) => ({ nome, d, T, UR, W, gr, vento, P }))(r.stazione); r.neve = neve?.quota(E.t, p.lat, p.lon) ?? null; r.mm = quando <= 0 && E.radar ? radar.mm(E.radar, p.lat, p.lon) : neve?.mm(E.t, p.lat, p.lon) ?? null; r.dopo = dopo(p); manda({ tipo: 'punto', ...r }); }
-/** Le prossime 24 ore in un punto: precipitazione e quota neve ora per ora. */
-function dopo(p) { if (!neve || salvato) return null; const o = []; for (let h = 0; h <= 24; h++) { const t = Math.ceil(E0.t / 36e5) * 36e5 + h * 36e5; o.push({ t, mm: neve.mm(t, p.lat, p.lon), lim: neve.quota(t, p.lat, p.lon) }); } return o.some(x => x.mm != null) ? o : null; }
+/** Le prossime 24 ore in un punto: temperatura della miscela agganciata a quella di adesso, precipitazione e quota neve ora per ora. */
+function dopo(p) {
+  if (salvato || (!neve && !mm)) return null; const o = [], ora0 = Math.ceil(E0.t / 36e5) * 36e5, h0 = M.R.h(p.lat, p.lon), zf = M.R.fredda(p.lat, p.lon); let agg = null;
+  if (mm && mm.copre(E0.t)) { const L = M.sondaggio(E0, p.lat, p.lon), quotaMod = t => mm.punto('T', t, p.lat, p.lon) + .0055 * (mm.dentro(E0.S.hs, p.lat, p.lon) - h0), f0 = fondo(E0.F, M.R, p.lat, p.lon); agg = (t, h) => quotaMod(t) + (L[0].T - f0 - quotaMod(E0.t)) * Math.exp(-h / RIENTRO.T) + fondo(mm.accese(E0.F, E0.t, h), M.R, p.lat, p.lon); }
+  for (let k = 0; k <= 24; k++) { const t = ora0 + k * 36e5; o.push({ t, mm: neve?.mm(t, p.lat, p.lon) ?? null, lim: neve?.quota(t, p.lat, p.lon) ?? null, T: agg && mm.copre(t) ? agg(t, (t - E0.t) / 36e5) : null }); } return o.some(x => x.mm != null || x.T != null) ? o : null;
+}
 function sezione(s) { const S = M.sezione(E, s.linea, { nx: s.nx || 260, zmax: s.zmax, nk: s.nk || 90 }); manda({ tipo: 'sezione', ...S, t: E.t }); }
 async function salva() { const E = E0, k = new Set(); for (const d of [-3, -2, -1, 0, 1, 2, 3]) for (const e of [0, 1]) k.add(chiaveOra(Math.floor(E.t / 36e5 - d + e) * 36e5)); const sf = {}; for (const x of k) if (salvato ? salvato.sfondi[x] : indice.sfondi.includes(x)) sf[x] = await byteSfondo(x); sf.quote = salvato ? salvato.sfondi.quote.slice(0) : await (await prendi(new URL(indice.quote, DATI))).arrayBuffer(); manda({ tipo: 'salvato', dati: { tipo: 'aria3d', versione: 2, t: E.t, stazioni: E.st.map(({ id, nome, uff, lat, lon, z, T, UR, PR, W, G, gr, P, t }) => ({ id, nome, uff, lat, lon, z, T, UR, PR, W, G, gr, P, t })), passate: serie.map(s => ({ k: s.chi, t: s.t, g: s.g })), memoria, esclusi: M.esclusi, rapporti: M.rapporti }, sfondi: sf }); }
 async function apri(d) { await M.quote(d.sfondi.quote.slice(0)); quote = null; salvato = { sfondi: d.sfondi, passate: d.passate || [] }; giro++; serie = []; quando = 0; M.file.clear(); M.esclusi = d.esclusi || {}; M.rapporti = d.rapporti || {}; const S = await M.sfondo(d.t, byteSfondo, ore_(d.sfondi)); if (!S) { stato('Nel file manca il modello.', 'errore'); return; } await calcola(S, d.stazioni, d.t, 'salvato', d.memoria || []); ore(); stato('Momento salvato', 'fermo'); accoda(passato); }
