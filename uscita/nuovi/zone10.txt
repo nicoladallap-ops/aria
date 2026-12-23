@@ -1,106 +1,106 @@
 [    1 s] riquadri ['w49055_s10', 'w49060_s10', 'w49065_s10', 'w49070_s10', 'w49075_s10', 'w49555_s10', 'w49560_s10', 'w49565_s10', 'w49570_s10', 'w49575_s10', 'w50055_s10', 'w50060_s10', 'w50065_s10', 'w50070_s10', 'w50075_s10', 'w50555_s10', 'w50560_s10', 'w50565_s10', 'w50570_s10', 'w50575_s10', 'w50580_s10', 'w50585_s10', 'w51055_s10', 'w51060_s10', 'w51065_s10', 'w51070_s10', 'w51075_s10', 'w51080_s10', 'w51085_s10', 'w51555_s10', 'w51560_s10', 'w51565_s10', 'w51570_s10', 'w51575_s10', 'w51580_s10', 'w51585_s10', 'w52065_s10', 'w52070_s10']
-[   11 s] w49055_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 27595 83 MB
-[   12 s] w49060_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 27595 83 MB
-[   13 s] w49065_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 27595 83 MB
-[   13 s] w49070_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 27595 84 MB
-[   14 s] w49075_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 14995 riga 27595 21 MB
-[   18 s] w49555_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 22595 82 MB
-[   19 s] w49560_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 22595 80 MB
-[   19 s] w49565_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 22595 81 MB
-[   21 s] w49570_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 22595 87 MB
-[   42 s] w49575_s10 (5010, 3255) (10.0, 10.0) EPSG:32632 col 14995 riga 22595 24 MB
-[   43 s] w50055_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 17595 77 MB
-[   43 s] w50060_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 17595 74 MB
-[   44 s] w50065_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 17595 83 MB
-[   45 s] w50070_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 17595 84 MB
-[   45 s] w50075_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 14995 riga 17595 16 MB
-[   46 s] w50555_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 12595 80 MB
-[   47 s] w50560_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 12595 77 MB
-[   47 s] w50565_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 12595 83 MB
-[   48 s] w50570_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 12595 83 MB
-[   49 s] w50575_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 14995 riga 12595 85 MB
-[   50 s] w50580_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 19995 riga 12595 53 MB
-[   50 s] w50585_s10 (4255, 3505) (10.0, 10.0) EPSG:32632 col 24995 riga 12595 13 MB
-[   50 s] w51055_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 7595 58 MB
-[   51 s] w51060_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 7595 82 MB
-[   52 s] w51065_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 7595 82 MB
-[   53 s] w51070_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 7595 82 MB
-[   53 s] w51075_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 14995 riga 7595 83 MB
-[   55 s] w51080_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 19995 riga 7595 75 MB
-[   55 s] w51085_s10 (5010, 1255) (10.0, 10.0) EPSG:32632 col 24995 riga 7595 4 MB
-[   56 s] w51555_s10 (4255, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 3350 7 MB
-[   57 s] w51560_s10 (5005, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 2600 49 MB
-[   59 s] w51565_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 2595 77 MB
-[   60 s] w51570_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 2595 81 MB
-[   61 s] w51575_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 14995 riga 2595 42 MB
-[   61 s] w51580_s10 (2505, 5010) (10.0, 10.0) EPSG:32632 col 19995 riga 5100 27 MB
-[   61 s] w51585_s10 (1755, 1255) (10.0, 10.0) EPSG:32632 col 24995 riga 5850 4 MB
-[   61 s] w52065_s10 (1005, 4255) (10.0, 10.0) EPSG:32632 col 5750 riga 1600 7 MB
-[   62 s] w52070_s10 (2255, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 350 16 MB
-[   67 s] terreno coperto 0.7639636315282071
-[   78 s] rilievo fine: 115 riquadri, 7950 kB
-[   88 s] blocco 0 0 conche 24 profonde piu' di 5 m 8
-[   89 s] blocco 0 3700 conche 119 profonde piu' di 5 m 21
-[   89 s] blocco 0 18500 conche 0 profonde piu' di 5 m 0
-[   93 s] blocco 0 7400 conche 173 profonde piu' di 5 m 42
-[   94 s] blocco 0 11100 conche 215 profonde piu' di 5 m 87
-[   94 s] blocco 0 14800 conche 8 profonde piu' di 5 m 1
-[  100 s] blocco 3700 0 conche 290 profonde piu' di 5 m 95
-[  105 s] blocco 3700 3700 conche 365 profonde piu' di 5 m 105
-[  108 s] blocco 3700 7400 conche 455 profonde piu' di 5 m 98
-[  109 s] blocco 3700 11100 conche 779 profonde piu' di 5 m 270
-[  112 s] blocco 3700 14800 conche 446 profonde piu' di 5 m 105
-[  114 s] blocco 3700 18500 conche 463 profonde piu' di 5 m 69
-[  121 s] blocco 7400 0 conche 407 profonde piu' di 5 m 96
-[  122 s] blocco 7400 3700 conche 691 profonde piu' di 5 m 159
-[  126 s] blocco 7400 7400 conche 387 profonde piu' di 5 m 106
-[  129 s] blocco 7400 11100 conche 842 profonde piu' di 5 m 208
-[  135 s] blocco 7400 18500 conche 1697 profonde piu' di 5 m 158
-[  135 s] blocco 7400 14800 conche 1410 profonde piu' di 5 m 205
-[  138 s] blocco 11100 0 conche 395 profonde piu' di 5 m 76
-[  143 s] blocco 11100 3700 conche 935 profonde piu' di 5 m 205
-[  149 s] blocco 11100 11100 conche 2605 profonde piu' di 5 m 307
-[  149 s] blocco 11100 7400 conche 1453 profonde piu' di 5 m 562
-[  151 s] blocco 11100 14800 conche 3995 profonde piu' di 5 m 507
-[  154 s] blocco 11100 18500 conche 1497 profonde piu' di 5 m 0
-[  161 s] blocco 14800 0 conche 1212 profonde piu' di 5 m 164
-[  163 s] blocco 14800 3700 conche 1397 profonde piu' di 5 m 175
-[  163 s] blocco 14800 7400 conche 2882 profonde piu' di 5 m 149
-[  165 s] blocco 14800 11100 conche 3839 profonde piu' di 5 m 219
-[  171 s] blocco 14800 18500 conche 1290 profonde piu' di 5 m 0
-[  172 s] blocco 14800 14800 conche 3763 profonde piu' di 5 m 0
-[  174 s] blocco 18500 0 conche 747 profonde piu' di 5 m 0
-[  177 s] blocco 18500 3700 conche 1998 profonde piu' di 5 m 7
-[  177 s] blocco 18500 18500 conche 0 profonde piu' di 5 m 0
-[  181 s] blocco 18500 14800 conche 634 profonde piu' di 5 m 0
-[  184 s] blocco 18500 7400 conche 4190 profonde piu' di 5 m 73
-[  184 s] blocco 18500 11100 conche 6723 profonde piu' di 5 m 0
-[  189 s] blocco 22200 0 conche 194 profonde piu' di 5 m 0
-[  194 s] blocco 22200 3700 conche 355 profonde piu' di 5 m 0
-[  194 s] blocco 22200 18500 conche 0 profonde piu' di 5 m 0
-[  197 s] blocco 22200 7400 conche 1733 profonde piu' di 5 m 0
-[  197 s] blocco 22200 11100 conche 2317 profonde piu' di 5 m 0
-[  197 s] blocco 25900 0 conche 5 profonde piu' di 5 m 0
-[  198 s] blocco 22200 14800 conche 457 profonde piu' di 5 m 0
-[  200 s] blocco 25900 3700 conche 5 profonde piu' di 5 m 0
-[  200 s] blocco 25900 18500 conche 0 profonde piu' di 5 m 0
-[  200 s] blocco 25900 14800 conche 3 profonde piu' di 5 m 0
-[  201 s] blocco 25900 7400 conche 3 profonde piu' di 5 m 0
-[  201 s] blocco 25900 11100 conche 13 profonde piu' di 5 m 0
-[  201 s] conche in tutto 53411 profonde 4277
-[  201 s] riquadri web 2165 2197 1438 1477 16896 20480
-[  230 s] mosaico -15.848104476928711 6.8509931564331055
-[  232 s] Verona 0.4588141741509853 scarto medio 0.5307835936546326
-[  233 s] Verona, forme sotto 400 m: correlazione 0.83 ampiezza mia/sua 0.88
-[  233 s]   dove la sua scende sotto -3: sua -3.7, mia -2.4, celle 10311
-[  233 s]   dove la sua scende sotto -5: sua -6.8, mia -5.0, celle 559
-[  233 s]   dove la sua scende sotto -8: sua -10.1, mia -7.6, celle 114
-[  233 s]   dolina 45,6753 11,0975: minimo entro 150 m -11.2, media entro 2 km 2.4
-[  233 s]   San Giorgio: minimo entro 150 m -5.4, media entro 2 km 1.7
-[  233 s]   Campoluzzo: minimo entro 150 m 1.9, media entro 2 km 2.7
-[  233 s]   Marcesina: minimo entro 150 m 0.6, media entro 2 km 1.1
-[  233 s]   Cansiglio: minimo entro 150 m -9.3, media entro 2 km -2.0
-[  233 s]   Val Formica: minimo entro 150 m -1.6, media entro 2 km 2.4
-[  234 s] percentili [-8.4 -4.4 -2.4 -0.6  1.9  4.3  5.2]
-[  261 s] scritti (riquadri, kB) {12: (1320, 6343), 11: (340, 2202), 10: (99, 843), 9: (30, 281), 8: (12, 83)}
-[  261 s] fatto
+[   14 s] w49055_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 27595 83 MB
+[   15 s] w49060_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 27595 83 MB
+[   15 s] w49065_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 27595 83 MB
+[   16 s] w49070_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 27595 84 MB
+[   17 s] w49075_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 14995 riga 27595 21 MB
+[   20 s] w49555_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 22595 82 MB
+[   21 s] w49560_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 22595 80 MB
+[   34 s] w49565_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 22595 81 MB
+[   35 s] w49570_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 22595 87 MB
+[   35 s] w49575_s10 (5010, 3255) (10.0, 10.0) EPSG:32632 col 14995 riga 22595 24 MB
+[   36 s] w50055_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 17595 77 MB
+[   36 s] w50060_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 17595 74 MB
+[   37 s] w50065_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 17595 83 MB
+[   37 s] w50070_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 17595 84 MB
+[   37 s] w50075_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 14995 riga 17595 16 MB
+[   38 s] w50555_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 12595 80 MB
+[   38 s] w50560_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 12595 77 MB
+[   39 s] w50565_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 12595 83 MB
+[   40 s] w50570_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 12595 83 MB
+[   43 s] w50575_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 14995 riga 12595 85 MB
+[   43 s] w50580_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 19995 riga 12595 53 MB
+[   43 s] w50585_s10 (4255, 3505) (10.0, 10.0) EPSG:32632 col 24995 riga 12595 13 MB
+[   45 s] w51055_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 7595 58 MB
+[   46 s] w51060_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 7595 82 MB
+[   48 s] w51065_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 7595 82 MB
+[   49 s] w51070_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 7595 82 MB
+[   51 s] w51075_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 14995 riga 7595 83 MB
+[   52 s] w51080_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 19995 riga 7595 75 MB
+[   52 s] w51085_s10 (5010, 1255) (10.0, 10.0) EPSG:32632 col 24995 riga 7595 4 MB
+[   52 s] w51555_s10 (4255, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 3350 7 MB
+[   54 s] w51560_s10 (5005, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 2600 49 MB
+[   57 s] w51565_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 2595 77 MB
+[   57 s] w51570_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 2595 81 MB
+[   58 s] w51575_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 14995 riga 2595 42 MB
+[   58 s] w51580_s10 (2505, 5010) (10.0, 10.0) EPSG:32632 col 19995 riga 5100 27 MB
+[   58 s] w51585_s10 (1755, 1255) (10.0, 10.0) EPSG:32632 col 24995 riga 5850 4 MB
+[   58 s] w52065_s10 (1005, 4255) (10.0, 10.0) EPSG:32632 col 5750 riga 1600 7 MB
+[   59 s] w52070_s10 (2255, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 350 16 MB
+[   62 s] terreno coperto 0.7639636315282071
+[   71 s] rilievo fine: 115 riquadri, 7950 kB
+[   82 s] blocco 0 0 conche 24 profonde piu' di 5 m 8
+[   83 s] blocco 0 3700 conche 119 profonde piu' di 5 m 21
+[   83 s] blocco 0 18500 conche 0 profonde piu' di 5 m 0
+[   86 s] blocco 0 14800 conche 8 profonde piu' di 5 m 1
+[   86 s] blocco 0 7400 conche 173 profonde piu' di 5 m 42
+[   87 s] blocco 0 11100 conche 215 profonde piu' di 5 m 87
+[   92 s] blocco 3700 0 conche 290 profonde piu' di 5 m 95
+[   96 s] blocco 3700 3700 conche 365 profonde piu' di 5 m 105
+[   98 s] blocco 3700 7400 conche 455 profonde piu' di 5 m 98
+[   99 s] blocco 3700 11100 conche 779 profonde piu' di 5 m 270
+[  102 s] blocco 3700 14800 conche 446 profonde piu' di 5 m 105
+[  103 s] blocco 3700 18500 conche 463 profonde piu' di 5 m 69
+[  109 s] blocco 7400 0 conche 407 profonde piu' di 5 m 96
+[  110 s] blocco 7400 3700 conche 691 profonde piu' di 5 m 159
+[  113 s] blocco 7400 7400 conche 387 profonde piu' di 5 m 106
+[  114 s] blocco 7400 11100 conche 842 profonde piu' di 5 m 208
+[  120 s] blocco 7400 14800 conche 1410 profonde piu' di 5 m 205
+[  120 s] blocco 7400 18500 conche 1697 profonde piu' di 5 m 158
+[  123 s] blocco 11100 0 conche 395 profonde piu' di 5 m 76
+[  125 s] blocco 11100 3700 conche 935 profonde piu' di 5 m 205
+[  131 s] blocco 11100 11100 conche 2605 profonde piu' di 5 m 307
+[  132 s] blocco 11100 7400 conche 1453 profonde piu' di 5 m 562
+[  132 s] blocco 11100 14800 conche 3995 profonde piu' di 5 m 507
+[  133 s] blocco 11100 18500 conche 1497 profonde piu' di 5 m 0
+[  140 s] blocco 14800 0 conche 1212 profonde piu' di 5 m 164
+[  141 s] blocco 14800 11100 conche 3839 profonde piu' di 5 m 219
+[  142 s] blocco 14800 7400 conche 2882 profonde piu' di 5 m 149
+[  143 s] blocco 14800 3700 conche 1397 profonde piu' di 5 m 175
+[  148 s] blocco 14800 18500 conche 1290 profonde piu' di 5 m 0
+[  149 s] blocco 14800 14800 conche 3763 profonde piu' di 5 m 0
+[  151 s] blocco 18500 0 conche 747 profonde piu' di 5 m 0
+[  152 s] blocco 18500 3700 conche 1998 profonde piu' di 5 m 7
+[  152 s] blocco 18500 18500 conche 0 profonde piu' di 5 m 0
+[  156 s] blocco 18500 14800 conche 634 profonde piu' di 5 m 0
+[  158 s] blocco 18500 7400 conche 4190 profonde piu' di 5 m 73
+[  159 s] blocco 18500 11100 conche 6723 profonde piu' di 5 m 0
+[  162 s] blocco 22200 0 conche 194 profonde piu' di 5 m 0
+[  166 s] blocco 22200 3700 conche 355 profonde piu' di 5 m 0
+[  166 s] blocco 22200 18500 conche 0 profonde piu' di 5 m 0
+[  168 s] blocco 22200 7400 conche 1733 profonde piu' di 5 m 0
+[  168 s] blocco 25900 0 conche 5 profonde piu' di 5 m 0
+[  169 s] blocco 22200 14800 conche 457 profonde piu' di 5 m 0
+[  169 s] blocco 22200 11100 conche 2317 profonde piu' di 5 m 0
+[  171 s] blocco 25900 14800 conche 3 profonde piu' di 5 m 0
+[  171 s] blocco 25900 3700 conche 5 profonde piu' di 5 m 0
+[  171 s] blocco 25900 18500 conche 0 profonde piu' di 5 m 0
+[  171 s] blocco 25900 7400 conche 3 profonde piu' di 5 m 0
+[  171 s] blocco 25900 11100 conche 13 profonde piu' di 5 m 0
+[  171 s] conche in tutto 53411 profonde 4277
+[  171 s] riquadri web 2165 2197 1438 1477 16896 20480
+[  189 s] mosaico -17.13859748840332 6.766726016998291
+[  190 s] Verona 0.4588141741509853 scarto medio 0.5354487895965576
+[  190 s] Verona, forme sotto 400 m: correlazione 0.82 ampiezza mia/sua 0.85
+[  190 s]   dove la sua scende sotto -3: sua -3.7, mia -2.3, celle 10311
+[  190 s]   dove la sua scende sotto -5: sua -6.8, mia -5.1, celle 559
+[  190 s]   dove la sua scende sotto -8: sua -10.1, mia -7.6, celle 114
+[  190 s]   dolina 45,6753 11,0975: minimo entro 150 m -11.2, media entro 2 km 2.4
+[  190 s]   San Giorgio: minimo entro 150 m -5.4, media entro 2 km 1.7
+[  190 s]   Campoluzzo: minimo entro 150 m -9.2, media entro 2 km 1.6
+[  190 s]   Marcesina: minimo entro 150 m -4.3, media entro 2 km 1.0
+[  190 s]   Cansiglio: minimo entro 150 m -10.2, media entro 2 km -2.4
+[  190 s]   Val Formica: minimo entro 150 m -2.6, media entro 2 km 2.9
+[  191 s] percentili [-9.4 -4.4 -2.4 -0.6  1.9  4.3  5.2]
+[  214 s] scritti (riquadri, kB) {12: (1320, 6141), 11: (340, 2133), 10: (99, 819), 9: (30, 272), 8: (12, 81)}
+[  214 s] fatto
