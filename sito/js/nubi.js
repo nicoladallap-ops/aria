@@ -28,8 +28,24 @@ export function cielo(A, S) {
     const s = strato(Z, R, P, m, h, c.nubi, c.nubiBasse); if (s) { base[k] = s.base; cima[k] = s.cima; } }
   return { nubi, basse, base, cima };
 }
+/** Tutti gli strati di nube, dal basso in alto: [[base, cima], ...]. Il primo è quello di strato(), gli altri stanno dove sopra l'aria torna satura. */
+export function strati(Z, R, P, n, h, tot, basse) {
+  const s = strato(Z, R, P, n, h, tot, basse); if (!s) return []; const out = [[s.base, s.cima]]; let da = null;
+  for (let i = 0; i < n; i++) { if (Z[i] <= s.cima + 100) continue; if (R[i] >= soglia(P[i]) - (da == null ? 0 : .03)) da ??= Z[i]; else if (da != null) { if (Z[i] - da >= 100) out.push([da, Z[i]]); da = null; } }
+  if (da != null) out.push([da, Z[n - 1]]); return out;
+}
 /** Lo stesso sopra un punto, dalla colonna già ricostruita L (dal suolo in su) e da quella del modello c. */
 export function inUnPunto(L, h, c) {
   const Z = [], R = [], P = []; for (const l of L) { const w = Math.exp(-(((l.z - h) / SOTTO) ** 2)), r = umida(l.Tm, l.qm, l.p); Z.push(l.z); P.push(l.p); R.push(r + w * (umida(l.T, l.q, l.p) - r)); }
-  return { nubi: c.nubi ?? null, basse: c.nubiBasse ?? null, ...(strato(Z, R, P, Z.length, h, c.nubi ?? 0, c.nubiBasse ?? 0) || { base: null, cima: null }) };
+  const s = strati(Z, R, P, Z.length, h, c.nubi ?? 0, c.nubiBasse ?? 0); return { nubi: c.nubi ?? null, basse: c.nubiBasse ?? null, base: s[0]?.[0] ?? null, cima: s[0]?.[1] ?? null, strati: s };
+}
+/** Dove c'è nube in una sezione S: 1 nelle caselle dentro uno strato. col(lat, lon): colonna del modello. */
+export function nelTaglio(S, col) {
+  const { nx, nk, zmin, dz } = S, N = new Uint8Array(nx * nk);
+  for (let i = 0; i < nx; i++) {
+    const c = col(S.lat[i], S.lon[i]), h = S.h[i]; if (!(c.nubi >= 50)) continue; const Z = [], R = [], P = [], metti = z => { const p = aQuota(c, z, 'p'), w = Math.exp(-(((z - h) / SOTTO) ** 2)); let r = umida(aQuota(c, z, 'T'), aQuota(c, z, 'q'), p); if (w > .02) { const q = i * nk + Math.max(0, Math.min(nk - 1, Math.round((z - zmin) / dz))); if (Number.isFinite(S.T[q])) r += w * (umida(S.T[q], S.q[q], p) - r); } Z.push(z); R.push(r); P.push(p); };
+    for (let z = h + 10; z < 4300; z += z - h < 600 ? 40 : 100) metti(z); for (const z of c.z) if (z > 4300) metti(z);
+    for (const [a, b] of strati(Z, R, P, Z.length, h, c.nubi, c.nubiBasse)) for (let k = Math.max(0, Math.ceil((a - zmin) / dz)); k < nk && zmin + k * dz <= b; k++) N[i * nk + k] = 1;
+  }
+  return N;
 }
