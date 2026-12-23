@@ -15,6 +15,7 @@ import { Colonna as Aria, zero, mappe, inversione } from '../sito/js/temporali.j
 import { riferimento, daCentralina, buoni, corregge, alMare } from '../sito/js/pressione.js';
 import { strato, umida, ALTE } from '../sito/js/nubi.js';
 import { INFO } from '../sito/js/spiega.js';
+import { elenco, trova } from '../sito/js/cerca.js';
 import fs from 'fs';
 import * as F from '../sito/js/fisica.js';
 import { Griglia, KM_LAT, kmLon } from '../sito/js/rilievo.js';
@@ -130,6 +131,7 @@ v('tavolozze: primo e ultimo colore al loro posto', Object.keys(INDICE).every(n 
   v('base e cima delle nubi basse', a.base > 700 && a.base <= 800 && a.cima > 1400 && a.cima < 1500, `${a.base.toFixed(0)}-${a.cima.toFixed(0)} m`); v('cielo quasi sereno: nessuna base', b === null); v('senza nubi basse vale lo strato medio', c.base > 3000 && c.base <= 3100 && ALTE > c.base, c.base.toFixed(0) + ' m'); v('umidità per le nubi: sul ghiaccio satura prima che sull\'acqua', umida(-25, F.vapore(-25, 80, 400), 400) > 1 && Math.abs(umida(10, F.vapore(10, 80, 900), 900) - .8) < .01); }
 { const [a, b] = inversione([100, 300, 600, 900, 2000], [-2, 0, 4, 3, -5], 5, -1), [c] = inversione([100, 300, 600], [5, 4, 2], 3); v('inversione: quanto fa più mite sopra, e dove', a === 7 && b === 600 && c === 0, `${a} °C a ${b} m`); }
 v('punto di rugiada da temperatura e umidità', Math.abs(F.rugiadaUR(20, 50) - 9.3) < .1 && Math.abs(F.rugiadaUR(-5, 100) + 5) < .01, F.rugiadaUR(20, 50).toFixed(1) + ' °C');
+{ const l = elenco(JSON.parse(fs.readFileSync(QUI + 'luoghi.json')).luoghi.map(([n, la, lo, z, t]) => ({ n, la, lo, z, t })), [{ nome: 'Cortina d\'Ampezzo - Gilardon', lat: 46.54, lon: 12.12, z: 1275 }]), a = trova(l, 'cortina'), b = trova(l, 'ROVERÈ v'), c = trova(l, 'gilard'); v('cerca un posto: prima il paese, poi le stazioni, senza badare ad accenti', a[0].n === "Cortina d'Ampezzo" && a.some(p => p.che === 'stazione') && b[0]?.n.startsWith('Roverè') && c.length === 1 && !trova(l, '  ').length && !trova(l, 'zzzz').length, [a[0].n, b[0]?.n].join(', ')); }
 v('ogni colore ha la sua spiegazione', Object.keys(INDICE).filter(n => n !== 'zf').every(n => INFO[n]?.d?.length), Object.keys(INDICE).filter(n => n !== 'zf' && !INFO[n]).join(', '));
 // ---- scrittura del codice: due sviste già capitate, che il browser non segnala
 { const js = new URL('../sito/js/', import.meta.url).pathname, mangiati = [], coperti = []; for (const f of fs.readdirSync(js).filter(f => f.endsWith('.js'))) { const t = fs.readFileSync(js + f, 'utf8'), funzioni = [...t.matchAll(/^(?:export )?(?:async )?function (\w+)/gm)].map(m => m[1]); t.split('\n').forEach((l, n) => {
