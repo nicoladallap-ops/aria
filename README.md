@@ -8,11 +8,11 @@ Il calcolo si rifà ogni 5 minuti nel browser di chi guarda, senza server e senz
 
 - **Quota**: dal suolo a 10 400 m (850, 700, 600, 500, 400, 300, 250 hPa). In quota il colore è un foglio orizzontale: i monti più alti lo bucano, e si vede in quali valli e sopra quali valichi l'aria passa.
 - **Punto di vista**: bussola da trascinare (un tocco rimette il nord in alto), due tasti per ruotare, un cursore per l'inclinazione da 0° a 80°. Anche con il tasto destro del mouse o con due dita.
-- **Colore**: temperatura, temperatura potenziale (quella virtuale, che dice quanto l'aria è pesante a parità di quota), vapore, umidità relativa, vento, moto verticale, precipitazioni, quota neve, zone fredde, peso delle stazioni.
+- **Colore**: temperatura, temperatura potenziale (quella virtuale, che dice quanto l'aria è pesante a parità di quota), vapore, umidità relativa, vento, moto verticale, precipitazioni, quota neve, zone fredde, peso delle stazioni. La quota neve ha una fascia rosa dove può cadere pioggia o neve: è larga quanto il margine d'errore, mai meno di 100 m sopra e sotto.
 - **Un tocco su un punto**: valori, prossime 24 ore, strada dell'aria nelle ultime 3 ore e nella prossima, sondaggio fino a 11 km, coperchio, condensazione, zero termico, vento che serve per scavalcare il monte davanti.
 - **Sezione** da A a B, bassa, fino a 6 km o fino a 11 km. Frecce: vento che passa sulle creste. Forchette: di quanti gradi il coperchio chiude i fondovalle. Tratteggio: strati che si mescolano.
 - **Ora**: da tre ore fa a 24 ore avanti. I dati di adesso si aggiornano di continuo, la previsione ogni 3 ore.
-- **Dati**: errore misurato nascondendo le stazioni, stazioni escluse e perché, salvataggio di un momento.
+- **Dati**: da dove viene quello che si vede, quanto conta ogni modello e quanto sbaglia, errore misurato nascondendo le stazioni, stazioni escluse e perché, salvataggio di un momento.
 
 Blu: l'aria sale. Arancione: scende. Al suolo temperatura e umidità sono a 2 m e il vento a 10 m, come li misurano le stazioni.
 
@@ -36,6 +36,8 @@ Si può scrivere `direzione`, `vento`, `T`, `UR` o `tutto`, ognuno con il motivo
 | Direzione bloccata | da almeno 36 ore il 95 % delle letture è nello stesso ventaglio di 22,5°, mentre il vento atteso gira |
 | Anemometro ghiacciato | cima a zero con temperatura sotto zero e umidità alta, mentre il modello ha vento |
 | Anemometro fermo | su una cima: a zero mentre dovrebbero passare 60 km di vento; altrove: sempre a zero per 48 ore |
+| Anemometro guasto | velocità impossibile: più di 50 km/h oltre il triplo di quella attesa (138 km/h con 11 attorno a Passo Sant'Antonio, 23 dicembre 2026) |
+| Velocità fuori misura | non si esclude: si tiene la direzione, e la velocità oltre una volta e mezza quella attesa conta per un quarto. Se una vicina a quota simile la conferma, resta |
 | Temperatura o umidità ferma | stesso valore per 5 o 8 ore mentre dovrebbe cambiare (il 95-100 % di nebbia non conta) |
 | Sensore storto | per almeno 4 giorni 3 °C o più dalle vicine, di giorno e di notte allo stesso modo |
 | Lettura fuori posto | in quel momento 5 °C o più dalle vicine, o quota dichiarata lontana da quella del rilievo |
@@ -46,7 +48,7 @@ Le conche che tengono il freddo non si escludono: restano sulla mappa e valgono 
 
 È la mappa teorica della provincia di Verona (v8) allargata a tutto il territorio. In più tiene conto dell'aria fredda che scivola e riempie le valli: una simulazione di 8 ore di notte serena su tutto il rilievo. Il peso di ogni regola è stato scelto sulle minime vere di 292 stazioni (ARPAV 2025-2026, Alto Adige 2026), poi controllato su zone lasciate fuori dalla scelta. Dentro la provincia di Verona il dettaglio fine resta quello della v8. Attorno alle stazioni (circa 12 km, a quote simili) la mappa è poi avvicinata alle minime misurate.
 
-Vale solo per notti serene e calme, quindi non è mai sommata così com'è: a ogni giro le stazioni dicono quanto è accesa, zona per zona. 0 = spenta, 1 = notte serena e calma tipica.
+Vale solo per notti serene e calme, quindi non è mai sommata così com'è: a ogni giro le stazioni dicono quanto è accesa, zona per zona. 0 = spenta, 1 = notte serena e calma tipica. La parte mite (coste e cime) non si aggiunge dove il posto sporge dal terreno del modello, che lì è già nell'aria libera.
 
 | Errore sulla minima in una stazione nascosta | senza | con |
 |---|---|---|
@@ -58,9 +60,9 @@ In diretta, nella notte tra il 22 e il 23 dicembre 2026 con cielo in parte coper
 
 ## Come ragiona
 
-1. **Modello.** Ogni ora GitHub scarica ICON-D2-RUC (2 km) su 30 livelli dal suolo a 12 km, le ore vicine sempre dalla corsa più recente. Se manca usa ICON-D2. Ogni 3 ore rifà anche lo sfondo delle 24 ore successive.
+1. **Modello.** Ogni ora GitHub scarica ICON-D2-RUC (2 km) su 30 livelli dal suolo a 12 km, l'ora in corso e le due dopo sempre dalla corsa più recente. Se manca usa ICON-D2. Ogni 3 ore rifà anche lo sfondo delle 24 ore successive.
 2. **Stazioni.** Ogni stazione dice di quanto il modello sbaglia lì. La correzione si propaga dove c'è la stessa aria: lungo la valle, o oltre il valico se l'aria può arrivarci, a quote simili e senza uno strato stabile in mezzo.
-3. **Terreno.** Il vento corretto viene adattato al rilievo in modo che l'aria non entri nella roccia e non si crei né sparisca. Dove è stabile salire costa, quindi gira attorno; dove è rimescolata scavalca. Celle di 2 km su tutta la zona, 500 m in quella inquadrata. Vicino al suolo l'ultima parola è degli anemometri: la mappa passa entro circa 1 km/h da ogni misura.
+3. **Terreno.** Il vento corretto viene adattato al rilievo in modo che l'aria non entri nella roccia e non si crei né sparisca. Dove è stabile salire costa, quindi gira attorno; dove è rimescolata scavalca. Celle di 2 km su tutta la zona, 500 m in quella inquadrata. Vicino al suolo l'ultima parola è degli anemometri: la mappa passa entro circa 1 km/h da ogni misura. Lo stesso per la temperatura, entro un paio di km e a quota simile: scarto tipico 0,4 °C in pianura, 0,6 in collina, 1,7 oltre i 1000 m (conche comprese).
 4. **Meccanica.** Dai campi 3D si ricavano la strada dell'aria, i coperchi, la spinta che serve per superare una cresta, gli strati che si arrotolano.
 
 ## Le 24 ore dopo
