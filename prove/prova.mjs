@@ -1,4 +1,5 @@
 // Prove con soluzione nota, senza bisogno di dati: node prove/prova.mjs
+import { accesaA } from '../sito/js/miscela.js';
 import { pelle } from '../sito/js/analisi.js';
 import { moto, porta } from '../sito/js/moto.js';
 import { raffredda } from '../sito/js/dinamica.js';
@@ -67,6 +68,8 @@ v(`${tot} numeri, tutti validi`, !brutti.length, [...new Set(brutti)].slice(0, 6
 { const f = (la, lo) => R.fredda(la, lo), q = { T: 2, q: 4.2, p: 950, th: 279 }; v('zone fredde: piana del Cansiglio molto fredda, Monte Verena no', f(46.075, 12.407) < -6 && f(45.930, 11.413) > 1); v('conca riconosciuta anche senza nome', M.raccoglie({ lat: 46.075, lon: 12.407, zf: f(46.075, 12.407) }) && !M.raccoglie({ lat: 45.930, lon: 11.413, zf: 4 }));
   raffredda(q, -6, 0); v('aria raffreddata: la temperatura scende e il vapore in più si deposita', Math.abs(q.T + 4) < .01 && Math.abs(F.umidita(q.T, q.q, q.p) - 100) < 1); }
 { const c = { z: [310, 340, 400, 700], T: [4, 4.4, 5, 3], hs: 300, t2: 1.5 }; v('aria a 2 m più fredda del primo livello: il colore al suolo ne tiene conto', Math.abs(pelle(c, 300) + 2.5) < .2, `${pelle(c, 300).toFixed(2)} °C`); }
+// ---- zone fredde nelle ore dopo
+v('zone fredde previste: notte serena e calma > ventosa > coperta', accesaA(0, 1, -20) > accesaA(0, 5, -20) && accesaA(0, 5, -20) > accesaA(100, 1, -20) && accesaA(100, 1, -20) >= .05); v('zone fredde previste: si usano i numeri imparati', Math.abs(accesaA(0, 0, -20, [.2, 0, .5]) - .7) < 1e-9);
 // ---- radar e precipitazioni
 v('radar: 20 nelle tessere sono 5 mm/h, 0 è asciutto', daSri(20) === 5 && daSri(0) === 0); v('precipitazione in un byte: errore sotto il 5 % a 2 mm/h', Math.abs(daByte(inByte(2)) - 2) < .1);
 { const nx = 281, ny = 318, f = (x0, y0) => Uint8Array.from({ length: nx * ny }, (_, k) => { const x = k % nx, y = (k - x) / nx; let s = 0; for (const [a, b, r] of [[90, 120, 14], [160, 200, 22], [210, 90, 10]]) s += 90 * Math.exp(-(((x - a - x0) ** 2 + (y - b - y0) ** 2) / (r * r))); return Math.min(255, s); }), m = moto(f(0, 0), f(8, -5), 20, nx, ny), p = porta(f(8, -5), m, 1 / 3, nx, ny), q = f(16, -10); let e = 0, z = 0; for (let k = 0; k < p.length; k++) { e += (p[k] - q[k]) ** 2; z += q[k] ** 2; }

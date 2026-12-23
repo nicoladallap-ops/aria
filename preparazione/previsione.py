@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import numpy as np
+import fredde as ZF
 import modelli as MO
 import scarica_sfondo as SF
 from scarica_sfondo import G, USCITA, scrivi
@@ -78,16 +79,21 @@ def impara(E, nomi, zr):
     if not r or r[0] <= E.get("ultima", 0) + 1500: return 0
     t, st = r; ora = datetime.fromtimestamp(t, UTC); la, lo, z, T = (np.array([s[c] for s in st], float) for c in ("lat", "lon", "z", "T")); x = (lo - G["lon0"]) / G["dlon"]; y = (la - G["lat0"]) / G["dlat"]; ok = (x > 1) & (y > 1) & (x < G["nx"] - 2) & (y < G["ny"] - 2)
     i, j = np.floor(x).astype(int).clip(0, G["nx"] - 2), np.floor(y).astype(int).clip(0, G["ny"] - 2); a, b = x - i, y - j; k = j * G["nx"] + i; nx = G["nx"]; nel = lambda v: (v[k] * (1 - a) + v[k + 1] * a) * (1 - b) + (v[k + nx] * (1 - a) + v[k + nx + 1] * a) * b
-    num = lambda c: np.array([s[c] if s.get(c) is not None else np.nan for s in st], float); zs = nel(zr); ok &= np.abs(zs - z) < 350; q = vapore(num("UR").clip(1, 100) / 100 * saturo(T), pressione(z)); W, gr = num("W") / 3.6, np.radians(num("gr")); u, v = (np.where(W < .15, 0, -W * f(gr)) for f in (np.sin, np.cos)); uff = np.array([bool(s.get("uff")) for s in st]); t0 = ora.replace(minute=0, second=0, microsecond=0); w = (ora - t0).total_seconds() / 3600; n = 0
+    num = lambda c: np.array([s[c] if s.get(c) is not None else np.nan for s in st], float); zs = nel(zr); ok &= np.abs(zs - z) < 350; q = vapore(num("UR").clip(1, 100) / 100 * saturo(T), pressione(z)); W, gr = num("W") / 3.6, np.radians(num("gr")); u, v = (np.where(W < .15, 0, -W * f(gr)) for f in (np.sin, np.cos)); uff = np.array([bool(s.get("uff")) for s in st]); t0 = ora.replace(minute=0, second=0, microsecond=0); w = (ora - t0).total_seconds() / 3600; n = 0; fresche = {}
     for m in nomi:
         for c in sorted((CACHE / "modelli" / m).glob("??????????")):
             h = (ora - data(c.name)).total_seconds() / 3600; f = [c / f"{t0 + timedelta(hours=o):%Y%m%d%H}.npz" for o in (0, 1)]
             if h < 1 or not all(p.exists() for p in f): continue
-            A, B = ({k_: d[k_].astype(np.float32) for k_ in d.files} for d in map(np.load, f)); X = {k_: nel(A[k_] + w * (B[k_] - A[k_])) for k_ in "TQUV"}
+            A, B = ({k_: d[k_].astype(np.float32) for k_ in d.files} for d in map(np.load, f)); X = {k_: nel(A[k_] + w * (B[k_] - A[k_])) for k_ in "TQUVN"}
+            if h >= 2: fresche[m] = (h, X)                      # la corsa piu' recente uscita da almeno 2 ore
             for nome, d in {"T": (X["T"] + GRAD * (zs - z) - T)[ok], "Q": (X["Q"] - q)[ok], "V": np.hypot(X["U"] - u, X["V"] - v)[ok & uff]}.items():
                 d = d[np.isfinite(d)]
                 if d.size < 60: continue
                 l = np.percentile(np.abs(d), 97); ms = float(np.mean(np.clip(d, -l, l) ** 2)); s = E["errori"].setdefault(m, {}).setdefault(nome, [[0, 9.] for _ in FASCE])[fascia(h)]; s[0] = round(min(MEMORIA, s[0] + PASSO), 1); s[1] = round(s[1] + (ms - s[1]) * PASSO / s[0], 4); n += 1
+    if len(fresche) >= 3:                                       # e le zone fredde: quanto manca alla miscela per arrivare alle stazioni
+        ms = list(fresche); p = {c: pesi(E, {m: fresche[m][0] for m in ms}, c) for c in "TQV"}; mis = lambda c, chi: sum(a * fresche[m][1][c] for a, m in zip(p[chi], ms)); nan = lambda v: np.where(ok, v, np.nan)
+        try: ZF.impara(E, nan(T - mis("T", "T") - GRAD * (zs - z)), ZF.leggi(la, lo), z, mis("N", "Q"), np.hypot(mis("U", "V"), mis("V", "V")), ZF.sole(ora, la, lo), t)
+        except Exception as e: print(f"  zone fredde: {type(e).__name__} {str(e)[:140]}")
     E["ultima"] = t; return n
 
 
@@ -108,14 +114,14 @@ def principale(ore_avanti=26):
         peso = {k: pesi(E, h, k) for k in "TQV"}
         for nome, chi in (("T", "T"), ("Q", "Q"), ("U", "V"), ("V", "V"), ("N", "Q")): out.append((nome, i, sum(a * D[m][t][nome] for a, m in zip(peso[chi], ms)).reshape(forma).astype(np.float64), False))
         for m in D: tab[m].append(round(float(peso["T"][ms.index(m)]), 3) if m in ms else 0)
-    creato = datetime.now(UTC); k = scrivi(DATI / "futuro.bin", {"tipo": "miscela", "creato": f"{creato:%Y-%m-%dT%H:%MZ}", "griglia": G, "ore": [f"{t:%Y-%m-%dT%H:%MZ}" for t in tenute], "modelli": {m: f"{rif[m]:%Y-%m-%dT%H:%MZ}" for m in D}, "pesi": tab}, out)
+    creato = datetime.now(UTC); k = scrivi(DATI / "futuro.bin", {"tipo": "miscela", "creato": f"{creato:%Y-%m-%dT%H:%MZ}", "griglia": G, "ore": [f"{t:%Y-%m-%dT%H:%MZ}" for t in tenute], "modelli": {m: f"{rif[m]:%Y-%m-%dT%H:%MZ}" for m in D}, "pesi": tab, "fredde": ZF.numeri(E)}, out)
     f_e.write_text(json.dumps(E)); (DATI / "futuro.json").write_text(json.dumps({"creato": int(creato.timestamp() * 1000), "modelli": {m: [f"{rif[m]:%Y-%m-%dT%H:%MZ}", [round(s[1] ** .5, 2) for s in E["errori"].get(m, {}).get("T", [])], [tab[m][min(len(tab[m]) - 1, h + 1)] for h in (3, 12, 24)]] for m in D}}))
     # si tengono solo le ore ancora da verificare
     for f in (CACHE / "modelli").glob("*/*/*.npz"):
         if data(f.name[:10]) < adesso - timedelta(hours=2): f.unlink()
     for c in (CACHE / "modelli").glob("*/*"):
         if not any(c.iterdir()): c.rmdir()
-    print(f"  miscela: {len(tenute)} ore, {len(D)} modelli, {k // 1024} kB, {n} confronti, {time.time() - t0:.0f} s"); return 0
+    print(f"  miscela: {len(tenute)} ore, {len(D)} modelli, {k // 1024} kB, {n} confronti, zone fredde {ZF.numeri(E)}, {time.time() - t0:.0f} s"); return 0
 
 
 if __name__ == "__main__": sys.exit(principale())

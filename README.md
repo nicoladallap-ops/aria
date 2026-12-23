@@ -77,6 +77,7 @@ Errore tipico della temperatura su 20 previsioni partite tra il 17 e il 22 dicem
 | sei modelli, partendo dalla stazione | 0,6 | 0,8 | 1,0 | 1,1 | 1,3 | 1,5 °C |
 
 L'ultima riga vale dove c'è una stazione; più lontano il vantaggio si riduce.
+- **Zone fredde**: nelle ore dopo conta solo il freddo in più che i modelli non hanno già. Contro 14 000 letture del 17-22 dicembre 2026 ne resta circa un decimo di quello teorico nelle notti nuvolose e due decimi di giorno. Per le notti serene si parte da 0,35, che è una stima: il giro su GitHub la corregge da solo con le stazioni (`preparazione/fredde.py`).
 - **Quota neve e precipitazioni**: le stesse della [mappa della neve](https://nicoladallap-ops.github.io/neve-nord-italia/).
 - **Precipitazioni di adesso**: radar della Protezione Civile, intensità al suolo. La scala (0,25 mm/h per unità) è stata misurata su 1829 ore di pluviometri. Per le 3 ore dopo il radar viene portato avanti, metà spostato e metà fermo, e mescolato sempre di più ai modelli: a un'ora la somiglianza con il radar vero è 0,53 invece di 0,42 (42 momenti del 18-20 dicembre 2026).
 
@@ -99,7 +100,7 @@ Il numero aggiornato è nella pagina, la media di ogni giorno in `registro_error
 | | |
 |---|---|
 | `preparazione/scarica_sfondo.py` | scarica e riduce ICON-RUC |
-| `preparazione/previsione.py`, `modelli.py`, `modelli.json` | previsione al suolo a più modelli, lettore dei file, errori di partenza |
+| `preparazione/previsione.py`, `modelli.py`, `fredde.py`, `modelli.json` | previsione al suolo a più modelli, lettore dei file, zone fredde imparate, errori di partenza |
 | `preparazione/giro.mjs` | fotografa le stazioni, ne controlla la qualità, misura gli errori, scrive l'indice |
 | `esclusioni.json`, `qualita.json` | esclusioni scritte a mano; quello che il controllo automatico ha imparato |
 | `sito/js/` | motore (`analisi`, `ricostruisci`, `flusso`, `dinamica`, `fatti`, `qualita`, `miscela`, `pioggia`, `moto`) e pagina (`vista`, `trame`, `grafici`, `app`) |
