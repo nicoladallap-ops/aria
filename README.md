@@ -26,7 +26,7 @@ Un elenco unico da due fonti: la rete Meteo4, che comprende già ARPAV, Alto Adi
 
 **Umidità.** Il valore usato non supera mai il 97 %, come nella mappa della neve. Vicino alla saturazione i sensori non sono confrontabili: in cinque giorni di dicembre metà delle Davis non ha mai superato 97, mentre quasi tutte le ufficiali sono arrivate a 100. E 100 è troppo: quando una stazione lo segna, gli aeroporti vicini misurano in media 96-98 %. Con il tetto lo scarto dagli aeroporti passa da +1,4 a +0,2 % e le stazioni vanno più d'accordo tra loro (vapore a stazione nascosta da 0,390 a 0,377 g/kg); nella nebbia vera però si sta un po' bassi, di circa 1 %. Sulle icone resta la lettura originale.
 
-Meteo4 si legge in diretta, Meteotrentino a ogni giro di GitHub, un file solo ogni quarto d'ora. Una lettura vecchia di più di 12 minuti si porta a adesso con parte del cambiamento visto dal modello: su letture di 30-70 minuti, in una notte, l'errore passa da 0,68 a 0,61 °C.
+Meteo4 si legge in diretta, Meteotrentino a ogni giro di GitHub, un file solo per giro. I giri sono chiesti ogni quarto d'ora ma GitHub ne salta parecchi: il 23 dicembre 2026 tra uno e l'altro sono passati da 10 a 54 minuti. Oltre 85 minuti una lettura non si usa. Una lettura vecchia di più di 12 minuti si porta a adesso con parte del cambiamento visto dal modello: su letture di 30-70 minuti, in una notte, l'errore passa da 0,68 a 0,61 °C.
 
 ## Controllo qualità delle stazioni
 
