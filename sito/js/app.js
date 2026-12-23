@@ -82,7 +82,7 @@ function mappa(quale) {
 // ---- scheda delle zone fredde
 let Z = null, luoghi = null, giroZ = 0;
 async function zona(q, vola) {
-  const mio = ++giroZ, h = V.R.h(q.lat, q.lon); if (vola) V.inquadra('', false, q.lat, q.lon, 14); V.segniZona = [{ n: '', p: V.punto(q.lat, q.lon, h), cl: 'qui' }]; V.mosso = true;
+  const mio = ++giroZ, h = V.R.h(q.lat, q.lon); if (vola) V.inquadra('', false, q.lat, q.lon, 14, scoperto()); V.segniZona = [{ n: '', p: V.punto(q.lat, q.lon, h), cl: 'qui' }]; V.mosso = true;
   disegnaZona(q, h, null); if (stretto()) $('#livelli').hidden = true; segna(); const a = await V.zon.attorno(q.lat, q.lon, 300); if (mio === giroZ && V.quale === 'zone') disegnaZona(q, h, a);
 }
 /** a: valori della mappa fine attorno al punto; finché non arrivano vale quella a 160 m. */
@@ -188,7 +188,9 @@ function segna() { const f = x => +x.toFixed(4), h = V?.quale === 'zone' ? ['zon
 function chiediPunto(q) { W.postMessage({ fai: 'punto', lat: q.lat, lon: q.lon, quota: q.quota === undefined ? quota : q.quota }); }
 /** Casella per cercare un posto: portarcisi e aprire la scheda è un gesto solo. */
 let cerca = null; function apriCerca(si) { if (!cerca) return; $('#apricerca').setAttribute('aria-expanded', si); if (si) { cerca.l = elenco(luoghi.l, V.quale === 'zone' ? [] : dati?.stazioni.filter(s => !s.scarto)); cerca.apri(); } else if (!$('#cerca').hidden) { $('#cerca').hidden = true; cerca.campo.blur(); } }
-function tocca(q, vola) { if ($('#aiuto').dataset.primo) aiuto(''); if (!leggi('visto', false)) scrivi('visto', true); if (V.quale === 'zone') { zona(q, vola); return; } attesaPunto = true; chiediPunto(q); if (vola) V.inquadra('', false, q.lat, q.lon, 60); chiediDettaglio(q); }
+function tocca(q, vola) { if ($('#aiuto').dataset.primo) aiuto(''); if (!leggi('visto', false)) scrivi('visto', true); if (V.quale === 'zone') { zona(q, vola); return; } attesaPunto = true; chiediPunto(q); if (vola) V.inquadra('', false, q.lat, q.lon, 60, scoperto()); chiediDettaglio(q); }
+/** Metà della scheda, che su uno schermo largo copre la parte destra della mappa. */
+const scoperto = () => stretto() ? 0 : Math.min(199, innerWidth * .22);
 function chiediSezione(linea) { W.postMessage({ fai: 'sezione', linea, zmax: cima, nk: cima > 7000 ? 130 : 95, nx: Math.min(460, Math.max(200, Math.round(innerWidth * .4))) }); }
 function traccia(linea) { strumento(false); const m = [0, 1].map(k => (linea[0][k] + linea[linea.length - 1][k]) / 2); V.tracciato(linea); if (stretto() && P) chiudiPunto(); chiediDettaglio({ lat: m[0], lon: m[1] }); S = { linea, nuova: true }; chiediSezione(linea); }
 /** Il calcolo fine segue lo sguardo: si rifà solo se ci si sposta davvero. */
