@@ -7,7 +7,7 @@ Il calcolo si rifà ogni 5 minuti nel browser di chi guarda, senza server e senz
 ## Cosa c'è
 
 - **Quota**: dal suolo a 10 400 m (850, 700, 600, 500, 400, 300, 250 hPa). In quota il colore è un foglio orizzontale: i monti più alti lo bucano, e si vede in quali valli e sopra quali valichi l'aria passa.
-- **Livelli**: un pannello solo per scegliere colore e intensità e per accendere stazioni, vento animato, curve di livello, nomi. Le stazioni hanno i colori di temperatura della mappa di Meteo4 e la loro quota; un tocco apre la scheda di quel posto. Le curve si infittiscono avvicinandosi, da 500 a 20 m.
+- **Livelli**: un pannello solo per scegliere colore e intensità e per accendere stazioni, vento animato, nubi in 3D, curve di livello, nomi. I colori per temporali e masse d'aria stanno in due gruppi chiusi, da aprire quando servono. Le stazioni hanno i colori di temperatura della mappa di Meteo4 e la loro quota; un tocco apre la scheda di quel posto. Le curve si infittiscono avvicinandosi, da 500 a 20 m.
 - **Mappa o 3D**: dall'alto c'è una mappa stradale piatta, quella di OpenStreetMap, con strade, paesi, confini e nomi sotto i colori: serve a capire subito dove si è. Si muove come le mappe di tutti i giorni. In 3D c'è il rilievo. Passando dall'una all'altro si resta sullo stesso posto; anche portando a 0° l'inclinazione si apre la mappa.
 - **Zone fredde**: una mappa a parte, fissa, con circa 13 m di dettaglio (vedi sotto).
 - **Punto di vista** (in 3D): bussola da trascinare (un tocco rimette il nord in alto), due tasti per ruotare, un cursore per l'inclinazione da 0° a 80°. Anche con il tasto destro del mouse o con due dita.
