@@ -1,0 +1,9 @@
+Alto Adige 98
+stazioni 687 osservazioni 28900 25 s
+meteoswiss_icon_ch1: 140 ore, partenze 20, eta media 3.1 h, celle 62775, errori 0 [], 179 MB, 114 s
+italia_meteo_arpae_icon_2i: 140 ore, partenze 20, eta media 15.0 h, celle 17526, errori 0 [], 95 MB, 70 s
+meteofrance_arome_france0025: 140 ore, partenze 20, eta media 6.0 h, celle 13970, errori 0 [], 86 MB, 71 s
+geosphere_claef_austria: 140 ore, partenze 20, eta media 6.0 h, celle 71298, errori 0 [], 195 MB, 123 s
+dwd_icon_d2_ruc_native: 140 ore, partenze 20, eta media 1.0 h, celle 542040, errori 0 [], 210 MB, 263 s
+dwd_icon_d2_native: 140 ore, partenze 20, eta media 3.0 h, celle 542040, errori 3 ['tempo', 'tempo'], 218 MB, 276 s
+totale 942 s
