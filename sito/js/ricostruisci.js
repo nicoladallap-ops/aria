@@ -20,27 +20,39 @@ const legame = (f, a, b) => f.s * f.s * (f.c + (1 - f.c) * Math.exp(-Math.hypot(
 export function accese(Y, p) { if (!Y.F.fz) return 0; let a = 0; for (let i = 0; i < Y.n; i++) if (Y.st[i].zf) a += legame(Y.F.fz, p, Y.st[i]) * Y.st[i].zf * Y.r[0].x[i]; return a; }
 
 /** Prepara il sistema per una grandezza: matrice tra stazioni, pesi, errore a stazione nascosta. */
-export function sistema(st, perc, F, D, dir = null) {
-  const n = st.length, K = new Float64Array(n * n), P = st.map(s => perc.di(s)), o = [0, 0, 0];
-  for (const [sg, L, Zc, Th, Hb] of F.sc) { const E = P.map(p => p && perc.peso(p, L)), iz = 1 / (2 * Zc * Zc), it = 1 / (2 * Th * Th), s2 = sg * sg;
+export function sistema(st, perc, F, D, prima = null) {
+  const n = st.length, P = st.map(s => perc.di(s)), o = [0, 0, 0]; let K = prima && ridotta(prima, st); const pronta = !!K; K ??= new Float64Array(n * n);
+  for (const [sg, L, Zc, Th, Hb] of pronta ? [] : F.sc) { const E = P.map(p => p && perc.peso(p, L)), iz = 1 / (2 * Zc * Zc), it = 1 / (2 * Th * Th), s2 = sg * sg;
     for (let i = 0; i < n; i++) { K[i * n + i] += s2; if (!P[i]) continue; for (let j = 0; j < n; j++) { if (i === j || !P[j]) continue; const dz = st[j].z - st[i].z; if (Math.abs(dz) > 3.2 * Zc || !interp(P[i], E[i], P[j].x, P[j].y, o)) continue; const dt = st[j].thm - st[i].thm, v = .5 * s2 * barriere(o, Math.max(0, dz), Hb) * Math.exp(-dz * dz * iz - dt * dt * it); K[i * n + j] += v; K[j * n + i] += v; } } }
   const a = st.map(s => s.z / 1000 - .8), b = st.map(s => (s.z - s.hm) / 300), c0 = (F.c0 || 0) ** 2, cz = (F.cz || 0) ** 2, cd = (F.cd || 0) ** 2, cb = (F.cb || 0) ** 2;
-  if (c0 || cz || cd) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) K[i * n + j] += c0 + cz * a[i] * a[j] + cd * b[i] * b[j];
-  if (cb) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) K[i * n + j] += cb * (st[i].um * st[j].um + st[i].vm * st[j].vm);
+  if (!pronta && (c0 || cz || cd)) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) K[i * n + j] += c0 + cz * a[i] * a[j] + cd * b[i] * b[j];
+  if (!pronta && cb) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) K[i * n + j] += cb * (st[i].um * st[j].um + st[i].vm * st[j].vm);
   // zone fredde: la mappa teorica moltiplicata per quanto è accesa adesso, che lo dicono le stazioni e può cambiare da zona a zona
-  if (F.fz) for (let i = 0; i < n; i++) if (st[i].zf) for (let j = 0; j < n; j++) K[i * n + j] += st[i].zf * st[j].zf * legame(F.fz, st[i], st[j]);
+  if (!pronta && F.fz) for (let i = 0; i < n; i++) if (st[i].zf) for (let j = 0; j < n; j++) K[i * n + j] += st[i].zf * st[j].zf * legame(F.fz, st[i], st[j]);
   const so2 = st.map(s => F.so * F.so * (F.molt ? F.molt(s) : 1)), r = risolvi(K, n, so2, D);
   // somme pronte per le tendenze
   const tend = r.map(({ x }) => { let s0 = 0, sz = 0, sd = 0, su = 0, sv = 0; for (let i = 0; i < n; i++) { s0 += x[i]; sz += x[i] * a[i]; sd += x[i] * b[i]; su += x[i] * (st[i].um || 0); sv += x[i] * (st[i].vm || 0); } return { c0: c0 * s0, cz: cz * sz, cd: cd * sd, bu: cb * su, bv: cb * sv }; });
-  return { st, P, F, r, tend, n };
+  return { st, P, F, r, tend, n, K };
+}
+/** Tolte alcune stazioni, i legami tra quelle rimaste sono gli stessi: si tengono solo le loro righe e colonne. */
+function ridotta(Y, st) {
+  const dove = new Map(Y.st.map((s, i) => [s, i])), v = st.map(s => dove.get(s)); if (!Y.K || v.includes(undefined)) return null; const n = st.length, K = new Float64Array(n * n); for (let i = 0; i < n; i++) { const a = v[i] * Y.n; for (let j = 0; j < n; j++) K[i * n + j] = Y.K[a + v[j]]; } return K;
+}
+/** Quello che dipende solo dalla stazione e dalla quota, uguale per tutte le colonne: quanto pesa il dislivello e quanto costa salire. */
+function perQuota(Y, m, zc, Zc, Hb) {
+  const nz = zc.length, chi = `${m},${nz},${zc[0]},${zc[nz - 1]}`, C = Y.pq ??= new Map(); let T = C.get(chi); if (T) return T; const iz = 1 / (2 * Zc * Zc), lim = 3.2 * Zc, n = Y.n * nz; T = { nz, ez: new Float64Array(n), f1: new Float64Array(n), f2: new Float64Array(n), k0: new Int32Array(Y.n), k1: new Int32Array(Y.n) };
+  for (let i = 0; i < Y.n; i++) { let a = nz, b = 0; for (let k = 0; k < nz; k++) { const dz = zc[k] - Y.st[i].z; if (dz > lim) break; if (dz < -lim) continue; if (k < a) a = k; b = k + 1; const q = i * nz + k, su = dz > 0 ? dz : 0; T.ez[q] = dz * dz * iz; T.f1[q] = Math.exp(-Math.max(0, SALITE[1] - su) / Hb); T.f2[q] = Math.exp(-Math.max(0, SALITE[2] - su) / Hb); } T.k0[i] = a; T.k1[i] = b; }
+  C.set(chi, T); return T;
 }
 
+/** exp(−e) per e tra 0 e 6, da una tabella: cento milioni di volte a ogni giro, con uno scarto di mezzo milionesimo. */
+const ESP = Float64Array.from({ length: 6 * 512 + 2 }, (_, i) => Math.exp(-i / 512));
 /** Correzioni in una colonna d'aria a tutte le quote della griglia. out[m][k] per ogni vettore di pesi m. sc: quali portate usare. */
 function correggiColonna(Y, perc, x, y, nz, zc, th, out, o, vicino = null, sc = Y.F.sc) {
-  const m = Y.r.length; for (const v of out) v.fill(0); if (vicino) vicino.fill(0); let primo = true;
-  for (const [sg, L, Zc, Th, Hb] of sc) { const conta = vicino && primo; primo = false; const iz = 1 / (2 * Zc * Zc), it = 1 / (2 * Th * Th), s2 = sg * sg, lim = 3.2 * Zc;
-    for (let i = 0; i < Y.n; i++) { const P = Y.P[i]; if (!P) continue; if (x < P.i0 || y < P.j0 || x > P.i0 + P.nx - 1 || y > P.j0 + P.ny - 1) continue; if (!interp(P, perc.peso(P, L), x, y, o) || o[2] < .02) continue; const s = Y.st[i];
-      for (let k = 0; k < nz; k++) { const dz = zc[k] - s.z; if (dz > lim) break; if (dz < -lim) continue; const dt = th[k] - s.thm, e = dz * dz * iz + dt * dt * it; if (e > 6) continue; const h = barriere(o, dz > 0 ? dz : 0, Hb) * Math.exp(-e), v = s2 * h; if (conta) vicino[k] += h; for (let q = 0; q < m; q++) out[q][k] += v * Y.r[q].x[i]; } } }
+  const m = Y.r.length, X0 = Y.r[0].x, X1 = m > 1 ? Y.r[1].x : null, A = out[0], B = out[1]; for (const v of out) v.fill(0); if (vicino) vicino.fill(0); let primo = true;
+  for (const f of sc) { const [sg, L, Zc, Th, Hb] = f, conta = vicino && primo, it = 1 / (2 * Th * Th), s2 = sg * sg, Q = perQuota(Y, Y.F.sc.indexOf(f), zc, Zc, Hb), { ez, f1, f2 } = Q; primo = false;
+    for (let i = 0; i < Y.n; i++) { const P = Y.P[i]; if (!P) continue; if (x < P.i0 || y < P.j0 || x > P.i0 + P.nx - 1 || y > P.j0 + P.ny - 1) continue; if (!interp(P, perc.peso(P, L), x, y, o) || o[2] < .02) continue; const t = Y.st[i].thm, a = o[0], b = o[1], c = o[2], x0 = X0[i], x1 = X1 ? X1[i] : 0;
+      for (let k = Q.k0[i], e1 = Math.min(nz, Q.k1[i]), q = i * Q.nz + k; k < e1; k++, q++) { const dt = th[k] - t, e = ez[q] + dt * dt * it; if (e > 6) continue; let h = a; const u = b * f1[q], w = c * f2[q]; if (u > h) h = u; if (w > h) h = w; const g = e * 512, i0 = g | 0, p0 = ESP[i0]; h *= p0 + (g - i0) * (ESP[i0 + 1] - p0); if (conta) vicino[k] += h; const v = s2 * h; A[k] += v * x0; if (X1) B[k] += v * x1; } } }
 }
 const sfuma = z => z < 1700 ? 1 : z > 3200 ? 0 : (3200 - z) / 1500, PASSO = 2;
 /** Campo delle correzioni in 3D, un punto ogni due della griglia grossa (varia lentamente): serve sia per la regione sia per il dettaglio. */
@@ -94,8 +106,9 @@ export function ritocca(A, G, st, giri = 2, L = 2) {
     for (let c = 0; c < nx * ny; c++) { if (!sw[c]) continue; const t = 1 / Math.max(1, sw[c]), a = su[c] * t, b = sv[c] * t, h = Math.max(G.hs[c], sz[c] / sw[c]); for (let k = G.k0[c]; k < nz && G.zc[k] < h + 320; k++) { const q = c * nz + k, f = Math.exp(-((Math.max(0, G.zc[k] - h - 40) / 90) ** 2) / 2); A.u[q] += a * f; A.v[q] += b * f; } } }
   return A;
 }
-export function prepara(st, S, perc) {
+/** prima: il conto già fatto con le stesse stazioni e qualcuna in più. */
+export function prepara(st, S, perc, prima = null) {
   let c; for (const s of st) c = nelModello(S, s, c); const buone = st.filter(s => !s.scarto), T = buone.filter(s => s.T != null), q = buone.filter(s => s.q != null), V = buone.filter(s => s.vento && !s.conca);
-  return { T: sistema(T, perc, FORMA.T, [T.map(s => s.T - s.Tm)]), q: sistema(q, perc, FORMA.q, [q.map(s => s.q - s.qm)]), V: sistema(V, perc, FORMA.V, [V.map(s => s.u * (s.fat || 1) - s.um), V.map(s => s.v * (s.fat || 1) - s.vm)]) };
+  return { T: sistema(T, perc, FORMA.T, [T.map(s => s.T - s.Tm)], prima?.T), q: sistema(q, perc, FORMA.q, [q.map(s => s.q - s.qm)], prima?.q), V: sistema(V, perc, FORMA.V, [V.map(s => s.u * (s.fat || 1) - s.um), V.map(s => s.v * (s.fat || 1) - s.vm)], prima?.V) };
 }
 export { mediana, umidita, saturo, ventoFine };

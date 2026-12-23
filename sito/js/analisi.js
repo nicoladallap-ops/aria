@@ -12,18 +12,19 @@ export class Percorsi {
     const G = this.G, [x, y] = G.xy(s.lat, s.lon), ci = Math.round(x), cj = Math.round(y); const chi = `${s.lat},${s.lon},${s.z}`; let P = this.memo.get(chi); if (P) return P;
     const i0 = Math.max(0, ci - this.rx), i1 = Math.min(G.nx - 1, ci + this.rx), j0 = Math.max(0, cj - this.ry), j1 = Math.min(G.ny - 1, cj + this.ry), nx = i1 - i0 + 1, ny = j1 - j0 + 1, n = nx * ny, l = [];
     if (ci < 0 || cj < 0 || ci >= G.nx || cj >= G.ny) return null;
-    const a = Math.round(G.dx[cj] / 100), b = Math.round(G.dy / 100), d = Math.round(Math.hypot(G.dx[cj], G.dy) / 100), passi = [[1, 0, a], [-1, 0, a], [0, 1, b], [0, -1, b], [1, 1, d], [1, -1, d], [-1, 1, d], [-1, -1, d]], NB = d + 1, MAX = 660;
+    const a = Math.round(G.dx[cj] / 100), b = Math.round(G.dy / 100), d = Math.round(Math.hypot(G.dx[cj], G.dy) / 100), PX = [1, -1, 0, 0, 1, 1, -1, -1], PY = [0, 0, 1, -1, 1, -1, 1, -1], PW = [a, a, b, b, d, d, d, d], NB = d + 1, MAX = 660, H = new Float32Array(n), chiuso = new Uint8Array(n); for (let j = 0, p = 0; j < ny; j++) for (let i = 0, o = (j + j0) * G.nx + i0; i < nx; i++) H[p++] = G.hbassa[o++];
     const partenza = (cj - j0) * nx + ci - i0;
     for (const su of SALITE) {   // coda a secchielli: i costi sono interi piccoli (ettometri)
-      const tetto = Math.max(s.z, G.hbassa[cj * G.nx + ci]) + 150 + su, D = new Uint16Array(n).fill(65535), B = Array.from({ length: NB }, () => []); D[partenza] = 0; B[0].push(partenza); let vivi = 1;
-      for (let c = 0; vivi > 0 && c <= MAX; c++) { const S = B[c % NB]; while (S.length) { const p = S.pop(); vivi--; if (D[p] !== c) continue; const i = p % nx, j = (p - i) / nx; for (const [ex, ey, w] of passi) { const u = i + ex, v = j + ey; if (u < 0 || v < 0 || u >= nx || v >= ny) continue; if (G.hbassa[(v + j0) * G.nx + u + i0] > tetto) continue; const q = v * nx + u, t = c + w; if (t < D[q]) { D[q] = t; B[t % NB].push(q); vivi++; } } } }
+      const tetto = Math.max(s.z, G.hbassa[cj * G.nx + ci]) + 150 + su, D = new Uint16Array(n).fill(65535), B = Array.from({ length: NB }, () => []); for (let p = 0; p < n; p++) chiuso[p] = H[p] > tetto ? 1 : 0; D[partenza] = 0; B[0].push(partenza); let vivi = 1;
+      for (let c = 0; vivi > 0 && c <= MAX; c++) { const S = B[c % NB]; while (S.length) { const p = S.pop(); vivi--; if (D[p] !== c) continue; const i = p % nx, j = (p - i) / nx; for (let m = 0; m < 8; m++) { const u = i + PX[m], v = j + PY[m]; if (u < 0 || v < 0 || u >= nx || v >= ny) continue; const q = v * nx + u; if (chiuso[q]) continue; const t = c + PW[m]; if (t < D[q]) { D[q] = t; B[t % NB].push(q); vivi++; } } } }
       l.push(D);
     }
     P = { i0, j0, nx, ny, l, x, y, z: s.z, E: new Map() }; this.memo.set(chi, P); return P;
   }
   /** exp(−distanza/L) sui tre cammini, nella finestra attorno alla stazione. */
   peso(P, L) {
-    let E = P.E.get(L); if (E) return E; const G = this.G, kx = G.dx[Math.round(P.y)] / 1000, ky = G.dy / 1000; E = P.l.map(D => { const e = new Uint8Array(D.length); for (let p = 0; p < D.length; p++) if (D[p] !== 65535) { const i = p % P.nx, j = (p - i) / P.nx, r = Math.hypot((i + P.i0 - P.x) * kx, (j + P.j0 - P.y) * ky); e[p] = 255 * Math.exp(-Math.max(r, D[p] * .096 - 1.5) / L) + .5; } return e; });
+    let E = P.E.get(L); if (E) return E; const G = this.G, kx = G.dx[Math.round(P.y)] / 1000, ky = G.dy / 1000; const n = P.nx * P.ny, R = new Float64Array(n), tab = new Float64Array(800); for (let j = 0, p = 0; j < P.ny; j++) { const b = (j + P.j0 - P.y) * ky; for (let i = 0; i < P.nx; i++, p++) { const a = (i + P.i0 - P.x) * kx; R[p] = a * a + b * b; } } for (let d = 0; d < 800; d++) tab[d] = 255 * Math.exp(-(d * .096 - 1.5) / L) + .5;
+    E = P.l.map(D => { const e = new Uint8Array(n); for (let p = 0; p < n; p++) { const c = D[p]; if (c === 65535) continue; const d = c * .096 - 1.5; e[p] = d > 0 && d * d >= R[p] ? tab[c] : 255 * Math.exp(-Math.sqrt(R[p]) / L) + .5; } return e; });
     if (P.E.size > 4) P.E.clear(); P.E.set(L, E); return E;
   }
 }
@@ -32,9 +33,9 @@ const interp = (P, E, x, y, o) => { const a = x - P.i0, b = y - P.j0; if (a < 0 
 /** Risolve (K + R) x = d. Ritorna i pesi e l'errore che ogni stazione avrebbe se fosse nascosta (senza rifare i conti una per una). */
 export function risolvi(K, n, so2, D) {
   const A = new Float64Array(K); for (let i = 0; i < n; i++) A[i * n + i] += so2[i];
-  for (let j = 0; j < n; j++) { let s = A[j * n + j]; for (let k = 0; k < j; k++) { const v = A[j * n + k]; s -= v * v; } s = Math.sqrt(Math.max(s, .4 * so2[j])); A[j * n + j] = s; const f = 1 / s; for (let i = j + 1; i < n; i++) { let t = A[i * n + j]; const ri = i * n, rj = j * n; for (let k = 0; k < j; k++) t -= A[ri + k] * A[rj + k]; A[ri + j] = t * f; } }
+  for (let j = 0; j < n; j++) { let s = A[j * n + j]; for (let k = 0; k < j; k++) { const v = A[j * n + k]; s -= v * v; } s = Math.sqrt(Math.max(s, .4 * so2[j])); A[j * n + j] = s; const f = 1 / s; for (let i = j + 1; i < n; i++) { let t = A[i * n + j]; const ri = i * n, rj = j * n; let k = 0; for (; k + 3 < j; k += 4) t -= A[ri + k] * A[rj + k] + A[ri + k + 1] * A[rj + k + 1] + A[ri + k + 2] * A[rj + k + 2] + A[ri + k + 3] * A[rj + k + 3]; for (; k < j; k++) t -= A[ri + k] * A[rj + k]; A[ri + j] = t * f; } }
   const I = new Float64Array(n * n), dg = new Float64Array(n);                                      // inversa della triangolare, per righe
-  for (let i = 0; i < n; i++) { const ri = i * n; for (let k = 0; k < i; k++) { const a = A[ri + k]; if (a === 0) continue; const rk = k * n; for (let j = 0; j <= k; j++) I[ri + j] -= a * I[rk + j]; } const f = 1 / A[ri + i]; for (let j = 0; j < i; j++) I[ri + j] *= f; I[ri + i] = f; for (let j = 0; j <= i; j++) dg[j] += I[ri + j] * I[ri + j]; }
+  for (let i = 0; i < n; i++) { const ri = i * n; for (let k = 0; k < i; k++) { const a = A[ri + k]; if (a === 0) continue; const rk = k * n; let j = 0; for (; j + 3 <= k; j += 4) { I[ri + j] -= a * I[rk + j]; I[ri + j + 1] -= a * I[rk + j + 1]; I[ri + j + 2] -= a * I[rk + j + 2]; I[ri + j + 3] -= a * I[rk + j + 3]; } for (; j <= k; j++) I[ri + j] -= a * I[rk + j]; } const f = 1 / A[ri + i]; for (let j = 0; j < i; j++) I[ri + j] *= f; I[ri + i] = f; for (let j = 0; j <= i; j++) dg[j] += I[ri + j] * I[ri + j]; }
   return D.map(d => { const y = new Float64Array(n), x = new Float64Array(n); for (let i = 0; i < n; i++) { let s = 0; const r = i * n; for (let j = 0; j <= i; j++) s += I[r + j] * d[j]; y[i] = s; } for (let i = 0; i < n; i++) { const r = i * n, v = y[i]; for (let j = 0; j <= i; j++) x[j] += I[r + j] * v; } const loo = new Float64Array(n); for (let i = 0; i < n; i++) loo[i] = x[i] / dg[i]; return { x, loo, dg }; });
 }
 
