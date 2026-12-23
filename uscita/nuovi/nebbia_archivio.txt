@@ -1,0 +1,6 @@
+icon_d2 552 {'weather_code': 552, 'visibility': 40, 'relative_humidity_2m': 552, 'cloud_cover_low': 552, 'wind_speed_10m': 552, 'temperature_2m': 552, 'dew_point_2m': 552}
+meteoswiss_icon_ch1 552 {'weather_code': 552, 'visibility': 0, 'relative_humidity_2m': 552, 'cloud_cover_low': 552, 'wind_speed_10m': 552, 'temperature_2m': 552, 'dew_point_2m': 552}
+italia_meteo_arpae_icon_2i 552 {'weather_code': 552, 'visibility': 0, 'relative_humidity_2m': 552, 'cloud_cover_low': 552, 'wind_speed_10m': 552, 'temperature_2m': 552, 'dew_point_2m': 552}
+meteofrance_arome_france_hd 552 {'weather_code': 0, 'visibility': 0, 'relative_humidity_2m': 552, 'cloud_cover_low': 552, 'wind_speed_10m': 552, 'temperature_2m': 552, 'dew_point_2m': 552}
+meteofrance_arome_france 552 {'weather_code': 552, 'visibility': 0, 'relative_humidity_2m': 552, 'cloud_cover_low': 552, 'wind_speed_10m': 552, 'temperature_2m': 552, 'dew_point_2m': 552}
+geosphere_arome_austria 552 {'weather_code': 0, 'visibility': 0, 'relative_humidity_2m': 0, 'cloud_cover_low': 0, 'wind_speed_10m': 0, 'temperature_2m': 0, 'dew_point_2m': 0}
