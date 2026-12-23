@@ -8,9 +8,9 @@ export const FORMA = {
   T: { sc: [[1.15, 10, 500, 7, 1280], [.8, 52, 480, 3, 4000]], so: .9, c0: .3, cz: .4, cd: .6, fz: { s: .5, c: .4, L: 40 }, molt: s => s.locale ? 16 : 1 },
   q: { sc: [[.45, 10, 600, 5, 1280], [.35, 42, 480, 6, 2000]], so: .3, c0: .3, cz: .2, cd: .1, molt: s => s.locale ? 16 : 1 },
   // vento: una portata larga che corregge il modello e una di pochi km che fa passare l'aria per quello che misurano le stazioni.
-  // Nascondendo le stazioni la seconda non peggiora il vento altrove e migliora la direzione vicino a quelle amatoriali (22 dicembre 2026).
+  // La seconda fa passare la mappa a meno di 1 km/h da ogni misura; nascondendo le stazioni l'errore altrove resta uguale (22 dicembre 2026).
   // Ogni anemometro e' prima riportato all'aperto con il suo rapporto (fat): quelli riparati misurano meno della meta'.
-  V: { sc: [[.72, 28.8, 270, 8, 350], [1.1, 5, 200, 6, 250]], so: .9, cb: .5, molt: s => { const manca = Math.max(0, Math.hypot(s.um, s.vm) - Math.hypot(s.u, s.v) * (s.fat || 1) - (s.uff ? 3 : .5)); return (s.uff ? 1 : 3) + (s.uff ? .3 : .8) * manca * manca; } },
+  V: { sc: [[.72, 28.8, 270, 8, 350], [1.3, 3.5, 200, 6, 250]], so: .5, cb: .5, molt: s => { const manca = Math.max(0, Math.hypot(s.um, s.vm) - Math.hypot(s.u, s.v) * (s.fat || 1) - (s.uff ? 3 : .5)); return (s.uff ? 1 : 3) + (s.uff ? .3 : .8) * manca * manca; } },
 };
 const T0 = 1.4;                       // scarto tipico per cui i numeri sopra sono stati scelti (°C)
 const barriere = (o, su, Hb) => { let m = o[0]; const a = o[1] * Math.exp(-Math.max(0, SALITE[1] - su) / Hb), b = o[2] * Math.exp(-Math.max(0, SALITE[2] - su) / Hb); if (a > m) m = a; return b > m ? b : m; };
@@ -35,10 +35,10 @@ export function sistema(st, perc, F, D, dir = null) {
   return { st, P, F, r, tend, n };
 }
 
-/** Correzioni in una colonna d'aria a tutte le quote della griglia. out[m][k] per ogni vettore di pesi m. */
-function correggiColonna(Y, perc, x, y, nz, zc, th, out, o, vicino = null) {
+/** Correzioni in una colonna d'aria a tutte le quote della griglia. out[m][k] per ogni vettore di pesi m. sc: quali portate usare. */
+function correggiColonna(Y, perc, x, y, nz, zc, th, out, o, vicino = null, sc = Y.F.sc) {
   const m = Y.r.length; for (const v of out) v.fill(0); if (vicino) vicino.fill(0); let primo = true;
-  for (const [sg, L, Zc, Th, Hb] of Y.F.sc) { const conta = vicino && primo; primo = false; const iz = 1 / (2 * Zc * Zc), it = 1 / (2 * Th * Th), s2 = sg * sg, lim = 3.2 * Zc;
+  for (const [sg, L, Zc, Th, Hb] of sc) { const conta = vicino && primo; primo = false; const iz = 1 / (2 * Zc * Zc), it = 1 / (2 * Th * Th), s2 = sg * sg, lim = 3.2 * Zc;
     for (let i = 0; i < Y.n; i++) { const P = Y.P[i]; if (!P) continue; if (x < P.i0 || y < P.j0 || x > P.i0 + P.nx - 1 || y > P.j0 + P.ny - 1) continue; if (!interp(P, perc.peso(P, L), x, y, o) || o[2] < .02) continue; const s = Y.st[i];
       for (let k = 0; k < nz; k++) { const dz = zc[k] - s.z; if (dz > lim) break; if (dz < -lim) continue; const dt = th[k] - s.thm, e = dz * dz * iz + dt * dt * it; if (e > 6) continue; const h = barriere(o, dz > 0 ? dz : 0, Hb) * Math.exp(-e), v = s2 * h; if (conta) vicino[k] += h; for (let q = 0; q < m; q++) out[q][k] += v * Y.r[q].x[i]; } } }
 }
@@ -48,13 +48,21 @@ export function correzioni(S, G0, perc, sis) {
   const nx = Math.ceil((G0.nx - 1) / PASSO) + 1, ny = Math.ceil((G0.ny - 1) / PASSO) + 1, nz = G0.nz, n = nx * ny * nz, C = { nx, ny, nz, G0, dT: new Float32Array(n), dq: new Float32Array(n), du: new Float32Array(n), dv: new Float32Array(n), conta: new Float32Array(n), tend: { T: sis.T.tend[0], q: sis.q.tend[0], u: sis.V.tend[0], v: sis.V.tend[1] } };
   let c; const th = new Float64Array(nz), a = [new Float64Array(nz)], vic = new Float64Array(nz), b = [new Float64Array(nz)], d = [new Float64Array(nz), new Float64Array(nz)], o = [0, 0, 0];
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = Math.min(G0.nx - 1, i * PASSO), y = Math.min(G0.ny - 1, j * PASSO), q0 = (j * nx + i) * nz; c = colonna(S, G0.lat0 + y * G0.dlat, G0.lon0 + x * G0.dlon, c); for (let k = 0; k < nz; k++) th[k] = theta(aQuota(c, G0.zc[k], 'T'), aQuota(c, G0.zc[k], 'p'));
-    correggiColonna(sis.T, perc, x, y, nz, G0.zc, th, a, o, vic); correggiColonna(sis.q, perc, x, y, nz, G0.zc, th, b, o); correggiColonna(sis.V, perc, x, y, nz, G0.zc, th, d, o);
+    correggiColonna(sis.T, perc, x, y, nz, G0.zc, th, a, o, vic); correggiColonna(sis.q, perc, x, y, nz, G0.zc, th, b, o); correggiColonna(sis.V, perc, x, y, nz, G0.zc, th, d, o, null, sis.V.F.sc.filter(s => s[1] >= 8));
     for (let k = 0; k < nz; k++) { C.dT[q0 + k] = a[0][k]; C.conta[q0 + k] = 1.6 * vic[k] / (1 + 1.6 * vic[k]); C.dq[q0 + k] = b[0][k]; C.du[q0 + k] = d[0][k]; C.dv[q0 + k] = d[1][k]; } }
   return C;
 }
+/** La parte del vento che segue le singole stazioni ha una portata di pochi km: si calcola cella per cella, solo vicino al suolo. */
+function ventoFine(S, G, G0, perc, Y) {
+  const { nx, ny, nz } = G, sc = Y.F.sc.filter(s => s[1] < 8), n = nx * ny * nz, F = { du: new Float32Array(n), dv: new Float32Array(n) }; if (!sc.length || !Y.n) return F; const p = G.dlat < .01 ? 2 : 1, zt = 3.2 * Math.max(...sc.map(s => s[2])), th = new Float64Array(nz).fill(1e6), d = [new Float64Array(nz), new Float64Array(nz)], o = [0, 0, 0]; let c;
+  for (let j = 0; j < ny; j += p) for (let i = 0; i < nx; i += p) { const la = G.lat0 + j * G.dlat, lo = G.lon0 + i * G.dlon, [x, y] = G0.xy(la, lo), col = j * nx + i, h = G.hs[col]; if (x < 0 || y < 0 || x > G0.nx - 1 || y > G0.ny - 1) continue; c = colonna(S, la, lo, c); let k1 = 0; for (let k = 0; k < nz; k++) { if (G.zc[k] > h + zt) { th[k] = 1e6; continue; } th[k] = theta(aQuota(c, G.zc[k], 'T'), aQuota(c, G.zc[k], 'p')); k1 = k; }
+    correggiColonna(Y, perc, x, y, k1 + 1, G.zc, th, d, o, null, sc); for (let k = 0; k <= k1; k++) { F.du[col * nz + k] = d[0][k]; F.dv[col * nz + k] = d[1][k]; } }
+  if (p > 1) for (const v of [F.du, F.dv]) { for (let j = 0; j < ny; j += 2) for (let i = 1; i < nx; i += 2) { const a = (j * nx + i - 1) * nz, b = i + 1 < nx ? a + 2 * nz : a, q = a + nz; for (let k = 0; k < nz; k++) v[q + k] = (v[a + k] + v[b + k]) / 2; } for (let j = 1; j < ny; j += 2) for (let i = 0; i < nx; i++) { const a = ((j - 1) * nx + i) * nz, b = j + 1 < ny ? a + 2 * nx * nz : a, q = a + nx * nz; for (let k = 0; k < nz; k++) v[q + k] = (v[a + k] + v[b + k]) / 2; } }
+  return F;
+}
 const TETTO = 60;                      // oltre questo costo, anche nell'aria stabile, impedire ogni salita peggiora il vento alle stazioni nascoste
 /** Campi 3D sulla griglia G: T, q, u, v, w, p, th (θ virtuale), conta (peso delle stazioni, 0-1). Indice (j*nx+i)*nz+k. */
-export function campi(S, G, C, flusso, { senzaFlusso = false } = {}) {
+export function campi(S, G, C, flusso, { senzaFlusso = false, fine = null, fF = 1 } = {}) {
   const { nx, ny, nz } = G, n = nx * ny * nz, A = { G, T: new Float32Array(n), q: new Float32Array(n), u: new Float32Array(n), v: new Float32Array(n), p: new Float32Array(n), th: new Float32Array(n), conta: new Float32Array(n) }, w0 = new Float32Array(n), costo = new Float32Array(n).fill(1), G0 = C.G0, t = C.tend; let c; const M = S.lw.length;
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const lat = G.lat0 + j * G.dlat, lon = G.lon0 + i * G.dlon, col = j * nx + i, q0 = col * nz, k0 = G.k0[col], h = G.hs[col]; c = colonna(S, lat, lon, c);
@@ -62,9 +70,9 @@ export function campi(S, G, C, flusso, { senzaFlusso = false } = {}) {
     for (let k = 0; k < nz; k++) { const q = q0 + k, zk = G.zc[k], z = zk, s = sfuma(z), e = z / 1000 - .8, dd = Math.max(-2.5, Math.min(2.5, (z - c.hs) / 300)) * Math.exp(-Math.max(0, z - Math.max(h, c.hs) - 300) / 400);
       const Tb = aQuota(c, z, 'T'), p = A.p[q] = aQuota(c, z, 'p'); A.T[q] = Tb + mix(C.dT, k) + s * (t.T.c0 + t.T.cz * e + t.T.cd * dd); const qs = vapore(A.T[q], 100, p); A.q[q] = Math.max(.02, Math.min(qs * 1.02, aQuota(c, z, 'q') + mix(C.dq, k) + s * (t.q.c0 + t.q.cz * e + t.q.cd * dd))); A.conta[q] = mix(C.conta, k); if (k < k0) continue;
       // vicino al suolo il vento segue il terreno: si prende in parte quello alla stessa altezza dal suolo del modello
-      const alt = Math.max(5, z - h), f = Math.exp(-alt / 220) * .6, zt = c.hs + alt, ub = (1 - f) * aQuota(c, z, 'u') + f * aQuota(c, zt, 'u'), vb = (1 - f) * aQuota(c, z, 'v') + f * aQuota(c, zt, 'v'), giu = Math.exp(-Math.max(0, z - h) / 180) * .72;
+      const alt = Math.max(5, z - h), f = Math.exp(-alt / 220) * .6, zt = c.hs + alt, g10 = Math.exp(-alt / 50), ub = (1 - g10) * ((1 - f) * aQuota(c, z, 'u') + f * aQuota(c, zt, 'u')) + g10 * c.u10 / .72, vb = (1 - g10) * ((1 - f) * aQuota(c, z, 'v') + f * aQuota(c, zt, 'v')) + g10 * c.v10 / .72, fu = fine ? fF * fine.du[q] : 0, fv = fine ? fF * fine.dv[q] : 0, giu = Math.exp(-Math.max(0, z - h) / 180) * .72;
       // il vento delle stazioni è a 10 m e frenato dal suolo: più in alto la correzione vale di più, la riduzione generale vale solo in basso
-      A.u[q] = ub + mix(C.du, k) / .72 + giu * (t.u.bu * ub + t.u.bv * vb); A.v[q] = vb + mix(C.dv, k) / .72 + giu * (t.v.bu * ub + t.v.bv * vb);
+      A.u[q] = ub + (mix(C.du, k) + fu) / .72 + giu * (t.u.bu * ub + t.u.bv * vb); A.v[q] = vb + (mix(C.dv, k) + fv) / .72 + giu * (t.v.bu * ub + t.v.bv * vb);
       if (M && zk > c.zw[0]) { let w; if (zk >= c.zw[M - 1]) w = c.w[M - 1] * Math.exp((c.zw[M - 1] - zk) / 2500); else { let m = 0; while (c.zw[m + 1] < zk) m++; w = c.w[m] + (c.w[m + 1] - c.w[m]) * (zk - c.zw[m]) / (c.zw[m + 1] - c.zw[m]); } w0[q] = w * Math.min(1, Math.max(0, (zk - Math.max(h, c.hs) - 400) / 1200)); }
     }
     let ks = nz - 1; while (ks > 0 && G.zc[ks] > 4300) ks--; for (let k = ks; k >= 0; k--) { const q = q0 + k, tv = (virtuale(A.T[q] + 273.15, A.q[q]) + virtuale(A.T[q + 1] + 273.15, A.q[q + 1])) / 2; A.p[q] = A.p[q + 1] * Math.exp(9.80665 * (G.zc[k + 1] - G.zc[k]) / (287.05 * tv)); }
@@ -79,8 +87,15 @@ export function ventoA10(A, G, lat, lon, z) {
   for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const ii = i + a, jj = j + b; if (ii < 0 || jj < 0 || ii >= G.nx || jj >= G.ny) continue; const col = jj * G.nx + ii, k = Math.max(G.k0[col], G.strato(Math.max(z + 30, G.hbassa[col] + 30))), q = col * G.nz + k; if (!(G.vol[q] > 0)) continue; const f = (a ? x - i : 1 - x + i) * (b ? y - j : 1 - y + j) * Math.exp(-Math.abs(G.zc[k] - z) / 250) + 1e-6; u += f * A.u[q]; v += f * A.v[q]; w += f; }
   return w ? [.72 * u / w, .72 * v / w] : [0, 0];
 }
+/** Ultimo ritocco: griglia e conservazione dell'aria smussano le misure isolate. Vicino al suolo, entro pochi km da ogni anemometro, si toglie lo scarto rimasto. */
+export function ritocca(A, G, st, giri = 2, L = 2) {
+  const { nx, ny, nz } = G, kx = G.dlon * 77.4, ky = G.dlat * 111.2, ri = Math.ceil(2.4 * L / kx), rj = Math.ceil(2.4 * L / ky), v = st.filter(s => G.dentro(s.lat, s.lon, 1)).map(s => { const [x, y] = G.xy(s.lat, s.lon); return { s, x, y }; });
+  for (let g = 0; g < giri; g++) { const su = new Float32Array(nx * ny), sv = new Float32Array(nx * ny), sw = new Float32Array(nx * ny), sz = new Float32Array(nx * ny); for (const { s, x, y } of v) { const w = ventoA10(A, G, s.lat, s.lon, s.z), f = s.fat || 1, a = (s.u * f - w[0]) / .72, b = (s.v * f - w[1]) / .72; for (let j = Math.max(0, Math.round(y) - rj); j <= Math.min(ny - 1, Math.round(y) + rj); j++) for (let i = Math.max(0, Math.round(x) - ri); i <= Math.min(nx - 1, Math.round(x) + ri); i++) { const d2 = (((i - x) * kx) ** 2 + ((j - y) * ky) ** 2) / (L * L), c = j * nx + i, p = Math.exp(-d2 / 2 - ((G.hs[c] - s.z) / 180) ** 2 / 2); if (p < .03) continue; su[c] += p * a; sv[c] += p * b; sw[c] += p; sz[c] += p * s.z; } }
+    for (let c = 0; c < nx * ny; c++) { if (!sw[c]) continue; const t = 1 / Math.max(1, sw[c]), a = su[c] * t, b = sv[c] * t, h = Math.max(G.hs[c], sz[c] / sw[c]); for (let k = G.k0[c]; k < nz && G.zc[k] < h + 320; k++) { const q = c * nz + k, f = Math.exp(-((Math.max(0, G.zc[k] - h - 40) / 90) ** 2) / 2); A.u[q] += a * f; A.v[q] += b * f; } } }
+  return A;
+}
 export function prepara(st, S, perc) {
   let c; for (const s of st) c = nelModello(S, s, c); const buone = st.filter(s => !s.scarto), T = buone.filter(s => s.T != null), q = buone.filter(s => s.q != null), V = buone.filter(s => s.vento && !s.conca);
   return { T: sistema(T, perc, FORMA.T, [T.map(s => s.T - s.Tm)]), q: sistema(q, perc, FORMA.q, [q.map(s => s.q - s.qm)]), V: sistema(V, perc, FORMA.V, [V.map(s => s.u * (s.fat || 1) - s.um), V.map(s => s.v * (s.fat || 1) - s.vm)]) };
 }
-export { mediana, umidita, saturo };
+export { mediana, umidita, saturo, ventoFine };

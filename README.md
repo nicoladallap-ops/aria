@@ -1,6 +1,6 @@
 # Aria
 
-Stazioni meteo in diretta, modello ICON-RUC e rilievo uniti in tre dimensioni, tra le Alpi e la pianura: https://nicoladallap-ops.github.io/aria/
+Adesso e le prossime 24 ore ad alta risoluzione tra le Alpi e la pianura: stazioni in diretta, radar, più modelli e rilievo uniti in tre dimensioni. https://nicoladallap-ops.github.io/aria/
 
 Il calcolo si rifà ogni 5 minuti nel browser di chi guarda, senza server e senza costi.
 
@@ -8,10 +8,10 @@ Il calcolo si rifà ogni 5 minuti nel browser di chi guarda, senza server e senz
 
 - **Quota**: dal suolo a 10 400 m (850, 700, 600, 500, 400, 300, 250 hPa). In quota il colore è un foglio orizzontale: i monti più alti lo bucano, e si vede in quali valli e sopra quali valichi l'aria passa.
 - **Punto di vista**: bussola da trascinare (un tocco rimette il nord in alto), due tasti per ruotare, un cursore per l'inclinazione da 0° a 80°. Anche con il tasto destro del mouse o con due dita.
-- **Colore**: temperatura, temperatura potenziale (quella virtuale, che dice quanto l'aria è pesante a parità di quota), vapore, umidità relativa, vento, moto verticale, peso delle stazioni.
-- **Un tocco su un punto**: valori, strada dell'aria nelle ultime 3 ore e nella prossima, sondaggio fino a 11 km, coperchio, condensazione, zero termico, vento che serve per scavalcare il monte davanti.
+- **Colore**: temperatura, temperatura potenziale (quella virtuale, che dice quanto l'aria è pesante a parità di quota), vapore, umidità relativa, vento, moto verticale, precipitazioni, quota neve, zone fredde, peso delle stazioni.
+- **Un tocco su un punto**: valori, prossime 24 ore, strada dell'aria nelle ultime 3 ore e nella prossima, sondaggio fino a 11 km, coperchio, condensazione, zero termico, vento che serve per scavalcare il monte davanti.
 - **Sezione** da A a B, bassa, fino a 6 km o fino a 11 km. Frecce: vento che passa sulle creste. Forchette: di quanti gradi il coperchio chiude i fondovalle. Tratteggio: strati che si mescolano.
-- **Ora**: da tre ore fa a tre ore avanti. Le prossime sono ICON-RUC corretto con gli errori visti adesso, che contano sempre meno col passare del tempo.
+- **Ora**: da tre ore fa a 24 ore avanti. I dati di adesso si aggiornano di continuo, la previsione ogni 3 ore.
 - **Dati**: errore misurato nascondendo le stazioni, stazioni escluse e perché, salvataggio di un momento.
 
 Blu: l'aria sale. Arancione: scende.
@@ -40,7 +40,19 @@ Si può scrivere `direzione`, `vento`, `T`, `UR` o `tutto`, ognuno con il motivo
 | Sensore storto | per almeno 4 giorni 3 °C o più dalle vicine, di giorno e di notte allo stesso modo |
 | Lettura fuori posto | in quel momento 5 °C o più dalle vicine, o quota dichiarata lontana da quella del rilievo |
 
-Una conca che di notte tiene il freddo non viene esclusa: il suo scarto va e viene. Quando una stazione torna a posto rientra da sola.
+Le conche che tengono il freddo non si escludono: restano sulla mappa e valgono solo per il loro posto. Quando una stazione torna a posto rientra da sola.
+
+## Zone fredde
+
+È la mappa teorica della provincia di Verona (v8) allargata a tutto il territorio. In più tiene conto dell'aria fredda che scivola e riempie le valli: una simulazione di 8 ore di notte serena su tutto il rilievo. Il peso di ogni regola è stato scelto sulle minime vere di 292 stazioni (ARPAV 2025-2026, Alto Adige 2026), poi controllato su zone lasciate fuori dalla scelta. Dentro la provincia di Verona il dettaglio fine resta quello della v8.
+
+Vale solo per notti serene e calme, quindi non è mai sommata così com'è: a ogni giro le stazioni dicono quanto è accesa, zona per zona. 0 = spenta, 1 = notte serena e calma tipica.
+
+| Errore sulla minima in una stazione nascosta | senza | con |
+|---|---|---|
+| 77 notti serene | 2,3 °C | 1,8 °C |
+| 88 notti intermedie | 1,9 °C | 1,6 °C |
+| 91 notti coperte | 1,3 °C | 1,1 °C |
 
 ## Come ragiona
 

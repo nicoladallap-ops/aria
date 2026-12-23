@@ -2,7 +2,7 @@
 // node preparazione/giro.mjs
 import fs from 'fs';
 import zlib from 'zlib';
-import { Motore, ZONA, prepara, correzioni, campi, ventoA10, rms } from '../sito/js/motore.js';
+import { Motore, ZONA, prepara, correzioni, campi, ventoA10, ventoFine, rms } from '../sito/js/motore.js';
 import { daMeteo4 } from '../sito/js/stazioni.js';
 import { impara, giudica, conNumero, rapporti } from '../sito/js/qualita.js';
 const D = new URL('../sito/dati/', import.meta.url).pathname, F = new URL('../sito/fissi/', import.meta.url).pathname, T0 = Date.now(), ab = f => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, chi = t => new Date(t).toISOString().replace(/\D/g, '').slice(0, 12);
@@ -21,7 +21,7 @@ if (g && quote && sfondi.length) try {
   const E = M.istante(S, g, T0); qual = impara(qual, g, M.osservate(E, g)); esclusi = giudica(qual, aMano);
   const e = M.errori(E), st = E.st.filter(s => !s.scarto), C = { oi: [], flusso: [] };
   const lV = st.filter(s => s.vento && !s.conca), conta = s => s.uff || !lV.some(x => x.uff);          // il vento si giudica solo sulle stazioni ufficiali, che hanno l'anemometro a 10 m
-  for (let f = 0; f < FOLD; f++) { const via = lV.filter((_, i) => i % FOLD === f), sv = new Set(via), sis = prepara(st.filter(s => !sv.has(s)), S, M.perc), K = correzioni(S, M.G, M.perc, sis), a = campi(S, M.G, K, M.fl, { senzaFlusso: true }), b = campi(S, M.G, K, M.fl); for (const s of via) if (conta(s)) { const x = ventoA10(a, M.G, s.lat, s.lon, s.z), y = ventoA10(b, M.G, s.lat, s.lon, s.z); C.oi.push(Math.hypot(s.u - x[0] / s.fat, s.v - x[1] / s.fat)); C.flusso.push(Math.hypot(s.u - y[0] / s.fat, s.v - y[1] / s.fat)); } }
+  for (let f = 0; f < FOLD; f++) { const via = lV.filter((_, i) => i % FOLD === f), sv = new Set(via), sis = prepara(st.filter(s => !sv.has(s)), S, M.perc), K = correzioni(S, M.G, M.perc, sis), fine = ventoFine(S, M.G, M.G, M.perc, sis.V), a = campi(S, M.G, K, M.fl, { senzaFlusso: true, fine }), b = campi(S, M.G, K, M.fl, { fine }); for (const s of via) if (conta(s)) { const x = ventoA10(a, M.G, s.lat, s.lon, s.z), y = ventoA10(b, M.G, s.lat, s.lon, s.z); C.oi.push(Math.hypot(s.u - x[0] / s.fat, s.v - x[1] / s.fat)); C.flusso.push(Math.hypot(s.u - y[0] / s.fat, s.v - y[1] / s.fat)); } }
   const n2 = x => +x.toFixed(3), riga = { v: 2, t: T0, corsa: S.corsa, n: [e.T.n, e.q.n, e.V.n], T: [e.T.modello, e.T.stazioni, e.T.noi].map(n2), q: [e.q.modello, e.q.stazioni, e.q.noi].map(n2), V: [e.V.modello, e.V.stazioni, e.V.noi, e.V.calma, 3.6 * rms(C.oi), 3.6 * rms(C.flusso)].map(n2) }; storico = storico.filter(r => r.v === 2 && T0 - r.t < 8 * 864e5 && T0 - r.t > 15 * 6e4).concat(riga); console.log('controllo', JSON.stringify(riga));
 } catch (e) { console.log('controllo non riuscito:', e.stack || e); }
 fs.writeFileSync(D + 'storico.json', JSON.stringify(storico)); if (qual) fs.writeFileSync(D + 'qualita.json', JSON.stringify(qual)); console.log('stazioni con dati esclusi:', JSON.stringify(esclusi));
