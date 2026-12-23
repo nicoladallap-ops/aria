@@ -16,7 +16,8 @@ UTC = timezone.utc; QUI = Path(__file__).resolve().parent.parent; DATI = USCITA.
 VAR = ["temperature_2m", "relative_humidity_2m", "cloud_cover", "wind_u_component_10m", "wind_v_component_10m", "wind_speed_10m", "wind_direction_10m"]
 GRAD = .0055                                    # °C/m per portare la temperatura da una quota di terreno all'altra
 FASCE = [3, 6, 12, 18, 30]                      # ore di anticipo: fino a 3, 6, 12, 18, oltre
-MEMORIA = 400.                                  # confronti che contano: quelli vecchi pesano sempre meno
+MEMORIA, PASSO = 60., .2                        # ogni confronto nuovo conta 0,2; quelli vecchi pesano sempre meno (circa 6 giorni)
+ESP = {"T": 4, "Q": 4, "V": 2}                 # quanto si premia chi sbaglia meno: provato su 20 partenze dal 17 al 22 dicembre 2026
 fascia = lambda h: next(i for i, f in enumerate(FASCE) if h <= f or i == len(FASCE) - 1)
 saturo = lambda t: 6.112 * np.exp(17.67 * t / (t + 243.5))
 pressione = lambda z: 1013.25 * (1 - 2.25577e-5 * z) ** 5.25588
@@ -60,8 +61,8 @@ def dwd(m, ore, zr):
 
 
 def pesi(E, h, nome):
-    """Pesi dei modelli: inverso dell'errore quadratico medio all'anticipo vero di ognuno (h = ore dalla sua corsa: chi e' uscito prima pesa meno)."""
-    w = np.array([1 / max(.02, E["errori"].get(m, {}).get(nome, [[0, 9.]] * len(FASCE))[fascia(x)][1]) for m, x in h.items()]); return w / w.sum()
+    """Pesi dei modelli: chi sbaglia meno pesa molto di piu'; l'errore e' quello all'anticipo vero di ognuno (h = ore dalla sua corsa: chi e' uscito prima pesa meno)."""
+    w = np.array([1 / max(.02, E["errori"].get(m, {}).get(nome, [[0, 9.]] * len(FASCE))[fascia(x)][1]) for m, x in h.items()]) ** ESP[nome]; return w / w.sum()
 
 
 def stazioni():
@@ -86,7 +87,7 @@ def impara(E, nomi, zr):
             for nome, d in {"T": (X["T"] + GRAD * (zs - z) - T)[ok], "Q": (X["Q"] - q)[ok], "V": np.hypot(X["U"] - u, X["V"] - v)[ok & uff]}.items():
                 d = d[np.isfinite(d)]
                 if d.size < 60: continue
-                l = np.percentile(np.abs(d), 97); ms = float(np.mean(np.clip(d, -l, l) ** 2)); s = E["errori"].setdefault(m, {}).setdefault(nome, [[0, 9.] for _ in FASCE])[fascia(h)]; s[0] = round(min(MEMORIA, s[0] + 1), 1); s[1] = round(s[1] + (ms - s[1]) / s[0], 4); n += 1
+                l = np.percentile(np.abs(d), 97); ms = float(np.mean(np.clip(d, -l, l) ** 2)); s = E["errori"].setdefault(m, {}).setdefault(nome, [[0, 9.] for _ in FASCE])[fascia(h)]; s[0] = round(min(MEMORIA, s[0] + PASSO), 1); s[1] = round(s[1] + (ms - s[1]) * PASSO / s[0], 4); n += 1
     E["ultima"] = t; return n
 
 

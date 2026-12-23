@@ -65,8 +65,18 @@ In diretta, la sera nuvolosa del 22 dicembre 2026 (quattro momenti): da 1,45 a 1
 
 ## Le 24 ore dopo
 
-- **Temperatura, vapore, vento, nuvole al suolo**: sei modelli (ICON-D2-RUC, ICON-D2, ICON-CH1, ICON-2I, AROME, C-LAEF). Ognuno pesa in base all'errore che fa alle stazioni a quell'anticipo; i pesi si aggiornano a ogni giro e si leggono nella scheda Dati. La previsione parte dal valore di adesso e in circa 5 ore passa ai modelli.
+- **Temperatura, vapore, vento, nuvole al suolo**: sei modelli (ICON-D2-RUC, ICON-D2, ICON-CH1, ICON-2I, AROME, C-LAEF). Ognuno pesa in base all'errore che fa alle stazioni a quell'anticipo: chi sbaglia meno pesa molto di più. I pesi si aggiornano a ogni giro e si leggono nella scheda Dati. La previsione parte dal valore di adesso e in circa 12 ore passa ai modelli.
 - **In quota**: ICON-D2-RUC.
+
+Errore tipico della temperatura su 20 previsioni partite tra il 17 e il 22 dicembre 2026, in circa 100-300 stazioni:
+
+| Ore dopo | 2 | 5 | 8 | 11 | 17 | 23 |
+|---|---|---|---|---|---|---|
+| solo ICON-D2-RUC | 1,2 | 1,3 | 1,2 | 1,4 | 1,5 | 1,6 °C |
+| sei modelli pesati | 1,1 | 1,1 | 1,1 | 1,2 | 1,4 | 1,6 °C |
+| sei modelli, partendo dalla stazione | 0,6 | 0,8 | 1,0 | 1,1 | 1,3 | 1,5 °C |
+
+L'ultima riga vale dove c'è una stazione; più lontano il vantaggio si riduce.
 - **Quota neve e precipitazioni**: le stesse della [mappa della neve](https://nicoladallap-ops.github.io/neve-nord-italia/).
 - **Precipitazioni di adesso**: radar della Protezione Civile, intensità al suolo. La scala (0,25 mm/h per unità) è stata misurata su 1829 ore di pluviometri. Per le 3 ore dopo il radar viene portato avanti, metà spostato e metà fermo, e mescolato sempre di più ai modelli: a un'ora la somiglianza con il radar vero è 0,53 invece di 0,42 (42 momenti del 18-20 dicembre 2026).
 

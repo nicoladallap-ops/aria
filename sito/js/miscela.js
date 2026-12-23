@@ -2,7 +2,8 @@
 import { leggiFile } from './sfondo.js';
 import { sole } from './fisica.js';
 const ORA = 36e5;
-export const RIENTRO = { T: 5, q: 5, V: 2.5 };            // ore in cui la correzione delle stazioni si riduce a un terzo
+// Ore in cui la correzione delle stazioni si riduce a un terzo: provate su 20 partenze (17-22 dicembre 2026) alle stazioni a terra.
+export const RIENTRO = { T: 12, q: 20, V: 8 };
 export class Miscela {
   static async leggi(buf) { const t = await leggiFile(buf), m = new Miscela(); m.g = t.griglia; m.ore = t.ore.map(o => Date.parse(o)); m.c = t.c; m.pesi = t.pesi; m.modelli = t.modelli; m.creato = Date.parse(t.creato); return m; }
   copre(t) { return t >= this.ore[0] - ORA * .6 && t <= this.ore[this.ore.length - 1] + ORA * .6; }
