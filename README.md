@@ -72,7 +72,11 @@ Controlli sulle piogge del 18-20 dicembre 2026, con 494 immagini e 61 pluviometr
 | Attesi, adesso, vicini appena letti | 68 | 65 | 66 | 67 |
 | Attesi, adesso, vicini letti 25 minuti prima | 65 | 63 | 64 | 65 |
 
-Errore tipico a un'ora: caduti da 0,47 a 0,33 mm, attesi da 0,52 a 0,42. Sono due piogge larghe d'inverno in montagna: con i temporali e in pianura non è ancora provato, e le regole sono state scelte e controllate sugli stessi giorni.
+Errore tipico a un'ora: caduti da 0,47 a 0,33 mm, attesi da 0,52 a 0,42.
+
+"Arriva verso le", nella scheda di un punto, contro il radar vero (7567 annunci): se dice entro 20 minuti arriva 85 volte su 100, tra 20 e 40 minuti 72, oltre 50, e allora scrive "forse". Sul minuto sbaglia di solito di 5. Delle piogge arrivate davvero ne aveva annunciate 70 su 100. "Smette verso le": giusto 86 volte su 100.
+
+Sono due piogge larghe d'inverno in montagna: con i temporali e in pianura non è ancora provato, e le regole sono state scelte e controllate sugli stessi giorni.
 
 ## Temporali
 
