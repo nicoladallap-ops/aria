@@ -1,4 +1,5 @@
 // Prove con soluzione nota, senza bisogno di dati: node prove/prova.mjs
+import { moto, porta } from '../sito/js/moto.js';
 import { raffredda } from '../sito/js/dinamica.js';
 import { daSri, inByte, daByte } from '../sito/js/pioggia.js';
 import fs from 'fs';
@@ -66,4 +67,6 @@ v(`${tot} numeri, tutti validi`, !brutti.length, [...new Set(brutti)].slice(0, 6
   raffredda(q, -6, 0); v('aria raffreddata: la temperatura scende e il vapore in più si deposita', Math.abs(q.T + 4) < .01 && Math.abs(F.umidita(q.T, q.q, q.p) - 100) < 1); }
 // ---- radar e precipitazioni
 v('radar: 20 nelle tessere sono 5 mm/h, 0 è asciutto', daSri(20) === 5 && daSri(0) === 0); v('precipitazione in un byte: errore sotto il 5 % a 2 mm/h', Math.abs(daByte(inByte(2)) - 2) < .1);
+{ const nx = 281, ny = 318, f = (x0, y0) => Uint8Array.from({ length: nx * ny }, (_, k) => { const x = k % nx, y = (k - x) / nx; let s = 0; for (const [a, b, r] of [[90, 120, 14], [160, 200, 22], [210, 90, 10]]) s += 90 * Math.exp(-(((x - a - x0) ** 2 + (y - b - y0) ** 2) / (r * r))); return Math.min(255, s); }), m = moto(f(0, 0), f(8, -5), 20, nx, ny), p = porta(f(8, -5), m, 1 / 3, nx, ny), q = f(16, -10); let e = 0, z = 0; for (let k = 0; k < p.length; k++) { e += (p[k] - q[k]) ** 2; z += q[k] ** 2; }
+  v('echi che si spostano: direzione e velocità ritrovate', Math.abs(m.u - 24) < 3 && Math.abs(m.v + 15) < 3, `${m.u.toFixed(1)}, ${m.v.toFixed(1)} celle all'ora invece di 24, -15`); v('echi portati avanti di 20 minuti al posto giusto', e / z < .03, (100 * e / z).toFixed(1) + ' % di scarto'); }
 console.log(`\n${ok} giuste, ${ko} sbagliate`); process.exit(ko ? 1 : 0);

@@ -46,9 +46,12 @@ function mostra() {
 }
 /** Precipitazioni e quota neve all'ora mostrata: radar per adesso e per il passato, modelli per dopo. */
 function strati(e) {
-  const t = e.t, fut = quando > 0, l = neve?.limite(t) || null, dm = neve?.pioggia(t) || null, invia = p => manda({ tipo: 'strati', t, limite: l, pioggia: p, creato: neve?.creato || null }); invia(fut || !e.radar ? dm : e.radar);
-  if (!fut && !e.radar && !salvato && typeof OffscreenCanvas !== 'undefined') radar.leggi(t).then(o => { if (o) { e.radar = o; if (E === e) { invia(o); if (ultimoPunto) accoda(() => ultimoPunto && punto(ultimoPunto)); } } }).catch(() => { /* resta la previsione */ });
+  const t = e.t, h = quando, invia = p => manda({ tipo: 'strati', t, limite: neve?.limite(t) || null, pioggia: p, creato: neve?.creato || null }); e.pioggia = (h <= 0 ? e.radar : dopoRadar(h)) || neve?.pioggia(t) || null; invia(e.pioggia);
+  if (h > 0 || e.radar || salvato || typeof OffscreenCanvas === 'undefined') return;
+  radar.leggi(t).then(async o => { if (!o) return; e.radar = o; if (E === e) { e.pioggia = o; invia(o); if (ultimoPunto) accoda(() => ultimoPunto && punto(ultimoPunto)); } if (e === E0) e.prima = await radar.leggi(o.t - 20 * 6e4); }).catch(() => { /* resta la previsione */ });
 }
+/** Precipitazione tra h ore a partire dal radar di adesso; null se il radar non c'è o l'ora è troppo lontana. */
+function dopoRadar(h) { if (!E0?.radar || h > 3) return null; const m = E0.dopoR ??= new Map(); if (!m.has(h)) m.set(h, radar.avanti(E0.radar, E0.prima, h, neve, E0.t + h * 36e5)); return m.get(h); }
 async function leggiNeve() { if (!indice.neve || (neve && neveDa === indice.neve.creato && indice.neve.creato)) return; try { neve = await Neve.leggi(await (await prendi(new URL(`neve.bin?${indice.neve.creato || Math.floor(Date.now() / 36e5)}`, DATI))).arrayBuffer()); neveDa = indice.neve.creato; } catch (e) { console.warn('neve:', e.message); } }
 /** Miscela dei modelli per le 24 ore: se manca si va avanti con il solo RUC. */
 async function leggiMiscela() { const k = indice.futuro; if (!k || (mm && mmDa === k)) return; try { mm = await Miscela.leggi(await (await prendi(new URL(`futuro.bin?${k}`, DATI))).arrayBuffer()); mmDa = k; } catch (e) { console.warn('miscela:', e.message); } }
@@ -74,7 +77,7 @@ async function passato() {
   if (mio !== giro) return; serie = nuove; ore(); if (ultimoPunto) punto(ultimoPunto);
 }
 function dettaglio(f) { finestra = f; if (!E) return; const A = M.dettaglio(E, f.lat, f.lon); mandaCampi('dettaglio', A); }
-function punto(p) { ultimoPunto = p; const r = M.punto(E, E === E0 ? serie : [...serie, { t: E0.t, reg: E0.reg }, ...[...futuri.values()].filter(f => f !== E)], p.lat, p.lon, p.quota); r.L = r.L.map(l => ({ z: l.z, T: l.T, td: l.td, Tm: l.Tm, u: l.u, v: l.v, ur: l.ur, conta: l.conta })); if (r.stazione) r.stazione = (({ nome, d, T, UR, W, gr, vento, P }) => ({ nome, d, T, UR, W, gr, vento, P }))(r.stazione); r.neve = neve?.quota(E.t, p.lat, p.lon) ?? null; r.mm = quando <= 0 && E.radar ? radar.mm(E.radar, p.lat, p.lon) : neve?.mm(E.t, p.lat, p.lon) ?? null; r.dopo = dopo(p); manda({ tipo: 'punto', ...r }); }
+function punto(p) { ultimoPunto = p; const r = M.punto(E, E === E0 ? serie : [...serie, { t: E0.t, reg: E0.reg }, ...[...futuri.values()].filter(f => f !== E)], p.lat, p.lon, p.quota); r.L = r.L.map(l => ({ z: l.z, T: l.T, td: l.td, Tm: l.Tm, u: l.u, v: l.v, ur: l.ur, conta: l.conta })); if (r.stazione) r.stazione = (({ nome, d, T, UR, W, gr, vento, P }) => ({ nome, d, T, UR, W, gr, vento, P }))(r.stazione); r.neve = neve?.quota(E.t, p.lat, p.lon) ?? null; r.mm = E.pioggia && E.pioggia.tipo !== 'modelli' ? radar.mm(E.pioggia, p.lat, p.lon) : neve?.mm(E.t, p.lat, p.lon) ?? null; r.dopo = dopo(p); manda({ tipo: 'punto', ...r }); }
 /** Le prossime 24 ore in un punto: temperatura della miscela agganciata a quella di adesso, precipitazione e quota neve ora per ora. */
 function dopo(p) {
   if (salvato || (!neve && !mm)) return null; const o = [], ora0 = Math.ceil(E0.t / 36e5) * 36e5, h0 = M.R.h(p.lat, p.lon), zf = M.R.fredda(p.lat, p.lon); let agg = null;

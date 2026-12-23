@@ -1,6 +1,7 @@
 // Precipitazioni e quota neve. Le ore di previsione sono quelle della mappa della neve (sei modelli pesati con i loro errori);
 // adesso e le ore passate vengono dal radar della Protezione Civile.
 import { espandi, ricomponi } from './rilievo.js';
+import { moto, porta, sfuma } from './moto.js';
 const MAX = 60, ORA = 36e5;                               // mm/h al valore più alto del byte
 export const inByte = p => Math.round(Math.sqrt(Math.max(0, Math.min(MAX, p)) / MAX) * 255), daByte = b => (b / 255) ** 2 * MAX;
 /** Dal numero nelle tessere SRI (intensità al suolo) ai mm/h: 0,25 per unità. Misurato su 1829 ore di pluviometri dell'Alto Adige, 18-20 dicembre 2026:
@@ -45,6 +46,12 @@ export class Radar {
     const n = 2 ** Z, { nx, ny } = G, d = new Uint8Array(nx * ny); let visti = 0;
     for (let j = 0; j < ny; j++) { const la = G.latN - j * G.dlat, gy = (1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * n, ty = Math.floor(gy), py = Math.floor((gy - ty) * 256); for (let i = 0; i < nx; i++) { const gx = (G.lon0 + i * G.dlon + 180) / 360 * n, tx = Math.floor(gx), a = T[(tx - X[0]) * Y.length + ty - Y[0]]; if (!a) continue; const k = (py * 256 + Math.floor((gx - tx) * 256)) * 4; if (!a[k + 3]) continue; visti++; if (a[k]) d[j * nx + i] = inByte(daSri(a[k])); } }
     return { nx, ny, r: [G.lon0 - G.dlon / 2, G.latN + G.dlat / 2, 1 / (nx * G.dlon), -1 / (ny * G.dlat)], d, t, tipo: 'radar', visti: visti / (nx * ny) };
+  }
+  /** Prossime 3 ore: metà echi spostati come nell'ultima mezz'ora e metà fermi (sui monti la pioggia resta dov'è), sfumati, e sempre più peso ai modelli.
+      Provato su 42 momenti del 18-20 dicembre 2026: a un'ora la somiglianza con il radar vero sale da 0,42 (tutto fermo) a 0,53. */
+  avanti(ora, prima, h, neve, t) {
+    if (!ora || h > 3 || h <= 0) return null; const { nx, ny } = G; ora.moto ??= prima ? { m: moto(prima.d, ora.d, (ora.t - prima.t) / 6e4, nx, ny, { max: 90 }) } : { m: null }; const m = ora.moto.m, c = m ? porta(ora.d, m, h, nx, ny) : ora.d, d = new Uint8Array(nx * ny); for (let k = 0; k < d.length; k++) d[k] = (ora.d[k] + c[k]) / 2; const s = sfuma(d, nx, ny, Math.round(5 * h)), w = [1, .65, .4, .2][Math.min(3, Math.ceil(h))];
+    if (neve && neve.iPioggia(t) != null) for (let j = 0, k = 0; j < ny; j++) for (let i = 0; i < nx; i++, k++) s[k] = inByte(w * daByte(s[k]) + (1 - w) * (neve.mm(t, G.latN - j * G.dlat, G.lon0 + i * G.dlon) ?? 0)); return { ...ora, d: s, t, tipo: 'radar e modelli' };
   }
   /** mm/h in un punto: media delle celle entro circa 1 km. */
   mm(o, lat, lon) { if (!o) return null; const x = Math.round((lon - G.lon0) / G.dlon), y = Math.round((G.latN - lat) / G.dlat); let s = 0, w = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const a = x + i, b = y + j; if (a < 0 || b < 0 || a >= G.nx || b >= G.ny) continue; s += daByte(o.d[b * G.nx + a]); w++; } return w ? s / w : null; }
