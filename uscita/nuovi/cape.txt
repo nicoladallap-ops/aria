@@ -1,0 +1,21 @@
+icon_d2 2026-07-15 110 punti, CAPE massimo 2930.0 livelli 14 zero 4470.0 cin 369.0 li None
+icon_d2 2026-07-16 110 punti, CAPE massimo 2660.0 livelli 14 zero 4570.0 cin 99.0 li None
+icon_d2 2025-07-06 110 punti, CAPE massimo 3750.0 livelli 14 zero 3940.0 cin None li None
+icon_d2 2023-07-24 110 punti, CAPE massimo 5070.0 livelli 0 zero 4410.0 cin None li None
+   HTTPError b'{"error":true,"reason":"Minutely API request limit exceeded. Please try again in one minute."}'
+icon_eu 2026-07-15 110 punti, CAPE massimo 2990.0 livelli 16 zero 4490.0 cin 12.0 li None
+   HTTPError b'{"reason":"Hourly API request limit exceeded. Please try again in the next hour.","error":true}'
+   HTTPError b'{"error":true,"reason":"Hourly API request limit exceeded. Please try again in the next hour."}'
+   HTTPError b'{"reason":"Hourly API request limit exceeded. Please try again in the next hour.","error":true}'
+   HTTPError b'{"reason":"Hourly API request limit exceeded. Please try again in the next hour.","error":true}'
+icon_eu 2026-07-16 non letto
+   HTTPError b'{"error":true,"reason":"Hourly API request limit exceeded. Please try again in the next hour."}'
+   HTTPError b'{"reason":"Hourly API request limit exceeded. Please try again in the next hour.","error":true}'
+   HTTPError b'{"reason":"Hourly API request limit exceeded. Please try again in the next hour.","error":true}'
+   HTTPError b'{"reason":"Hourly API request limit exceeded. Please try again in the next hour.","error":true}'
+icon_eu 2025-07-06 non letto
+   HTTPError b'{"error":true,"reason":"Hourly API request limit exceeded. Please try again in the next hour."}'
+   HTTPError b'{"reason":"Hourly API request limit exceeded. Please try again in the next hour.","error":true}'
+   HTTPError b'{"error":true,"reason":"Hourly API request limit exceeded. Please try again in the next hour."}'
+   HTTPError b'{"reason":"Hourly API request limit exceeded. Please try again in the next hour.","error":true}'
+icon_eu 2023-07-24 non letto
