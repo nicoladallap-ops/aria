@@ -1,7 +1,7 @@
 // Processo a parte: legge i dati e fa i conti senza bloccare la pagina.
 import { Motore } from './motore.js';
 import { daMeteo4, ricorda } from './stazioni.js';
-import { scale, trame } from './trame.js';
+import { scale, trame, mezzo } from './trame.js';
 import { ZONA } from './motore.js';
 import { theta, virtuale } from './fisica.js';
 import { Neve, Radar } from './pioggia.js';
@@ -37,11 +37,13 @@ function esclusi() {
   const g = new Map(E0.grezze.map(s => [s.id, s])), CHE = { UR: 'umidità', T: 'temperatura' }, out = []; for (const [id, e] of Object.entries(M.esclusi)) for (const [k, m] of Object.entries(e)) if (k !== 'nome') out.push({ id, nome: g.get(id)?.nome || e.nome || id, lat: g.get(id)?.lat, lon: g.get(id)?.lon, cosa: CHE[k] || k, motivo: m, storia: true });
   for (const s of E0.st) if (s.fermo) out.push({ id: s.id, nome: s.nome, lat: s.lat, lon: s.lon, cosa: 'vento', motivo: s.fermo }); for (const s of E0.st) if (s.senzaUR && !s.scarto) out.push({ id: s.id, nome: s.nome, lat: s.lat, lon: s.lon, cosa: 'umidità', motivo: s.senzaUR }); for (const s of E0.st) if (s.scarto && !s.tolto?.tutto) out.push({ id: s.id, nome: s.nome, lat: s.lat, lon: s.lon, cosa: 'tutto', motivo: s.scarto }); return out.sort((a, b) => (b.storia ? 1 : 0) - (a.storia ? 1 : 0) || a.nome.localeCompare(b.nome));
 }
+/** Quanto l'aria a 2 m è più fredda o più calda del primo livello del modello, e quota del suo terreno: serve per i colori al suolo. */
+function pelleModello(S) { const n = S.g.nx * S.g.ny, d = new Uint16Array(n * 4); for (let c = 0; c < n; c++) { d[c * 4] = mezzo(S.t2[c] - S.T[c * S.L]); d[c * 4 + 1] = mezzo(S.hs[c]); } return { nx: S.g.nx, ny: S.g.ny, d, r: [S.g.lon0 - S.g.dlon / 2, S.g.lat0 - S.g.dlat / 2, 1 / (S.g.nx * S.g.dlon), 1 / (S.g.ny * S.g.dlat)] }; }
 /** Manda alla pagina l'istante scelto (adesso, un'ora passata o una delle prossime). */
 function mostra() {
   scala = { suolo: scale(E.reg) }; for (const q of livelli) scala[q] = scale(E.reg, q);
   const st = E.st.map(s => ({ id: s.id, nome: s.nome, lat: s.lat, lon: s.lon, z: s.z, T: s.T, UR: s.UR, W: s.fermo ? null : s.W, G: s.G, gr: s.gr, q: s.q, u: s.u, v: s.v, vento: s.vento, uff: s.uff, th: s.T != null && s.p ? virtuale(theta(s.T, s.p), s.q ?? 0) - 273.15 : null, scarto: s.scarto, P: s.P }));
-  mandaCampi('regione', E.reg, { t: E.t, t0: E0.t, quando, viva: E0.viva, corsa: E.S.corsa, modello: E.S.modello, stazioni: st, esclusi: esclusi(), errori: M.errori(E0), accese: E.F, cambi: quando ? [] : M.cambi(E0, E0.storia), modelli: indice?.modelli || null });
+  mandaCampi('regione', E.reg, { t: E.t, t0: E0.t, quando, viva: E0.viva, corsa: E.S.corsa, modello: E.S.modello, stazioni: st, esclusi: esclusi(), errori: M.errori(E0), accese: E.F, cambi: quando ? [] : M.cambi(E0, E0.storia), modelli: indice?.modelli || null, pelle: pelleModello(E.S) });
   if (finestra) dettaglio(finestra); strati(E);
 }
 /** Precipitazioni e quota neve all'ora mostrata: radar per adesso e per il passato, modelli per dopo. */

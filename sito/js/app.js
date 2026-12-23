@@ -94,7 +94,7 @@ const RICEVI = {
   ore(m) { possibili = m.ore; tempo(); }, manca(m) { if (m.quando === quando) { quando = 0; tempo(); } },
   campi(m) {
     V.campi(m.quale, m.trame, m.vento); if (m.quale === 'regione') {
-      dati = m; V.accese(m.accese); if (attesaOra == null || quando === (m.quando || 0)) quando = m.quando || 0; tempo(); V.stazioni(m.stazioni); V.allarmi = m.cambi.filter(c => c.peso > 1).map(c => ({ n: `${segno(c.dT)}° in ${c.min} min${c.raffica ? `, ${num(c.raffica, 0)} km/h` : ''}`, p: V.punto(c.lat, c.lon, c.z + 60), cl: 'allarme' })); velo(''); colora(); stato(); if (!$('#dati').hidden) disegnaDati(); if (!det) chiediDettaglio(V.centro()); partenza.splice(0).forEach(f => f());
+      dati = m; V.accese(m.accese); V.pelle(m.pelle); if (attesaOra == null || quando === (m.quando || 0)) quando = m.quando || 0; tempo(); V.stazioni(m.stazioni); V.allarmi = m.cambi.filter(c => c.peso > 1).map(c => ({ n: `${segno(c.dT)}° in ${c.min} min${c.raffica ? `, ${num(c.raffica, 0)} km/h` : ''}`, p: V.punto(c.lat, c.lon, c.z + 60), cl: 'allarme' })); velo(''); colora(); stato(); if (!$('#dati').hidden) disegnaDati(); if (!det) chiediDettaglio(V.centro()); partenza.splice(0).forEach(f => f());
     }
     if (P) chiediPunto({ lat: P.lat, lon: P.lon, quota: P.quota }); if (S && !S.nuova) chiediSezione(S.linea);
   },
