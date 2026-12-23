@@ -15,7 +15,7 @@ function velocita(m) {
   for (let y = 0, k = 0; y < ny; y++) for (let x = 0; x < nx; x++, k++) { const a = fra(x / nx * M - .5, 0, M - 1.001), b = fra(y / ny * M - .5, 0, M - 1.001), i = a | 0, j = b | 0, p = a - i, q = b - j, c = j * M + i; u[k] = ((U[c] * (1 - p) + U[c + 1] * p) * (1 - q) + (U[c + M] * (1 - p) + U[c + M + 1] * p) * q) / ORA; v[k] = ((V[c] * (1 - p) + V[c + 1] * p) * (1 - q) + (V[c + M] * (1 - p) + V[c + M + 1] * p) * q) / ORA; } return { u, v };
 }
 /** Tempo tra l'eco e il pluviometro, in minuti: la neve scende a 1,5 m/s fino allo zero termico, la pioggia a 5,5. h: suolo, z: altezza del fascio, zero: zero termico (m).
-    Vicino al radar misurati 10 minuti, nelle valli lontane 25-30; con questa formula l'errore è di 6 minuti, contro 8,5 di un ritardo uguale per tutti. */
+    Misurati circa 10 minuti entro 30 km dal radar e circa 25 oltre i 45; con questa formula l'errore è di 6 minuti, contro 8,5 di un ritardo uguale per tutti. */
 export const caduta = (h, z, zero) => { z = Math.max(z, h + 100); return Math.min(35, 3 + (Math.max(0, z - Math.max(zero, h)) / 1.5 + Math.max(0, Math.min(z, zero) - h) / 5.5) / 60); };
 
 export class Nowcast {
