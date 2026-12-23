@@ -9,6 +9,7 @@ m = lambda c, i: f"{math.sqrt(sum(x[c][i] ** 2 for x in r) / len(r)):.2f}"
 if not f.exists(): f.write_text("giorno;giri;T_modello;T_stazioni;T_aria;q_modello;q_stazioni;q_aria;V_modello;V_stazioni;V_aria;V_calma;V_senza_flusso;V_con_flusso\n")
 with f.open("a") as h: h.write(";".join([str(ieri), str(len(r))] + [m("T", i) for i in range(3)] + [m("q", i) for i in range(3)] + [m("V", i) for i in range(6)]) + "\n")
 import shutil
-if (Q / "sito/dati/qualita.json").exists(): shutil.copy(Q / "sito/dati/qualita.json", Q / "qualita.json")          # quello che si è imparato sulle stazioni non va perso
+for n in ("qualita.json", "modelli.json"):          # quello che si è imparato su stazioni e modelli non va perso
+    if (Q / "sito/dati" / n).exists(): shutil.copy(Q / "sito/dati" / n, Q / n)
 def g(*a): return subprocess.run(["git", *a], cwd=Q).returncode
-g("config", "user.name", "github-actions[bot]"); g("config", "user.email", "41898341+github-actions[bot]@users.noreply.github.com"); g("add", "registro_errori.csv"); g("add", "qualita.json"); g("commit", "-m", f"registro {ieri}"); g("pull", "--rebase", "--autostash"); g("push")
+g("config", "user.name", "github-actions[bot]"); g("config", "user.email", "41898341+github-actions[bot]@users.noreply.github.com"); g("add", "registro_errori.csv"); g("add", "qualita.json", "modelli.json"); g("commit", "-m", f"registro {ieri}"); g("pull", "--rebase", "--autostash"); g("push")
