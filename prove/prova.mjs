@@ -16,6 +16,7 @@ import { riferimento, daCentralina, buoni, corregge, alMare } from '../sito/js/p
 import { strato, strati, umida, ALTE } from '../sito/js/nubi.js';
 import { INFO } from '../sito/js/spiega.js';
 import { elenco, trova } from '../sito/js/cerca.js';
+import { haIcona } from '../sito/js/icone.js';
 import fs from 'fs';
 import * as F from '../sito/js/fisica.js';
 import { Griglia, KM_LAT, kmLon } from '../sito/js/rilievo.js';
@@ -132,6 +133,7 @@ v('tavolozze: primo e ultimo colore al loro posto', Object.keys(INDICE).every(n 
 { const [a, b] = inversione([100, 300, 600, 900, 2000], [-2, 0, 4, 3, -5], 5, -1), [c] = inversione([100, 300, 600], [5, 4, 2], 3); v('inversione: quanto fa più mite sopra, e dove', a === 7 && b === 600 && c === 0, `${a} °C a ${b} m`); }
 v('punto di rugiada da temperatura e umidità', Math.abs(F.rugiadaUR(20, 50) - 9.3) < .1 && Math.abs(F.rugiadaUR(-5, 100) + 5) < .01, F.rugiadaUR(20, 50).toFixed(1) + ' °C');
 { const l = elenco(JSON.parse(fs.readFileSync(QUI + 'luoghi.json')).luoghi.map(([n, la, lo, z, t]) => ({ n, la, lo, z, t })), [{ nome: 'Cortina d\'Ampezzo - Gilardon', lat: 46.54, lon: 12.12, z: 1275 }]), a = trova(l, 'cortina'), b = trova(l, 'ROVERÈ v'), c = trova(l, 'gilard'); v('cerca un posto: prima il paese, poi le stazioni, senza badare ad accenti', a[0].n === "Cortina d'Ampezzo" && a.some(p => p.che === 'stazione') && b[0]?.n.startsWith('Roverè') && c.length === 1 && !trova(l, '  ').length && !trova(l, 'zzzz').length, [a[0].n, b[0]?.n].join(', ')); }
+v('ogni colore ha la sua icona', [...Object.keys(INDICE).filter(n => n !== 'zf'), ''].every(haIcona), Object.keys(INDICE).filter(n => n !== 'zf' && !haIcona(n)).join(', '));
 v('ogni colore ha la sua spiegazione', Object.keys(INDICE).filter(n => n !== 'zf').every(n => INFO[n]?.d?.length), Object.keys(INDICE).filter(n => n !== 'zf' && !INFO[n]).join(', '));
 // ---- scrittura del codice: due sviste già capitate, che il browser non segnala
 { const js = new URL('../sito/js/', import.meta.url).pathname, mangiati = [], coperti = []; for (const f of fs.readdirSync(js).filter(f => f.endsWith('.js'))) { const t = fs.readFileSync(js + f, 'utf8'), funzioni = [...t.matchAll(/^(?:export )?(?:async )?function (\w+)/gm)].map(m => m[1]); t.split('\n').forEach((l, n) => {
