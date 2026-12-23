@@ -43,7 +43,7 @@ function pelleModello(S) { const n = S.g.nx * S.g.ny, d = new Uint16Array(n * 4)
 function mostra() {
   scala = { suolo: scale(E.reg) }; for (const q of livelli) scala[q] = scale(E.reg, q);
   const st = E.st.map(s => ({ id: s.id, nome: s.nome, lat: s.lat, lon: s.lon, z: s.z, T: s.T, UR: s.UR, W: s.fermo ? null : s.W, G: s.G, gr: s.gr, q: s.q, u: s.u, v: s.v, vento: s.vento, uff: s.uff, th: s.T != null && s.p ? virtuale(theta(s.T, s.p), s.q ?? 0) - 273.15 : null, scarto: s.scarto, P: s.P }));
-  mandaCampi('regione', E.reg, { t: E.t, t0: E0.t, quando, viva: E0.viva, corsa: E.S.corsa, modello: E.S.modello, stazioni: st, esclusi: esclusi(), errori: M.errori(E0), accese: E.F, cambi: quando ? [] : M.cambi(E0, E0.storia), modelli: indice?.modelli || null, pelle: pelleModello(E.S) });
+  mandaCampi('regione', E.reg, { t: E.t, t0: E0.t, quando, viva: E0.viva, corsa: E.S.corsa, modello: E.S.modello, stazioni: st, esclusi: esclusi(), errori: M.errori(E0), accese: E.F, cambi: quando ? [] : M.cambi(E0, E0.storia), modelli: indice?.modelli || null, miscela: !!mm?.copre(E.t), pelle: pelleModello(E.S) });
   if (finestra) dettaglio(finestra); strati(E);
 }
 /** Precipitazioni e quota neve all'ora mostrata: radar per adesso e per il passato, modelli per dopo. */
