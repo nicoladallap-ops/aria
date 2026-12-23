@@ -1,0 +1,7 @@
+immagini 494 di 494 fuori copertura 0.003
+stazioni 98
+Traceback (most recent call last):
+  File "/home/runner/work/aria/aria/studio/radar3.py", line 36, in <module>
+    json.dump([dict(cod=s["codice"], nome=s["nome"], lat=s["lat"], lon=s["lon"], z=s["quota"], p=o) for s, o in P if isinstance(o, list) and o], open("uscita/radar5/pluvio.json", "w")); g = [o for _, o in P if isinstance(o, list) and o]; print("pluviometri", len(g), "passo", np.bincount([(b[0] - a[0]) // 60 for o in g[:5] for a, b in zip(o, o[1:]) if 0 < b[0] - a[0] < 7200]).argmax(), "min; totale medio", np.mean([sum(x[1] for x in o) for o in g]).round(1), "mm")
+                                                                                                                                                                                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: attempt to get argmax of an empty sequence
