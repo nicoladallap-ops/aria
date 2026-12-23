@@ -49,8 +49,8 @@ void raffredda(inout vec4 a, inout vec4 b, float d, float dq) { float q1 = max(.
 // distanza dalla quota neve, con gli stessi scatti della mappa della neve: 100, 200, 400, 700, 1000, 1500 m
 float gradino(float s) { return (s < 200. ? s / 100. : s < 400. ? 2. + (s - 200.) / 200. : s < 1000. ? 3. + (s - 400.) / 300. : min(6., 5. + (s - 1000.) / 500.)) / 6.; }`}
 #define Q(a, b) texelFetch(uAlt, clamp(i + ivec2(a, b), ivec2(0), M), 0).r
-// curva di livello ogni p metri, larga l punti dello schermo; dove sarebbero troppo fitte sparisce
-float curva(float h, float p, float l) { float q = h / p, w = max(1e-6, fwidth(q)); return (1. - smoothstep(l * .5 - .1, l * .5 + .9, abs(fract(q - .5) - .5) / w)) * (1. - smoothstep(.22, .5, w)); }
+// curva di livello ogni p metri, larga l punti dello schermo; dove sarebbero troppo fitte sparisce. Quella di 0 m non si disegna: tra laguna e Polesine sarebbe solo un groviglio
+float curva(float h, float p, float l) { float q = h / p, w = max(1e-6, fwidth(q)); return step(.5, q) * (1. - smoothstep(l * .5 - .1, l * .5 + .9, abs(fract(q - .5) - .5) / w)) * (1. - smoothstep(.22, .5, w)); }
 void main() { vec4 t = texture(uN, vUv); vec2 ua = (vUv - uRAlt.xy) * uRAlt.zw, g = (t.rg - .5) * 3.;
   // la quota si legge dai quattro punti intorno e si interpola qui: lasciata alla scheda video perde decimali e le curve escono seghettate
   ivec2 M = textureSize(uAlt, 0) - 1; vec2 q = clamp(ua * vec2(M + 1) - .5, vec2(0.), vec2(M)); ivec2 i = min(ivec2(q), M - 1); vec2 f = q - vec2(i); float h00 = Q(0, 0), h10 = Q(1, 0), h01 = Q(0, 1), h11 = Q(1, 1), alt = mix(mix(h00, h10, f.x), mix(h01, h11, f.x), f.y);
