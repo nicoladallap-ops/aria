@@ -1,0 +1,7 @@
+  icon_d2_ruc: corsa 22/12 21Z, 26 ore, 4 s
+  icon_d2: corsa 22/12 21Z, 27 ore, 7 s
+  meteoswiss_icon_ch1: corsa 22/12 21Z, 27 ore, 23 s
+  italia_meteo_arpae_icon_2i: corsa 22/12 12Z, 27 ore, 31 s
+  meteofrance_arome_france0025: corsa 22/12 18Z, 27 ore, 40 s
+  geosphere_claef_austria: corsa 22/12 18Z, 27 ore, 57 s
+  miscela: 27 ore, 6 modelli, 1034 kB, 18 confronti, 58 s
