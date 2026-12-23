@@ -9,7 +9,7 @@ import { Neve, Radar } from './pioggia.js';
 import { Miscela, RIENTRO } from './miscela.js';
 import { fondo } from './dinamica.js';
 import { colonna } from './sfondo.js';
-import { mappe, inUnPunto } from './temporali.js';
+import { mappe, inUnPunto, inversione } from './temporali.js';
 import { alMare } from './pressione.js';
 import { cielo, inUnPunto as cieloQui } from './nubi.js';
 const DATI = new URL('../dati/', import.meta.url), FISSI = new URL('../fissi/', import.meta.url), DIRETTA = 'https://meteo4-proxy.paolo-pao71.workers.dev/';
@@ -97,7 +97,7 @@ function dettaglio(f) { finestra = f; if (!E) return; const A = M.dettaglio(E, f
 function punto(p) { ultimoPunto = p; const r = M.punto(E, E === E0 ? serie : [...serie, { t: E0.t, reg: E0.reg }, ...[...futuri.values()].filter(f => f !== E)], p.lat, p.lon, p.quota); r.L = r.L.map(l => ({ z: l.z, T: l.T, td: l.td, Tm: l.Tm, u: l.u, v: l.v, ur: l.ur, conta: l.conta, q: l.q, p: l.p, qm: l.qm })); if (r.stazione) r.stazione = (({ nome, d, T, UR, W, gr, vento, P }) => ({ nome, d, T, UR, W, gr, vento, P }))(r.stazione); r.neve = neve?.quota(E.t, p.lat, p.lon) ?? null; r.fascia = neve?.fascia(E.t, p.lat, p.lon) ?? 150; r.mm = E.pioggia && E.pioggia.tipo !== 'modelli' ? radar.mm(E.pioggia, p.lat, p.lon) : neve?.mm(E.t, p.lat, p.lon) ?? null; r.dopo = dopo(p);
   for (const l of r.L) { const g = .72 + .28 * Math.min(1, (l.z - r.h - 10) / 60); if (g >= 1) break; l.u *= g; l.v *= g; }
   if (E !== E0 && quando > 0 && r.quota == null) { const f = dueMetri(p); if (f && mm.copre(E.t)) { const v = r.fatti.valori, T = f(E.t), d = T - v.T; for (const l of r.L) { const g = d * Math.exp((r.h + 10 - l.z) / 45); if (Math.abs(g) < .02) break; l.ur = Math.min(100, l.ur * saturo(l.T) / saturo(l.T + g)); l.T += g; l.td = Math.min(l.td, l.T); } v.ur = Math.min(100, v.ur * saturo(v.T) / saturo(T)); v.T = T; v.td = Math.min(v.td, T); v.th += d; } }          // lo stesso numero del grafico
-  for (const l of r.L) l.q = vapore(l.td, 100, l.p); const cm = colonna(E.S, p.lat, p.lon); r.temporali = inUnPunto(r.L, r.h, cm); r.cielo = cieloQui(r.L, r.h, cm); r.pressione = barometro(p, r.quota == null ? r.h : r.z);
+  for (const l of r.L) l.q = vapore(l.td, 100, l.p); const cm = colonna(E.S, p.lat, p.lon); r.temporali = inUnPunto(r.L, r.h, cm); r.cielo = cieloQui(r.L, r.h, cm); r.inversione = inversione(r.L.map(l => l.z), r.L.map(l => l.T), r.L.length); r.pressione = barometro(p, r.quota == null ? r.h : r.z);
   manda({ tipo: 'punto', ...r, quando }); }
 /** Pressione alla quota z, al livello del mare, e di quanto è cambiata nelle ultime ore (3 se si può). */
 function barometro(p, z) {

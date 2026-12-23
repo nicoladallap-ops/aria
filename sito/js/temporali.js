@@ -3,6 +3,7 @@
 // salita satura senza ghiaccio né scambi; movimento del temporale secondo Bunkers (ramo destro).
 import { G as g0, RD, thetaE } from './fisica.js';
 import { colonna } from './sfondo.js';
+import { pelle } from './analisi.js';
 
 const CP = 1004.7, LV = 2.501e6, EPS = .622, K = RD / CP, Tv = (T, q) => T * (1 + 6.08e-4 * q);
 /** Altezze sul suolo su cui si fanno i conti: ogni 100 m fino a 3 km, poi ogni 250 fino a 16. */
@@ -63,6 +64,8 @@ export function zero(z, T, n) {
   let su = null, giu = null; for (let i = 1; i < n; i++) { const a = T[i - 1], b = T[i]; if (a > 0 && b <= 0) su = z[i - 1] + a / (a - b) * (z[i] - z[i - 1]); } if (su != null && T[0] < 0) for (let i = 1; i < n; i++) { const a = T[i - 1], b = T[i]; if (a <= 0 && b > 0) { giu = z[i - 1] + a / (a - b) * (z[i] - z[i - 1]); break; } }
   return [su, giu];
 }
+/** Inversione: di quanti gradi fa più mite che al suolo entro 1500 m, e a che quota. giu: quanto l'aria a 2 m è più fredda di quella appena sopra. */
+export function inversione(z, T, n, giu = 0) { let m = T[0] + giu, q = z[0]; for (let i = 1; i < n && z[i] <= z[0] + 1500; i++) if (T[i] > m) { m = T[i]; q = z[i]; } return [m - T[0] - giu, q]; }
 const RIGHE = 80;
 export const profilo = () => ({ z: new Float64Array(RIGHE), T: new Float64Array(RIGHE), q: new Float64Array(RIGHE), p: new Float64Array(RIGHE), u: new Float64Array(RIGHE), v: new Float64Array(RIGHE) });
 /** Profilo sopra una colonna della griglia: fino a 4300 m l'aria ricostruita con le stazioni, più su il modello. */
@@ -73,12 +76,12 @@ export function sopra(A, S, c, P, m) {
   m = colonna(S, G.lat0 + j * G.dlat, G.lon0 + i * G.dlon, m); for (let l = 0; l < S.L && n < RIGHE; l++) if (m.z[l] > P.z[n - 1] + 150) { P.z[n] = m.z[l]; for (const x of ['T', 'q', 'p', 'u', 'v']) P[x][n] = m[x][l]; n++; } P.n = n; P.m = m; return h;
 }
 /** Le mappe per tutta la zona, una casella per colonna della griglia. NaN dove una grandezza non c'è. */
-export const MAPPE = ['cape', 'mu', 'cin', 'li', 'shear', 'su', 'sv', 'srh', 'acqua', 'lcl', 'grad', 'wms', 'conv', 'z0', 'z1'];
+export const MAPPE = ['cape', 'mu', 'cin', 'li', 'shear', 'su', 'sv', 'srh', 'acqua', 'lcl', 'grad', 'wms', 'conv', 'z0', 'z1', 'inv'];
 export function mappe(A, S) {
   const { nx, ny } = A.G, n = nx * ny, M = Object.fromEntries(MAPPE.map(k => [k, new Float32Array(n)])), C = new Colonna(), P = profilo(), bu = new Float32Array(n), bv = new Float32Array(n); let m;
   for (let c = 0; c < n; c++) {
     const h = sopra(A, S, c, P, m); m = P.m; C.metti(P, P.n, h); for (let i = 0; i < i500; i++) { bu[c] += (C.u[i] + C.u[i + 1]) / 2 / i500; bv[c] += (C.v[i] + C.v[i + 1]) / 2 / i500; } const ml = C.sali(C.media()), mu = C.sali(C.instabile()), w = C.vento(), [a, b] = zero(P.z, P.T, P.n);
-    M.cape[c] = ml.cape; M.mu[c] = Math.max(ml.cape, mu.cape); M.cin[c] = ml.cape > 0 ? ml.cin : NaN; M.li[c] = Math.min(ml.li, mu.li ?? 99); M.shear[c] = w.s6; M.su[c] = w.su; M.sv[c] = w.sv; M.srh[c] = w.srh3; M.acqua[c] = C.acqua(); M.lcl[c] = ml.lcl - h; M.grad[c] = C.gradiente() ?? NaN; M.wms[c] = Math.sqrt(2 * M.mu[c]) * w.s6; M.z0[c] = a ?? NaN; M.z1[c] = b ?? NaN;
+    M.cape[c] = ml.cape; M.mu[c] = Math.max(ml.cape, mu.cape); M.cin[c] = ml.cape > 0 ? ml.cin : NaN; M.li[c] = Math.min(ml.li, mu.li ?? 99); M.shear[c] = w.s6; M.su[c] = w.su; M.sv[c] = w.sv; M.srh[c] = w.srh3; M.acqua[c] = C.acqua(); M.lcl[c] = ml.lcl - h; M.grad[c] = C.gradiente() ?? NaN; M.wms[c] = Math.sqrt(2 * M.mu[c]) * w.s6; M.z0[c] = a ?? NaN; M.z1[c] = b ?? NaN; M.inv[c] = inversione(P.z, P.T, P.n, m.t2 != null ? pelle(m, h) : 0)[0];
   }
   // dove l'aria dei primi 500 m si ammassa (e deve salire) o si allarga (e scende), guardando su qualche chilometro. In 1/10000 al secondo
   const liscia = f => { const t = new Float32Array(n); for (let g = 0; g < 4; g++) { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = j * nx + i; t[c] = (f[i ? c - 1 : c] + 2 * f[c] + f[i < nx - 1 ? c + 1 : c]) / 4; } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = j * nx + i; f[c] = (t[j ? c - nx : c] + 2 * t[c] + t[j < ny - 1 ? c + nx : c]) / 4; } } };
