@@ -73,7 +73,7 @@ table{border-collapse:collapse;width:100%;font:500 14.5px/1.3 var(--stretto);fon
 /* telefono */
 @media(max-width:720px){
 :root{--m:8px}
-#testa{height:40px;padding:0 10px;gap:9px}h1{font-size:21px}#stato{font-size:14px}#stato span{margin-left:8px}
+#testa{height:40px;padding:0 10px;gap:9px;max-width:calc(100% - 162px)}h1{font-size:21px}#stato{font-size:14px}#stato span{margin-left:8px}
 #comandi{left:auto;right:var(--m);top:var(--m)}#comandi button{min-height:40px;padding:0 11px}
 #tempo{right:var(--m);left:var(--m);top:56px;width:auto;gap:10px}#tempo button{min-height:40px;padding:0 9px;font-size:14px}
 #quote{display:none}#quota{display:block}
