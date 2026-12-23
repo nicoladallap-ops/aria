@@ -15,6 +15,7 @@ export class Miscela {
   /** Zone fredde nelle ore dopo: di notte crescono se il cielo è sereno e l'aria calma, di giorno calano. a0 = quanto sono accese adesso. */
   accese(F, t0, h) { const a = Float32Array.from(F.a); for (let k = 1; k <= Math.ceil(h - 1e-6); k++) { const t = t0 + Math.min(k, h) * ORA, dt = Math.min(1, h - k + 1), [N, U, V] = ['N', 'U', 'V'].map(n => this.campo(n, t)); for (let j = 0; j < F.ny; j++) for (let i = 0; i < F.nx; i++) { const la = F.lat0 + j * F.dlat, lo = F.lon0 + i * F.dlon, e = accesaA(this.dentro(N, la, lo), Math.hypot(this.dentro(U, la, lo), this.dentro(V, la, lo)), sole(t, la, lo)), q = j * F.nx + i; a[q] += (e - a[q]) * (1 - Math.exp(-dt / 3)); } } return { ...F, a }; }
 }
-/** Accensione a cui si tende: nuvole (%), vento a 10 m del modello (m/s), altezza del sole (gradi). Numeri presi da 130 giorni di temperature orarie
-    delle stazioni dell'Alto Adige: di notte circa 0,7 con il sereno e 0,3 con il coperto, a mezzogiorno d'inverno 0,3 e 0,05. */
-export const accesaA = (nubi, vento, s) => { const n = Math.max(0, Math.min(1, nubi / 100)); return .72 * (1 - .6 * n * n) * Math.exp(-((vento / 4.5) ** 2)) * (1 - .6 * Math.max(0, Math.min(1, (s - 2) / 15))); };
+/** Accensione a cui si tende: nuvole (%), vento a 10 m dei modelli (m/s), altezza del sole (gradi). Conta solo il freddo che i modelli non hanno già:
+    contro 14 000 letture del 17-22 dicembre 2026 ne resta 0,1 di notte con le nuvole e 0,2 di giorno (con 0,3-0,7, il valore misurato senza modelli, la previsione peggiorava).
+    Con il sereno 0,35 è una stima: in quei giorni non c'è stata una notte serena. */
+export const accesaA = (nubi, vento, s) => { const n = Math.max(0, Math.min(1, nubi / 100)), g = Math.max(0, Math.min(1, (s - 2) / 15)); return .1 + .1 * g + .25 * Math.max(0, 1 - n / .45) * Math.exp(-((vento / 4.5) ** 2)) * (1 - .7 * g); };
