@@ -1,0 +1,11 @@
+fin dove arrivano le immagini: {'-1 giorni': True, '-2 giorni': True, '-3 giorni': True, '-5 giorni': True, '-7 giorni': True}
+ore con pioggia: [('20 15', 61), ('20 07', 61), ('20 06', 61), ('20 11', 59), ('20 10', 58), ('20 08', 58), ('20 16', 57), ('20 14', 57), ('20 13', 57), ('20 05', 56), ('20 12', 55), ('18 09', 55), ('20 09', 54), ('18 10', 53), ('18 08', 48), ('20 17', 45), ('20 01', 44), ('19 22', 43), ('20 04', 42), ('18 11', 42), ('20 03', 41), ('18 17', 41), ('18 07', 41), ('19 23', 40), ('18 12', 38), ('20 02', 37), ('19 06', 37), ('19 21', 36), ('19 05', 34), ('18 13', 33)]
+coppie 1829
+SRI medio 0.05-1: n 144 pluviometri media 0.31 mm, codice medio 0.48
+SRI medio 1-2: n 214 pluviometri media 0.55 mm, codice medio 1.53
+SRI medio 2-4: n 456 pluviometri media 0.90 mm, codice medio 2.97
+SRI medio 4-7: n 384 pluviometri media 1.47 mm, codice medio 5.29
+SRI medio 7-12: n 339 pluviometri media 2.35 mm, codice medio 9.14
+SRI medio 12-20: n 207 pluviometri media 3.64 mm, codice medio 15.15
+SRI medio 20-35: n 35 pluviometri media 3.68 mm, codice medio 23.44
+SRI medio 35-80: n 2 pluviometri media 1.80 mm, codice medio 36.98
