@@ -1,0 +1,11 @@
+HTTP/2 200 
+accept-ranges: bytes
+content-type: application/json
+date: Wed, 23 Dec 2026 10:28:34 GMT
+etag: "2d719-6634a6442bec3"
+last-modified: Wed, 23 Dec 2026 10:17:01 GMT
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+content-length: 186137
+

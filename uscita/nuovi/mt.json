@@ -1,0 +1,1043 @@
+{
+"type": "FeatureCollection",
+"features":[
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Centa San Nicolo'","elevation":"805","code":"T0009","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"2.1","min":"1.8","max":"2.7"},{"datetime":"2026-12-23T10:45:00+01","avg":"3.0","min":"2.7","max":"3.5"},{"datetime":"2026-12-23T11:00:00+01","avg":"3.5","min":"3.0","max":"4.0"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.234176,
+45.970142
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Levico (Terme)","elevation":"502","code":"T0010","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"0.2","min":"-0.1","max":"0.6","humidex":"0.2","dewpoint":"-2.2","wetbulb":"-1"},{"datetime":"2026-12-23T10:45:00+01","avg":"0.6","min":"0.5","max":"0.9","humidex":"0.6","dewpoint":"-1.8","wetbulb":"-0.6"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.0","min":"0.8","max":"1.1","humidex":"1","dewpoint":"-1.4","wetbulb":"-0.2"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.2","max":"0.6","dvmed":"135"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.3","max":"0.6","dvmed":"235"},{"datetime":"2026-12-23T10:40:00+01","avg":"0.5","max":"1.2","dvmed":"144"},{"datetime":"2026-12-23T10:50:00+01","avg":"0.5","max":"1.0","dvmed":"212"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.6","max":"1.1","dvmed":"207"},{"datetime":"2026-12-23T11:10:00+01","avg":"0.8","max":"1.2","dvmed":"236"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"88"},{"datetime":"2026-12-23T10:45:00+01","avg":"88"},{"datetime":"2026-12-23T11:00:00+01","avg":"88"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"962.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"962.6"},{"datetime":"2026-12-23T11:00:00+01","avg":"962.6"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"30"},{"datetime":"2026-12-23T10:45:00+01","radsg":"28"},{"datetime":"2026-12-23T11:00:00+01","radsg":"29"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.305143,
+46.010558
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Telve (Pontarso)","elevation":"925","code":"T0014","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"1.7","min":"1.5","max":"2.0"},{"datetime":"2026-12-23T10:45:00+01","avg":"1.9","min":"1.7","max":"2.2"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.0","min":"1.8","max":"2.3"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.49451,
+46.115819
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Bieno","elevation":"843","code":"T0015","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-0.2","min":"-0.3","max":"0.2"},{"datetime":"2026-12-23T10:45:00+01","avg":"1.4","min":"0.2","max":"2.1"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.2","min":"1.9","max":"3.0"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.557174,
+46.081097
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Passo Cereda","elevation":"1322","code":"T0024","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-1.5","min":"-1.7","max":"-1.4"},{"datetime":"2026-12-23T10:45:00+01","avg":"-1.5","min":"-1.6","max":"-1.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"-1.4","min":"-1.6","max":"-1.1"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.915734,
+46.195903
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Val Noana (Diga)","elevation":"1030","code":"T0027","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-2.1","min":"-2.1","max":"-2.0"},{"datetime":"2026-12-23T10:45:00+01","avg":"-2.1","min":"-2.1","max":"-2.0"},{"datetime":"2026-12-23T11:00:00+01","avg":"-2.0","min":"-2.1","max":"-1.9"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.839286,
+46.138717
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Canal San Bovo","elevation":"750","code":"T0030","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"0.1","min":"0.0","max":"0.2"},{"datetime":"2026-12-23T10:45:00+01","avg":"0.1","min":"0.1","max":"0.2"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.3","min":"0.2","max":"0.4"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.734845,
+46.14956
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Lavarone (Chiesa)","elevation":"1155","code":"T0032","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"1.2","min":"0.9","max":"1.4"},{"datetime":"2026-12-23T10:45:00+01","avg":"1.3","min":"1.1","max":"1.5"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.7","min":"1.4","max":"1.9"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.253721,
+45.940308
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Ziano Di Fiemme (Malga Sadole)","elevation":"1608","code":"T0059","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-4.2","min":"-4.5","max":"-4.0"},{"datetime":"2026-12-23T10:45:00+01","avg":"-4.3","min":"-4.6","max":"-3.8"},{"datetime":"2026-12-23T11:00:00+01","avg":"-4.0","min":"-4.6","max":"-3.5"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.597609,
+46.260619
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Careser (Diga)","elevation":"2600","code":"T0065","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-6.6","min":"-6.8","max":"-6.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"-6.8","min":"-7.2","max":"-6.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"-6.7","min":"-7.0","max":"-6.3"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"2.0","max":"4.6","dvmed":"42"},{"datetime":"2026-12-23T10:30:00+01","avg":"2.1","max":"6.7","dvmed":"127"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.9","max":"4.1","dvmed":"122"},{"datetime":"2026-12-23T10:50:00+01","avg":"2.6","max":"4.4","dvmed":"135"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.3","max":"4.3","dvmed":"109"},{"datetime":"2026-12-23T11:10:00+01","avg":"2.4","max":"5.0","dvmed":"170"}]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.699111,
+46.422585
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Cima Cavaion","elevation":"2895","code":"T0066","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-10.2","min":"-10.5","max":"-9.8","humidex":"-10.2","dewpoint":"-12.4","wetbulb":"-11.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"-10.1","min":"-10.3","max":"-9.9","humidex":"-10.1","dewpoint":"-12.7","wetbulb":"-11.4"},{"datetime":"2026-12-23T11:00:00+01","avg":"-10.1","min":"-10.2","max":"-10.0","humidex":"-10.1","dewpoint":"-12.7","wetbulb":"-11.4"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"7.5","max":"10.4","dvmed":"61"},{"datetime":"2026-12-23T10:30:00+01","avg":"6.0","max":"11.0","dvmed":"78"},{"datetime":"2026-12-23T10:40:00+01","avg":"6.0","max":"8.2","dvmed":"79"},{"datetime":"2026-12-23T10:50:00+01","avg":"5.0","max":"7.5","dvmed":"90"},{"datetime":"2026-12-23T11:00:00+01","avg":"5.5","max":"7.7","dvmed":"71"},{"datetime":"2026-12-23T11:10:00+01","avg":"4.7","max":"6.5","dvmed":"50"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"89"},{"datetime":"2026-12-23T10:45:00+01","avg":"87"},{"datetime":"2026-12-23T11:00:00+01","avg":"87"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"713.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"713.6"},{"datetime":"2026-12-23T11:00:00+01","avg":"713.7"}]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"30"},{"datetime":"2026-12-23T10:45:00+01","avg":"33"},{"datetime":"2026-12-23T11:00:00+01","avg":"34"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.7150282,
+46.42302263
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Mezzana","elevation":"905","code":"T0071","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-3.9","min":"-4.5","max":"-3.2","humidex":"-3.9","dewpoint":"-3.9","wetbulb":"-3.9"},{"datetime":"2026-12-23T10:45:00+01","avg":"-3.0","min":"-3.4","max":"-2.6","humidex":"-3","dewpoint":"-3","wetbulb":"-3"},{"datetime":"2026-12-23T11:00:00+01","avg":"-3.3","min":"-4.0","max":"-2.1","humidex":"-3.3","dewpoint":"-3.3","wetbulb":"-3.3"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.2","max":"1.8","dvmed":"240"},{"datetime":"2026-12-23T10:30:00+01","avg":"1.5","max":"2.5","dvmed":"244"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.5","max":"2.5","dvmed":"229"},{"datetime":"2026-12-23T10:50:00+01","avg":"0.8","max":"1.5","dvmed":"225"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.5","max":"2.5","dvmed":"250"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.6","max":"3.0","dvmed":"220"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"100"},{"datetime":"2026-12-23T10:45:00+01","avg":"100"},{"datetime":"2026-12-23T11:00:00+01","avg":"100"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"912.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"912.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"912.1"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"11"},{"datetime":"2026-12-23T10:45:00+01","radsg":"7"},{"datetime":"2026-12-23T11:00:00+01","radsg":"21"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.795904,
+46.313313
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Male'","elevation":"720","code":"T0074","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-2.3","min":"-2.7","max":"-1.9","humidex":"-2.3","dewpoint":"-3.3","wetbulb":"-2.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"-2.2","min":"-2.6","max":"-1.9","humidex":"-2.2","dewpoint":"-3","wetbulb":"-2.6"},{"datetime":"2026-12-23T11:00:00+01","avg":"-1.8","min":"-2.0","max":"-1.6","humidex":"-1.8","dewpoint":"-2.6","wetbulb":"-2.2"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.7","max":"2.4","dvmed":"213"},{"datetime":"2026-12-23T10:30:00+01","avg":"1.4","max":"2.6","dvmed":"200"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.6","max":"2.6","dvmed":"207"},{"datetime":"2026-12-23T10:50:00+01","avg":"1.5","max":"2.3","dvmed":"223"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.0","max":"1.4","dvmed":"192"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.2","max":"1.6","dvmed":"191"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"95"},{"datetime":"2026-12-23T10:45:00+01","avg":"96"},{"datetime":"2026-12-23T11:00:00+01","avg":"96"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"939.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"938.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"938.9"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"31"},{"datetime":"2026-12-23T10:45:00+01","radsg":"35"},{"datetime":"2026-12-23T11:00:00+01","radsg":"47"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.918411,
+46.351598
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Rabbi (San Bernardo)","elevation":"1132","code":"T0076","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-0.1","min":"-0.5","max":"0.3","humidex":"-0.1","dewpoint":"-4.1","wetbulb":"-2.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"0.0","min":"-0.5","max":"0.7","humidex":"0","dewpoint":"-4","wetbulb":"-2"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.0","min":"-0.4","max":"1.0","humidex":"0","dewpoint":"-4","wetbulb":"-2"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"2.2","max":"4.8","dvmed":"265"},{"datetime":"2026-12-23T10:30:00+01","avg":"1.9","max":"3.3","dvmed":"265"},{"datetime":"2026-12-23T10:40:00+01","avg":"2.5","max":"4.3","dvmed":"266"},{"datetime":"2026-12-23T10:50:00+01","avg":"1.5","max":"3.2","dvmed":"265"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.3","max":"2.5","dvmed":"250"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.9","max":"3.0","dvmed":"265"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"80"},{"datetime":"2026-12-23T10:45:00+01","avg":"80"},{"datetime":"2026-12-23T11:00:00+01","avg":"80"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"891.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"891.5"},{"datetime":"2026-12-23T11:00:00+01","avg":"891.6"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"460"},{"datetime":"2026-12-23T10:45:00+01","radsg":"499"},{"datetime":"2026-12-23T11:00:00+01","radsg":"525"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.849515,
+46.401374
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Passo Mendola","elevation":"1315","code":"T0082","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-1.1","min":"-1.3","max":"-0.9"},{"datetime":"2026-12-23T10:45:00+01","avg":"-0.8","min":"-0.9","max":"-0.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"-0.6","min":"-0.7","max":"-0.5"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"18"},{"datetime":"2026-12-23T10:45:00+01","avg":"18"},{"datetime":"2026-12-23T11:00:00+01","avg":"18"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.189336,
+46.419179
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Tres","elevation":"838","code":"T0088","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-0.5","min":"-0.7","max":"-0.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"-0.3","min":"-0.4","max":"-0.2"},{"datetime":"2026-12-23T11:00:00+01","avg":"-0.1","min":"-0.3","max":"0.0"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.101437,
+46.32065
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Pian Fedaia (Diga)","elevation":"2063","code":"T0092","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-6.8","min":"-6.9","max":"-6.6"},{"datetime":"2026-12-23T10:45:00+01","avg":"-6.7","min":"-6.8","max":"-6.6"},{"datetime":"2026-12-23T11:00:00+01","avg":"-6.5","min":"-6.7","max":"-6.4"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.862873,
+46.459032
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Passo Costalunga","elevation":"1750","code":"T0094","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-2.7","min":"-3.0","max":"-2.4"},{"datetime":"2026-12-23T10:45:00+01","avg":"-2.0","min":"-2.7","max":"-1.2"},{"datetime":"2026-12-23T11:00:00+01","avg":"-0.8","min":"-2.1","max":"0.3"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"28"},{"datetime":"2026-12-23T10:45:00+01","avg":"26"},{"datetime":"2026-12-23T11:00:00+01","avg":"26"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.613615,
+46.404528
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Moena (Diga Pezze')","elevation":"1205","code":"T0096","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-3.3","min":"-3.5","max":"-3.0"},{"datetime":"2026-12-23T10:45:00+01","avg":"-3.0","min":"-3.3","max":"-2.6"},{"datetime":"2026-12-23T11:00:00+01","avg":"-2.4","min":"-2.7","max":"-2.0"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.664651,
+46.383644
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Zambana (Idrovora)","elevation":"205","code":"T0101","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"5.1","min":"4.8","max":"5.4"},{"datetime":"2026-12-23T10:45:00+01","avg":"5.1","min":"4.8","max":"5.4"},{"datetime":"2026-12-23T11:00:00+01","avg":"5.6","min":"5.1","max":"6.2"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.079051,
+46.156797
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Passo Rolle","elevation":"2012","code":"T0103","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-4.4","min":"-4.8","max":"-4.1","humidex":"-4.4","dewpoint":"-5.2","wetbulb":"-4.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"-4.3","min":"-4.8","max":"-3.9","humidex":"-4.3","dewpoint":"-5.3","wetbulb":"-4.8"},{"datetime":"2026-12-23T11:00:00+01","avg":"-4.0","min":"-4.2","max":"-3.7","humidex":"-4","dewpoint":"-5","wetbulb":"-4.5"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"2.2","max":"3.1","dvmed":"0"},{"datetime":"2026-12-23T10:30:00+01","avg":"2.6","max":"3.2","dvmed":"3"},{"datetime":"2026-12-23T10:40:00+01","avg":"2.5","max":"3.2","dvmed":"6"},{"datetime":"2026-12-23T10:50:00+01","avg":"2.6","max":"3.7","dvmed":"10"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.3","max":"3.1","dvmed":"15"},{"datetime":"2026-12-23T11:10:00+01","avg":"2.1","max":"3.0","dvmed":"6"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"96"},{"datetime":"2026-12-23T10:45:00+01","avg":"95"},{"datetime":"2026-12-23T11:00:00+01","avg":"95"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"798.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"798.5"},{"datetime":"2026-12-23T11:00:00+01","avg":"798.4"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"63"},{"datetime":"2026-12-23T10:45:00+01","radsg":"69"},{"datetime":"2026-12-23T11:00:00+01","radsg":"73"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"87"},{"datetime":"2026-12-23T10:45:00+01","avg":"87"},{"datetime":"2026-12-23T11:00:00+01","avg":"87"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.787124,
+46.297919
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Passo Valles","elevation":"2032","code":"T0104","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-6.1","min":"-6.3","max":"-5.9","humidex":"-6.1","dewpoint":"-6.3","wetbulb":"-6.2"},{"datetime":"2026-12-23T10:45:00+01","avg":"-6.0","min":"-6.1","max":"-5.9","humidex":"-6","dewpoint":"-6.2","wetbulb":"-6.1"},{"datetime":"2026-12-23T11:00:00+01","avg":"-5.9","min":"-6.1","max":"-5.8","humidex":"-5.9","dewpoint":"-5.9","wetbulb":"-5.9"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.5","max":"0.7","dvmed":"95"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.0","max":"0.2","dvmed":""},{"datetime":"2026-12-23T10:40:00+01","avg":"0.0","max":"0.0","dvmed":""},{"datetime":"2026-12-23T10:50:00+01","avg":"0.0","max":"0.0","dvmed":""},{"datetime":"2026-12-23T11:00:00+01","avg":"0.0","max":"0.1","dvmed":""},{"datetime":"2026-12-23T11:10:00+01","avg":"0.2","max":"0.9","dvmed":"78"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"99"},{"datetime":"2026-12-23T10:45:00+01","avg":"99"},{"datetime":"2026-12-23T11:00:00+01","avg":"100"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"793.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"793.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"793.9"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"0"},{"datetime":"2026-12-23T10:45:00+01","radsg":"0"},{"datetime":"2026-12-23T11:00:00+01","radsg":"0"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"81"},{"datetime":"2026-12-23T10:45:00+01","avg":"0"},{"datetime":"2026-12-23T11:00:00+01","avg":"0"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.799791,
+46.33839
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Cembra","elevation":"652","code":"T0118","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"3.7","min":"3.4","max":"4.3","humidex":"3.7","dewpoint":"-1.3","wetbulb":"1.2"},{"datetime":"2026-12-23T10:45:00+01","avg":"3.9","min":"3.6","max":"4.4","humidex":"3.9","dewpoint":"-1.3","wetbulb":"1.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"3.3","min":"2.8","max":"3.7","humidex":"3.3","dewpoint":"-1.5","wetbulb":"0.9"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.2","max":"2.4","dvmed":"184"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.9","max":"1.7","dvmed":"197"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.2","max":"1.9","dvmed":"217"},{"datetime":"2026-12-23T10:50:00+01","avg":"1.6","max":"2.5","dvmed":"228"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.2","max":"2.0","dvmed":"250"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.0","max":"1.8","dvmed":"254"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"75"},{"datetime":"2026-12-23T10:45:00+01","avg":"74"},{"datetime":"2026-12-23T11:00:00+01","avg":"76"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"945.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"945.5"},{"datetime":"2026-12-23T11:00:00+01","avg":"945.7"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"259"},{"datetime":"2026-12-23T10:45:00+01","radsg":"280"},{"datetime":"2026-12-23T11:00:00+01","radsg":"297"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.217711,
+46.170372
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Trento (Laste)","elevation":"312","code":"T0129","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"4.2","min":"3.8","max":"4.6","humidex":"4.2","dewpoint":"0.2","wetbulb":"2.2"},{"datetime":"2026-12-23T10:45:00+01","avg":"4.2","min":"3.9","max":"4.5","humidex":"4.2","dewpoint":"-0.2","wetbulb":"2"},{"datetime":"2026-12-23T11:00:00+01","avg":"4.5","min":"4.0","max":"4.9","humidex":"4.5","dewpoint":"-0.1","wetbulb":"2.2"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.5","max":"2.7","dvmed":"338"},{"datetime":"2026-12-23T10:30:00+01","avg":"1.0","max":"1.8","dvmed":"338"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.9","max":"2.9","dvmed":"346"},{"datetime":"2026-12-23T10:50:00+01","avg":"1.9","max":"3.5","dvmed":"329"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.7","max":"3.1","dvmed":"338"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.6","max":"3.4","dvmed":"348"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"80"},{"datetime":"2026-12-23T10:45:00+01","avg":"78"},{"datetime":"2026-12-23T11:00:00+01","avg":"77"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"984.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"984.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"984.7"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"273"},{"datetime":"2026-12-23T10:45:00+01","radsg":"300"},{"datetime":"2026-12-23T11:00:00+01","radsg":"323"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.135703,
+46.071801
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Trento (Roncafort)","elevation":"194","code":"T0135","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"5.1","min":"4.9","max":"5.4","humidex":"5.1","dewpoint":"1.3","wetbulb":"3.2"},{"datetime":"2026-12-23T10:45:00+01","avg":"5.5","min":"5.3","max":"5.6","humidex":"5.5","dewpoint":"1.3","wetbulb":"3.4"},{"datetime":"2026-12-23T11:00:00+01","avg":"5.7","min":"5.5","max":"6.0","humidex":"5.7","dewpoint":"1.1","wetbulb":"3.4"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.2","max":"2.1","dvmed":"302"},{"datetime":"2026-12-23T10:30:00+01","avg":"1.3","max":"2.1","dvmed":"311"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.6","max":"2.4","dvmed":"316"},{"datetime":"2026-12-23T10:50:00+01","avg":"1.2","max":"1.9","dvmed":"327"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.0","max":"1.8","dvmed":"326"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.4","max":"2.1","dvmed":"308"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"81"},{"datetime":"2026-12-23T10:45:00+01","avg":"79"},{"datetime":"2026-12-23T11:00:00+01","avg":"77"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"996.2"},{"datetime":"2026-12-23T10:45:00+01","avg":"996.0"},{"datetime":"2026-12-23T11:00:00+01","avg":"996.1"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"155"},{"datetime":"2026-12-23T10:45:00+01","radsg":"161"},{"datetime":"2026-12-23T11:00:00+01","radsg":"181"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.10137,
+46.095645
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Sant'Orsola Terme","elevation":"925","code":"T0139","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"1.4","min":"1.1","max":"1.6"},{"datetime":"2026-12-23T10:45:00+01","avg":"1.9","min":"1.6","max":"2.4"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.1","min":"1.8","max":"2.4"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.30223,
+46.107093
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Aldeno (San Zeno)","elevation":"182","code":"T0146","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"5.4","min":"5.3","max":"5.7","humidex":"5.4","dewpoint":"0.2","wetbulb":"2.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"5.6","min":"5.4","max":"5.9","humidex":"5.6","dewpoint":"0.4","wetbulb":"3"},{"datetime":"2026-12-23T11:00:00+01","avg":"5.9","min":"5.7","max":"6.2","humidex":"5.9","dewpoint":"0.5","wetbulb":"3.2"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"3.2","max":"4.4","dvmed":"331"},{"datetime":"2026-12-23T10:30:00+01","avg":"3.1","max":"4.3","dvmed":"334"},{"datetime":"2026-12-23T10:40:00+01","avg":"3.1","max":"5.4","dvmed":"320"},{"datetime":"2026-12-23T10:50:00+01","avg":"2.2","max":"3.5","dvmed":"328"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.3","max":"3.5","dvmed":"353"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"74"},{"datetime":"2026-12-23T10:45:00+01","avg":"74"},{"datetime":"2026-12-23T11:00:00+01","avg":"73"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"1000.4"},{"datetime":"2026-12-23T10:45:00+01","avg":"1000.4"},{"datetime":"2026-12-23T11:00:00+01","avg":"1000.4"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"269"},{"datetime":"2026-12-23T10:45:00+01","radsg":"294"},{"datetime":"2026-12-23T11:00:00+01","radsg":"311"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.091231,
+45.968006
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Rovereto","elevation":"203","code":"T0147","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"3.0","min":"2.3","max":"3.5","humidex":"3","dewpoint":"3","wetbulb":"3"},{"datetime":"2026-12-23T10:45:00+01","avg":"3.9","min":"3.4","max":"4.4","humidex":"3.9","dewpoint":"3.9","wetbulb":"3.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"4.3","min":"4.0","max":"4.9","humidex":"4.3","dewpoint":"4.3","wetbulb":"4.3"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.3","max":"0.8","dvmed":"129"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.5","max":"1.4","dvmed":"169"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.0","max":"1.7","dvmed":"180"},{"datetime":"2026-12-23T10:50:00+01","avg":"0.5","max":"1.0","dvmed":"153"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.3","max":"1.1","dvmed":"80"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.5","max":"3.7","dvmed":"349"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"100"},{"datetime":"2026-12-23T10:45:00+01","avg":"100"},{"datetime":"2026-12-23T11:00:00+01","avg":"100"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"998.0"},{"datetime":"2026-12-23T10:45:00+01","avg":"997.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"997.8"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"26"},{"datetime":"2026-12-23T10:45:00+01","radsg":"28"},{"datetime":"2026-12-23T11:00:00+01","radsg":"29"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.043987,
+45.896325
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Terragnolo (Piazza)","elevation":"800","code":"T0148","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"4.6","min":"3.9","max":"5.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"5.3","min":"4.8","max":"5.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"5.2","min":"4.6","max":"5.7"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.151135,
+45.879641
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Mori (Loppio)","elevation":"230","code":"T0151","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"4.4","min":"3.9","max":"4.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"5.0","min":"4.5","max":"5.5"},{"datetime":"2026-12-23T11:00:00+01","avg":"5.5","min":"5.1","max":"6.0"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.931371,
+45.855333
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Ala (Ronchi)","elevation":"692","code":"T0153","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"3.9","min":"3.4","max":"4.4","humidex":"3.9","dewpoint":"-0.5","wetbulb":"1.7"},{"datetime":"2026-12-23T10:45:00+01","avg":"4.5","min":"4.3","max":"4.8","humidex":"4.5","dewpoint":"-0.5","wetbulb":"2"},{"datetime":"2026-12-23T11:00:00+01","avg":"4.6","min":"4.1","max":"5.1","humidex":"4.6","dewpoint":"-0.6","wetbulb":"2"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.6","max":"1.4","dvmed":"81"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.4","max":"1.5","dvmed":"61"},{"datetime":"2026-12-23T10:40:00+01","avg":"0.5","max":"1.2","dvmed":"133"},{"datetime":"2026-12-23T10:50:00+01","avg":"0.6","max":"1.4","dvmed":"108"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.8","max":"2.2","dvmed":"160"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.3","max":"2.3","dvmed":"196"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"78"},{"datetime":"2026-12-23T10:45:00+01","avg":"75"},{"datetime":"2026-12-23T11:00:00+01","avg":"74"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"941.2"},{"datetime":"2026-12-23T10:45:00+01","avg":"940.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"941.0"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"105"},{"datetime":"2026-12-23T10:45:00+01","radsg":"108"},{"datetime":"2026-12-23T11:00:00+01","radsg":"77"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.06545,
+45.73919
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Pradalago (Rifugio Viviani)","elevation":"2084","code":"T0167","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-3.7","min":"-3.9","max":"-3.6"},{"datetime":"2026-12-23T10:45:00+01","avg":"-3.5","min":"-3.6","max":"-3.4"},{"datetime":"2026-12-23T11:00:00+01","avg":"-3.6","min":"-3.7","max":"-3.4"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"105"},{"datetime":"2026-12-23T10:45:00+01","avg":"106"},{"datetime":"2026-12-23T11:00:00+01","avg":"105"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.813895,
+46.249695
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Monte Groste' (Rifugio Graffer)","elevation":"2258","code":"T0169","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-5.2","min":"-6.0","max":"-4.7","humidex":"-5.2","dewpoint":"-9","wetbulb":"-7.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"-4.9","min":"-5.3","max":"-4.6","humidex":"-4.9","dewpoint":"-8.7","wetbulb":"-6.8"},{"datetime":"2026-12-23T11:00:00+01","avg":"-4.5","min":"-4.9","max":"-4.2","humidex":"-4.5","dewpoint":"-8.5","wetbulb":"-6.5"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"81"},{"datetime":"2026-12-23T10:45:00+01","avg":"81"},{"datetime":"2026-12-23T11:00:00+01","avg":"80"}]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"110"},{"datetime":"2026-12-23T10:45:00+01","avg":"110"},{"datetime":"2026-12-23T11:00:00+01","avg":"109"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.88975472,
+46.21772173
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Pinzolo","elevation":"760","code":"T0175","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"0.8","min":"0.3","max":"1.7","humidex":"0.8","dewpoint":"-0.2","wetbulb":"0.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"1.5","min":"1.0","max":"2.2","humidex":"1.5","dewpoint":"-0.7","wetbulb":"0.4"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.3","min":"1.9","max":"2.7","humidex":"2.3","dewpoint":"-0.3","wetbulb":"1"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.2","max":"1.7","dvmed":"117"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.8","max":"1.7","dvmed":"121"},{"datetime":"2026-12-23T10:40:00+01","avg":"0.4","max":"1.0","dvmed":"74"},{"datetime":"2026-12-23T10:50:00+01","avg":"0.3","max":"0.7","dvmed":"80"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.0","max":"0.2","dvmed":""},{"datetime":"2026-12-23T11:10:00+01","avg":"0.2","max":"0.5","dvmed":"251"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"95"},{"datetime":"2026-12-23T10:45:00+01","avg":"89"},{"datetime":"2026-12-23T11:00:00+01","avg":"87"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"933.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"933.2"},{"datetime":"2026-12-23T11:00:00+01","avg":"933.1"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"237"},{"datetime":"2026-12-23T10:45:00+01","radsg":"275"},{"datetime":"2026-12-23T11:00:00+01","radsg":"338"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.757484,
+46.156507
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Val di Breguzzo (Ponte Arno')","elevation":"1148","code":"T0177","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-1.2","min":"-1.5","max":"-0.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"-0.9","min":"-1.4","max":"-0.4"},{"datetime":"2026-12-23T11:00:00+01","avg":"-0.7","min":"-1.1","max":"0.0"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.640606,
+46.032015
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Tione","elevation":"533","code":"T0179","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-2.1","min":"-2.2","max":"-1.9","humidex":"-2.1","dewpoint":"-2.1","wetbulb":"-2.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"-2.0","min":"-2.1","max":"-1.8","humidex":"-2","dewpoint":"-2","wetbulb":"-2"},{"datetime":"2026-12-23T11:00:00+01","avg":"-1.8","min":"-1.9","max":"-1.7","humidex":"-1.8","dewpoint":"-1.8","wetbulb":"-1.8"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.3","max":"0.9","dvmed":"215"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.5","max":"0.9","dvmed":"346"},{"datetime":"2026-12-23T10:40:00+01","avg":"0.0","max":"0.2","dvmed":""},{"datetime":"2026-12-23T10:50:00+01","avg":"0.0","max":"0.0","dvmed":""},{"datetime":"2026-12-23T11:00:00+01","avg":"0.2","max":"0.5","dvmed":""},{"datetime":"2026-12-23T11:10:00+01","avg":"0.2","max":"0.6","dvmed":"80"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"100"},{"datetime":"2026-12-23T10:45:00+01","avg":"100"},{"datetime":"2026-12-23T11:00:00+01","avg":"100"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"960.4"},{"datetime":"2026-12-23T10:45:00+01","avg":"960.4"},{"datetime":"2026-12-23T11:00:00+01","avg":"960.1"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"0"},{"datetime":"2026-12-23T10:45:00+01","radsg":"0"},{"datetime":"2026-12-23T11:00:00+01","radsg":"4"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.730879,
+46.041087
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Montagne (Larzana)","elevation":"955","code":"T0182","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"3.6","min":"3.0","max":"4.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"4.0","min":"3.6","max":"4.4"},{"datetime":"2026-12-23T11:00:00+01","avg":"3.9","min":"3.3","max":"4.5"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.7517,
+46.059072
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Santa Massenza (Centrale)","elevation":"252","code":"T0189","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"6.6","min":"6.4","max":"6.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"7.1","min":"6.8","max":"7.4"},{"datetime":"2026-12-23T11:00:00+01","avg":"7.4","min":"7.2","max":"7.5"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.980275,
+46.065195
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Torbole (Belvedere)","elevation":"90","code":"T0193","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"6.7","min":"6.5","max":"6.9","humidex":"6.7","dewpoint":"-0.1","wetbulb":"3.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"6.7","min":"6.5","max":"6.9","humidex":"6.7","dewpoint":"-0.1","wetbulb":"3.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"6.9","min":"6.5","max":"7.3","humidex":"6.9","dewpoint":"0.3","wetbulb":"3.6"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"9.5","max":"14.9","dvmed":"53"},{"datetime":"2026-12-23T10:30:00+01","avg":"8.6","max":"14.4","dvmed":"59"},{"datetime":"2026-12-23T10:40:00+01","avg":"8.1","max":"12.4","dvmed":"40"},{"datetime":"2026-12-23T10:50:00+01","avg":"7.6","max":"11.0","dvmed":"35"},{"datetime":"2026-12-23T11:00:00+01","avg":"6.7","max":"11.4","dvmed":"26"},{"datetime":"2026-12-23T11:10:00+01","avg":"6.9","max":"12.0","dvmed":"43"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"66"},{"datetime":"2026-12-23T10:45:00+01","avg":"66"},{"datetime":"2026-12-23T11:00:00+01","avg":"67"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"1012.0"},{"datetime":"2026-12-23T10:45:00+01","avg":"1012.2"},{"datetime":"2026-12-23T11:00:00+01","avg":"1012.1"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"33"},{"datetime":"2026-12-23T10:45:00+01","radsg":"35"},{"datetime":"2026-12-23T11:00:00+01","radsg":"37"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.877355,
+45.870095
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Tenno","elevation":"415","code":"T0200","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"6.6","min":"6.3","max":"7.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"6.9","min":"6.5","max":"7.5"},{"datetime":"2026-12-23T11:00:00+01","avg":"7.2","min":"6.7","max":"7.8"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.831278,
+45.91905
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Folgaria","elevation":"1121","code":"T0210","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"2.3","min":"2.0","max":"2.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"2.5","min":"2.0","max":"2.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"3.4","min":"2.9","max":"4.1"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.164353,
+45.915349
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Spormaggiore","elevation":"561","code":"T0212","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"0.0","min":"0.0","max":"0.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"-0.1","min":"-0.2","max":"-0.1"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.1","min":"-0.1","max":"0.3"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.046941,
+46.219574
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Monte Ruioch (Rifugio Tonini)","elevation":"1900","code":"T0226","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-2.0","min":"-2.4","max":"-1.7"},{"datetime":"2026-12-23T10:45:00+01","avg":"-1.6","min":"-2.0","max":"-1.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"-1.2","min":"-1.6","max":"-0.8"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.351504,
+46.167258
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Cermis (Casere)","elevation":"1900","code":"T0227","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-1.6","min":"-2.2","max":"-1.0"},{"datetime":"2026-12-23T10:45:00+01","avg":"-1.5","min":"-1.9","max":"-1.1"},{"datetime":"2026-12-23T11:00:00+01","avg":"-1.3","min":"-1.6","max":"-0.9"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.491486,
+46.250369
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Campitello (Malga Do Col D'Aura)","elevation":"2050","code":"T0229","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-4.1","min":"-4.9","max":"-3.6"},{"datetime":"2026-12-23T10:45:00+01","avg":"-3.8","min":"-4.1","max":"-3.5"},{"datetime":"2026-12-23T11:00:00+01","avg":"-3.6","min":"-4.3","max":"-3.3"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.65755,
+46.490938
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Romeno","elevation":"958","code":"T0236","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"1.5","min":"0.8","max":"2.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"1.7","min":"1.5","max":"1.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.4","min":"1.7","max":"2.8"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.118861,
+46.390687
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Tremalzo","elevation":"1560","code":"T0354","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-0.2","min":"-1.0","max":"0.6","humidex":"-0.2","dewpoint":"-4.8","wetbulb":"-2.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"-0.5","min":"-1.0","max":"0.6","humidex":"-0.5","dewpoint":"-4.9","wetbulb":"-2.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"-0.6","min":"-1.0","max":"0.0","humidex":"-0.6","dewpoint":"-4.4","wetbulb":"-2.5"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.1","max":"2.0","dvmed":"85"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.8","max":"1.7","dvmed":"24"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.0","max":"1.8","dvmed":"137"},{"datetime":"2026-12-23T10:50:00+01","avg":"1.0","max":"2.1","dvmed":"97"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.3","max":"3.1","dvmed":"67"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.1","max":"1.8","dvmed":"62"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"77"},{"datetime":"2026-12-23T10:45:00+01","avg":"78"},{"datetime":"2026-12-23T11:00:00+01","avg":"81"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"840.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"840.6"},{"datetime":"2026-12-23T11:00:00+01","avg":"840.5"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"110"},{"datetime":"2026-12-23T10:45:00+01","radsg":"125"},{"datetime":"2026-12-23T11:00:00+01","radsg":"139"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"36"},{"datetime":"2026-12-23T10:45:00+01","avg":"36"},{"datetime":"2026-12-23T11:00:00+01","avg":"35"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.684142,
+45.841658
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Passo Brocon","elevation":"1610","code":"T0355","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"0.8","min":"-0.2","max":"2.0","humidex":"0.8","dewpoint":"-7.6","wetbulb":"-3.4"},{"datetime":"2026-12-23T10:45:00+01","avg":"1.0","min":"-0.4","max":"1.6","humidex":"1","dewpoint":"-8","wetbulb":"-3.5"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.6","min":"-0.2","max":"1.8","humidex":"0.6","dewpoint":"-8","wetbulb":"-3.7"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.6","max":"1.4","dvmed":"270"},{"datetime":"2026-12-23T10:30:00+01","avg":"1.0","max":"1.8","dvmed":"249"},{"datetime":"2026-12-23T10:40:00+01","avg":"0.2","max":"0.9","dvmed":""},{"datetime":"2026-12-23T10:50:00+01","avg":"1.2","max":"1.9","dvmed":"283"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.4","max":"1.0","dvmed":""},{"datetime":"2026-12-23T11:10:00+01","avg":"0.0","max":"0.1","dvmed":""}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"58"},{"datetime":"2026-12-23T10:45:00+01","avg":"55"},{"datetime":"2026-12-23T11:00:00+01","avg":"57"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"839.2"},{"datetime":"2026-12-23T10:45:00+01","avg":"839.2"},{"datetime":"2026-12-23T11:00:00+01","avg":"839.2"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"162"},{"datetime":"2026-12-23T10:45:00+01","radsg":"256"},{"datetime":"2026-12-23T11:00:00+01","radsg":"397"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"23"},{"datetime":"2026-12-23T10:45:00+01","avg":"23"},{"datetime":"2026-12-23T11:00:00+01","avg":"20"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.663267,
+46.116677
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Male' (Bivacco Marinelli)","elevation":"2100","code":"T0357","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-2.5","min":"-3.1","max":"-1.9"},{"datetime":"2026-12-23T10:45:00+01","avg":"-1.8","min":"-2.5","max":"-1.2"},{"datetime":"2026-12-23T11:00:00+01","avg":"-1.5","min":"-2.0","max":"-0.8"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.2","max":"2.3","dvmed":"185"},{"datetime":"2026-12-23T10:30:00+01","avg":"1.1","max":"2.1","dvmed":"186"},{"datetime":"2026-12-23T10:40:00+01","avg":"0.9","max":"1.5","dvmed":"193"},{"datetime":"2026-12-23T10:50:00+01","avg":"1.0","max":"1.7","dvmed":"192"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.0","max":"1.5","dvmed":"203"},{"datetime":"2026-12-23T11:10:00+01","avg":"0.9","max":"1.5","dvmed":"181"}]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"115"},{"datetime":"2026-12-23T10:45:00+01","avg":"113"},{"datetime":"2026-12-23T11:00:00+01","avg":"112"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.860666,
+46.356279
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Passo Tonale","elevation":"1875","code":"T0360","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-1.6","min":"-2.3","max":"-1.1","humidex":"-1.6","dewpoint":"-7.4","wetbulb":"-4.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"-0.9","min":"-1.3","max":"-0.6","humidex":"-0.9","dewpoint":"-7.1","wetbulb":"-4"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.2","min":"-0.8","max":"1.2","humidex":"0.2","dewpoint":"-6.4","wetbulb":"-3.1"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"2.4","max":"3.9","dvmed":"296"},{"datetime":"2026-12-23T10:30:00+01","avg":"2.4","max":"3.6","dvmed":"299"},{"datetime":"2026-12-23T10:40:00+01","avg":"2.1","max":"3.6","dvmed":"289"},{"datetime":"2026-12-23T10:50:00+01","avg":"1.2","max":"2.0","dvmed":"286"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.4","max":"0.8","dvmed":"104"},{"datetime":"2026-12-23T11:10:00+01","avg":"0.5","max":"0.8","dvmed":"359"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"71"},{"datetime":"2026-12-23T10:45:00+01","avg":"69"},{"datetime":"2026-12-23T11:00:00+01","avg":"67"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"817.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"816.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"816.4"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"212"},{"datetime":"2026-12-23T10:45:00+01","radsg":"230"},{"datetime":"2026-12-23T11:00:00+01","radsg":"243"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"87"},{"datetime":"2026-12-23T10:45:00+01","avg":"86"},{"datetime":"2026-12-23T11:00:00+01","avg":"85"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.596825,
+46.262564
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Vermiglio (Capanna Presena)","elevation":"2715","code":"T0364","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-5.8","min":"-6.7","max":"-5.2","humidex":"-5.8","dewpoint":"-8.2","wetbulb":"-7"},{"datetime":"2026-12-23T10:45:00+01","avg":"-7.3","min":"-7.9","max":"-6.6","humidex":"-7.3","dewpoint":"-10.1","wetbulb":"-8.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"-6.9","min":"-7.4","max":"-6.0","humidex":"-6.9","dewpoint":"-9.7","wetbulb":"-8.3"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.4","max":"1.0","dvmed":""},{"datetime":"2026-12-23T10:30:00+01","avg":"0.9","max":"1.8","dvmed":"278"},{"datetime":"2026-12-23T10:40:00+01","avg":"2.5","max":"4.1","dvmed":"310"},{"datetime":"2026-12-23T10:50:00+01","avg":"1.8","max":"3.1","dvmed":"191"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.7","max":"2.7","dvmed":"169"},{"datetime":"2026-12-23T11:10:00+01","avg":"0.5","max":"1.9","dvmed":"188"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"88"},{"datetime":"2026-12-23T10:45:00+01","avg":"86"},{"datetime":"2026-12-23T11:00:00+01","avg":"86"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"726.6"},{"datetime":"2026-12-23T10:45:00+01","avg":"726.4"},{"datetime":"2026-12-23T11:00:00+01","avg":"726.3"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"125"},{"datetime":"2026-12-23T10:45:00+01","radsg":"145"},{"datetime":"2026-12-23T11:00:00+01","radsg":"167"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"110"},{"datetime":"2026-12-23T10:45:00+01","avg":"110"},{"datetime":"2026-12-23T11:00:00+01","avg":"111"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.57871469,
+46.22882248
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Cima Presena","elevation":"3015","code":"T0365","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-9.6","min":"-9.6","max":"-9.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"-9.5","min":"-9.5","max":"-9.4"},{"datetime":"2026-12-23T11:00:00+01","avg":"-9.3","min":"-9.4","max":"-9.0"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"702.6"},{"datetime":"2026-12-23T10:45:00+01","avg":"702.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"702.5"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"255"},{"datetime":"2026-12-23T10:45:00+01","radsg":"266"},{"datetime":"2026-12-23T11:00:00+01","radsg":"275"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.583453,
+46.219964
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Peio","elevation":"1585","code":"T0366","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"0.6","min":"0.3","max":"1.0","humidex":"0.6","dewpoint":"-7.4","wetbulb":"-3.4"},{"datetime":"2026-12-23T10:45:00+01","avg":"2.0","min":"0.8","max":"3.6","humidex":"2","dewpoint":"-5.4","wetbulb":"-1.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.3","min":"0.8","max":"2.0","humidex":"1.3","dewpoint":"-5.9","wetbulb":"-2.3"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.4","max":"1.3","dvmed":"107"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.6","max":"1.0","dvmed":"261"},{"datetime":"2026-12-23T10:40:00+01","avg":"0.2","max":"0.8","dvmed":"179"},{"datetime":"2026-12-23T10:50:00+01","avg":"0.7","max":"1.4","dvmed":"81"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.5","max":"0.9","dvmed":"81"},{"datetime":"2026-12-23T11:10:00+01","avg":"0.2","max":"0.8","dvmed":"109"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"60"},{"datetime":"2026-12-23T10:45:00+01","avg":"63"},{"datetime":"2026-12-23T11:00:00+01","avg":"64"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"840.9"},{"datetime":"2026-12-23T10:45:00+01","avg":"841.0"},{"datetime":"2026-12-23T11:00:00+01","avg":"840.8"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"277"},{"datetime":"2026-12-23T10:45:00+01","radsg":"312"},{"datetime":"2026-12-23T11:00:00+01","radsg":"342"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.67783,
+46.364364
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Cavalese","elevation":"958","code":"T0367","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"0.6","min":"0.2","max":"1.0","humidex":"0.6","dewpoint":"-2.8","wetbulb":"-1.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"0.8","min":"0.5","max":"1.2","humidex":"0.8","dewpoint":"-2.6","wetbulb":"-0.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.5","min":"1.2","max":"2.0","humidex":"1.5","dewpoint":"-2.5","wetbulb":"-0.5"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.5","max":"2.7","dvmed":"83"},{"datetime":"2026-12-23T10:30:00+01","avg":"1.6","max":"3.2","dvmed":"65"},{"datetime":"2026-12-23T10:40:00+01","avg":"2.3","max":"3.7","dvmed":"75"},{"datetime":"2026-12-23T10:50:00+01","avg":"2.6","max":"4.9","dvmed":"53"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.4","max":"3.8","dvmed":"91"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.2","max":"3.0","dvmed":"88"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"83"},{"datetime":"2026-12-23T10:45:00+01","avg":"83"},{"datetime":"2026-12-23T11:00:00+01","avg":"80"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"910.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"909.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"909.8"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"365"},{"datetime":"2026-12-23T10:45:00+01","radsg":"391"},{"datetime":"2026-12-23T11:00:00+01","radsg":"411"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.451713,
+46.284782
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Monte Bondone (Viote)","elevation":"1490","code":"T0368","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"1.8","min":"1.2","max":"2.4","humidex":"1.8","dewpoint":"-5","wetbulb":"-1.6"},{"datetime":"2026-12-23T10:45:00+01","avg":"2.3","min":"1.9","max":"2.7","humidex":"2.3","dewpoint":"-5.1","wetbulb":"-1.4"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.2","max":"3.0","dvmed":"217"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.8","max":"2.0","dvmed":"244"},{"datetime":"2026-12-23T10:50:00+01","avg":"0.7","max":"1.9","dvmed":"208"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"66"},{"datetime":"2026-12-23T10:45:00+01","avg":"63"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"850.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"850.4"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"54"},{"datetime":"2026-12-23T10:45:00+01","radsg":"56"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"30"},{"datetime":"2026-12-23T10:45:00+01","avg":"29"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.054869,
+46.013651
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Passo Sommo","elevation":"1360","code":"T0369","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"0.4","min":"0.1","max":"0.7","humidex":"0.4","dewpoint":"-3","wetbulb":"-1.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"0.9","min":"0.5","max":"1.3","humidex":"0.9","dewpoint":"-2.7","wetbulb":"-0.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.7","min":"0.2","max":"1.1","humidex":"0.7","dewpoint":"-3.3","wetbulb":"-1.3"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.1","max":"1.4","dvmed":"185"},{"datetime":"2026-12-23T10:30:00+01","avg":"1.5","max":"2.7","dvmed":"147"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.0","max":"2.3","dvmed":"132"},{"datetime":"2026-12-23T10:50:00+01","avg":"1.8","max":"2.9","dvmed":"124"},{"datetime":"2026-12-23T11:00:00+01","avg":"3.1","max":"5.3","dvmed":"135"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.6","max":"3.6","dvmed":"101"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"83"},{"datetime":"2026-12-23T10:45:00+01","avg":"82"},{"datetime":"2026-12-23T11:00:00+01","avg":"80"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"868.0"},{"datetime":"2026-12-23T10:45:00+01","avg":"867.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"867.9"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"279"},{"datetime":"2026-12-23T10:45:00+01","radsg":"289"},{"datetime":"2026-12-23T11:00:00+01","radsg":"296"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"12"},{"datetime":"2026-12-23T10:45:00+01","avg":"13"},{"datetime":"2026-12-23T11:00:00+01","avg":"13"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.206083,
+45.918646
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Lases (frana)","elevation":"705","code":"T0371","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"2.9","min":"1.9","max":"3.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"3.2","min":"2.7","max":"4.0"},{"datetime":"2026-12-23T11:00:00+01","avg":"3.0","min":"2.8","max":"3.5"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"942.0"},{"datetime":"2026-12-23T10:45:00+01","avg":"941.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"941.5"}]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.223419,
+46.139381
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Peio (Crozzi Taviela)","elevation":"2960","code":"T0372","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-8.2","min":"-8.3","max":"-7.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"-7.9","min":"-8.1","max":"-7.6"},{"datetime":"2026-12-23T11:00:00+01","avg":"-7.8","min":"-8.4","max":"-7.4"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.7","max":"1.9","dvmed":"171"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.1","max":"0.6","dvmed":""},{"datetime":"2026-12-23T10:40:00+01","avg":"0.0","max":"0.2","dvmed":""},{"datetime":"2026-12-23T10:50:00+01","avg":"0.1","max":"0.9","dvmed":""},{"datetime":"2026-12-23T11:00:00+01","avg":"0.0","max":"0.0","dvmed":""},{"datetime":"2026-12-23T11:10:00+01","avg":"0.0","max":"0.0","dvmed":""}]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"92"},{"datetime":"2026-12-23T10:45:00+01","avg":"91"},{"datetime":"2026-12-23T11:00:00+01","avg":"90"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.631957,
+46.384176
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Daone (Malga Bissina)","elevation":"1785","code":"T0373","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-4.3","min":"-5.0","max":"-3.7","humidex":"-4.3","dewpoint":"-6.7","wetbulb":"-5.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"-3.9","min":"-4.9","max":"-2.7","humidex":"-3.9","dewpoint":"-6.7","wetbulb":"-5.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"-4.2","min":"-4.8","max":"-2.9","humidex":"-4.2","dewpoint":"-6.8","wetbulb":"-5.5"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"2.5","max":"3.7","dvmed":"349"},{"datetime":"2026-12-23T10:30:00+01","avg":"2.4","max":"3.4","dvmed":"359"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.8","max":"3.0","dvmed":"348"},{"datetime":"2026-12-23T10:50:00+01","avg":"2.0","max":"2.7","dvmed":"354"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.4","max":"2.8","dvmed":"357"},{"datetime":"2026-12-23T11:10:00+01","avg":"2.4","max":"2.9","dvmed":"355"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"88"},{"datetime":"2026-12-23T10:45:00+01","avg":"86"},{"datetime":"2026-12-23T11:00:00+01","avg":"87"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"821.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"821.5"},{"datetime":"2026-12-23T11:00:00+01","avg":"821.5"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"348"},{"datetime":"2026-12-23T10:45:00+01","radsg":"461"},{"datetime":"2026-12-23T11:00:00+01","radsg":"482"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"100"},{"datetime":"2026-12-23T10:45:00+01","avg":"99"},{"datetime":"2026-12-23T11:00:00+01","avg":"99"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.514122,
+46.052903
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Rovereto (Malga Zugna)","elevation":"1620","code":"T0374","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-2.2","min":"-2.5","max":"-2.1","humidex":"-2.2","dewpoint":"-2.4","wetbulb":"-2.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"-2.6","min":"-2.8","max":"-2.5","humidex":"-2.6","dewpoint":"-2.8","wetbulb":"-2.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"-2.5","min":"-2.6","max":"-2.3","humidex":"-2.5","dewpoint":"-2.7","wetbulb":"-2.6"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"2.1","max":"3.1","dvmed":"68"},{"datetime":"2026-12-23T10:30:00+01","avg":"1.8","max":"2.7","dvmed":"73"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.8","max":"2.6","dvmed":"78"},{"datetime":"2026-12-23T10:50:00+01","avg":"1.9","max":"2.6","dvmed":"74"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.1","max":"2.8","dvmed":"72"},{"datetime":"2026-12-23T11:10:00+01","avg":"2.1","max":"3.0","dvmed":"77"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"99"},{"datetime":"2026-12-23T10:45:00+01","avg":"99"},{"datetime":"2026-12-23T11:00:00+01","avg":"99"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"838.6"},{"datetime":"2026-12-23T10:45:00+01","avg":"838.6"},{"datetime":"2026-12-23T11:00:00+01","avg":"838.6"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"37"},{"datetime":"2026-12-23T10:45:00+01","radsg":"40"},{"datetime":"2026-12-23T11:00:00+01","radsg":"43"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"30"},{"datetime":"2026-12-23T10:45:00+01","avg":"30"},{"datetime":"2026-12-23T11:00:00+01","avg":"30"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.058163,
+45.807557
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Dro (Marocche)","elevation":"282","code":"T0379","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"3.8","min":"3.1","max":"5.0","humidex":"3.8","dewpoint":"-0.2","wetbulb":"1.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"5.1","min":"4.8","max":"5.4","humidex":"5.1","dewpoint":"-0.1","wetbulb":"2.5"},{"datetime":"2026-12-23T11:00:00+01","avg":"5.7","min":"5.3","max":"6.0","humidex":"5.7","dewpoint":"-0.1","wetbulb":"2.8"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.6","max":"2.9","dvmed":"59"},{"datetime":"2026-12-23T10:30:00+01","avg":"1.9","max":"4.3","dvmed":"59"},{"datetime":"2026-12-23T10:40:00+01","avg":"2.9","max":"4.2","dvmed":"59"},{"datetime":"2026-12-23T10:50:00+01","avg":"2.6","max":"4.0","dvmed":"71"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.4","max":"3.4","dvmed":"65"},{"datetime":"2026-12-23T11:10:00+01","avg":"2.1","max":"3.2","dvmed":"60"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"80"},{"datetime":"2026-12-23T10:45:00+01","avg":"74"},{"datetime":"2026-12-23T11:00:00+01","avg":"71"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"992.9"},{"datetime":"2026-12-23T10:45:00+01","avg":"993.1"},{"datetime":"2026-12-23T11:00:00+01","avg":"992.9"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"97"},{"datetime":"2026-12-23T10:45:00+01","radsg":"238"},{"datetime":"2026-12-23T11:00:00+01","radsg":"265"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.94125,
+45.983947
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Pian Palu' (Malga Giumella)","elevation":"1945","code":"T0380","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-5.1","min":"-5.3","max":"-4.7"},{"datetime":"2026-12-23T10:45:00+01","avg":"-4.4","min":"-4.7","max":"-3.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"-2.0","min":"-3.9","max":"-0.3"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.612562,
+46.340912
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Vallarsa (Parrocchia)","elevation":"737","code":"T0381","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"0.0","min":"-0.2","max":"0.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"0.4","min":"0.0","max":"0.8"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.9","min":"0.8","max":"1.0"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.122849,
+45.780307
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Dos Del Sabion (Monte Grual)","elevation":"1894","code":"T0382","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-2.8","min":"-3.2","max":"-2.4","humidex":"-2.8","dewpoint":"-8","wetbulb":"-5.4"},{"datetime":"2026-12-23T10:45:00+01","avg":"-2.6","min":"-3.0","max":"-2.3","humidex":"-2.6","dewpoint":"-7.6","wetbulb":"-5.1"},{"datetime":"2026-12-23T11:00:00+01","avg":"-2.3","min":"-2.6","max":"-2.0","humidex":"-2.3","dewpoint":"-7.7","wetbulb":"-5"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.7","max":"1.4","dvmed":"262"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.8","max":"1.3","dvmed":"210"},{"datetime":"2026-12-23T10:40:00+01","avg":"0.8","max":"1.7","dvmed":"178"},{"datetime":"2026-12-23T10:50:00+01","avg":"0.7","max":"1.2","dvmed":"185"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.7","max":"1.1","dvmed":"178"},{"datetime":"2026-12-23T11:10:00+01","avg":"0.7","max":"1.2","dvmed":"172"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"74"},{"datetime":"2026-12-23T10:45:00+01","avg":"75"},{"datetime":"2026-12-23T11:00:00+01","avg":"73"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"809.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"810.0"},{"datetime":"2026-12-23T11:00:00+01","avg":"810.5"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"47"},{"datetime":"2026-12-23T10:45:00+01","radsg":"51"},{"datetime":"2026-12-23T11:00:00+01","radsg":"56"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"80"},{"datetime":"2026-12-23T10:45:00+01","avg":"81"},{"datetime":"2026-12-23T11:00:00+01","avg":"81"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.81181345,
+46.17225481
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Molveno","elevation":"835","code":"T0383","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"5.6","min":"5.4","max":"6.0"},{"datetime":"2026-12-23T10:45:00+01","avg":"5.9","min":"5.8","max":"6.1"},{"datetime":"2026-12-23T11:00:00+01","avg":"5.7","min":"5.4","max":"6.1"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.957526,
+46.141618
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Predazzo","elevation":"1000","code":"T0389","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-0.9","min":"-1.3","max":"-0.7"},{"datetime":"2026-12-23T10:45:00+01","avg":"-0.3","min":"-1.0","max":"0.0"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.1","min":"-0.4","max":"0.6"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.598248,
+46.297866
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Telve","elevation":"410","code":"T0392","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"1.4","min":"1.2","max":"1.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"1.8","min":"1.5","max":"2.0"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.1","min":"1.7","max":"2.5"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.477478,
+46.058046
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Storo","elevation":"385","code":"T0393","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-0.3","min":"-0.6","max":"-0.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"0.5","min":"-0.5","max":"0.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.0","min":"0.2","max":"2.1"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.562447,
+45.846767
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Cles (Maso Maiano)","elevation":"655","code":"T0397","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"3.1","min":"2.1","max":"4.0"},{"datetime":"2026-12-23T10:45:00+01","avg":"3.8","min":"2.9","max":"4.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.7","min":"2.5","max":"3.9"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"948.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"948.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"948.6"}]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.039903,
+46.361167
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Fondo","elevation":"910","code":"T0399","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"1.8","min":"1.5","max":"2.0"},{"datetime":"2026-12-23T10:45:00+01","avg":"2.0","min":"1.7","max":"2.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.1","min":"1.6","max":"2.6"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.129627,
+46.437705
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Arco (Bruttagosto)","elevation":"85","code":"T0401","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"5.7","min":"4.8","max":"6.6"},{"datetime":"2026-12-23T10:45:00+01","avg":"6.8","min":"6.4","max":"7.2"},{"datetime":"2026-12-23T11:00:00+01","avg":"7.3","min":"7.0","max":"7.7"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.887133,
+45.910374
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Bezzecca (Spessa)","elevation":"710","code":"T0402","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"1.7","min":"1.4","max":"2.0"},{"datetime":"2026-12-23T10:45:00+01","avg":"2.1","min":"1.8","max":"2.4"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.6","min":"2.2","max":"3.0"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.725025,
+45.895628
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Canazei (Ciampac)","elevation":"2150","code":"T0403","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-5.4","min":"-6.4","max":"-4.8","humidex":"-5.4","dewpoint":"-10.2","wetbulb":"-7.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"-4.5","min":"-4.9","max":"-4.3","humidex":"-4.5","dewpoint":"-9.7","wetbulb":"-7.1"},{"datetime":"2026-12-23T11:00:00+01","avg":"-4.1","min":"-4.7","max":"-3.7","humidex":"-4.1","dewpoint":"-9.3","wetbulb":"-6.7"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"2.0","max":"3.3","dvmed":"258"},{"datetime":"2026-12-23T10:30:00+01","avg":"2.4","max":"3.0","dvmed":"242"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.6","max":"2.7","dvmed":"163"},{"datetime":"2026-12-23T10:50:00+01","avg":"2.1","max":"3.1","dvmed":"142"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.9","max":"2.4","dvmed":"150"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.8","max":"2.4","dvmed":"166"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"76"},{"datetime":"2026-12-23T10:45:00+01","avg":"74"},{"datetime":"2026-12-23T11:00:00+01","avg":"74"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"783.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"784.1"},{"datetime":"2026-12-23T11:00:00+01","avg":"783.7"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"29"},{"datetime":"2026-12-23T10:45:00+01","radsg":"47"},{"datetime":"2026-12-23T11:00:00+01","radsg":"51"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.769081,
+46.445989
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Marmolada (Sas Del Mul)","elevation":"2606","code":"T0404","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-9.4","min":"-9.7","max":"-9.2","humidex":"-9.4","dewpoint":"-14.8","wetbulb":"-12.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"-9.2","min":"-9.3","max":"-8.9","humidex":"-9.2","dewpoint":"-14","wetbulb":"-11.6"},{"datetime":"2026-12-23T11:00:00+01","avg":"-9.5","min":"-9.8","max":"-9.2","humidex":"-9.5","dewpoint":"-14.5","wetbulb":"-12"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.6","max":"2.9","dvmed":"276"},{"datetime":"2026-12-23T10:30:00+01","avg":"2.4","max":"4.2","dvmed":"279"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.3","max":"3.5","dvmed":"272"},{"datetime":"2026-12-23T10:50:00+01","avg":"2.4","max":"4.0","dvmed":"231"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.7","max":"2.8","dvmed":"238"},{"datetime":"2026-12-23T11:10:00+01","avg":"2.2","max":"3.6","dvmed":"238"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"73"},{"datetime":"2026-12-23T10:45:00+01","avg":"76"},{"datetime":"2026-12-23T11:00:00+01","avg":"75"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"789.6"},{"datetime":"2026-12-23T10:45:00+01","avg":"789.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"789.7"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"1"},{"datetime":"2026-12-23T10:45:00+01","radsg":"0"},{"datetime":"2026-12-23T11:00:00+01","radsg":"6"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"80"},{"datetime":"2026-12-23T10:45:00+01","avg":"79"},{"datetime":"2026-12-23T11:00:00+01","avg":"80"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.880813,
+46.443614
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Ala (Maso Le Pozze)","elevation":"170","code":"T0405","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"3.9","min":"3.6","max":"4.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"4.3","min":"4.0","max":"4.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"5.1","min":"4.7","max":"5.4"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.023828,
+45.786137
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Paganella (Malga Terlago)","elevation":"1790","code":"T0406","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-2.1","min":"-2.4","max":"-1.8","humidex":"-2.1","dewpoint":"-5.9","wetbulb":"-4"},{"datetime":"2026-12-23T10:45:00+01","avg":"-1.9","min":"-2.0","max":"-1.7","humidex":"-1.9","dewpoint":"-5.9","wetbulb":"-3.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"-1.6","min":"-1.9","max":"-1.0","humidex":"-1.6","dewpoint":"-6","wetbulb":"-3.8"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.7","max":"4.1","dvmed":"296"},{"datetime":"2026-12-23T10:30:00+01","avg":"1.6","max":"3.5","dvmed":"261"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.7","max":"3.2","dvmed":"290"},{"datetime":"2026-12-23T10:50:00+01","avg":"1.6","max":"3.0","dvmed":"300"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.3","max":"2.8","dvmed":"315"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.1","max":"2.6","dvmed":"305"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"81"},{"datetime":"2026-12-23T10:45:00+01","avg":"80"},{"datetime":"2026-12-23T11:00:00+01","avg":"78"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"819.2"},{"datetime":"2026-12-23T10:45:00+01","avg":"819.1"},{"datetime":"2026-12-23T11:00:00+01","avg":"819.5"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"366"},{"datetime":"2026-12-23T10:45:00+01","radsg":"395"},{"datetime":"2026-12-23T11:00:00+01","radsg":"418"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"95"},{"datetime":"2026-12-23T10:45:00+01","avg":"95"},{"datetime":"2026-12-23T11:00:00+01","avg":"94"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.021504,
+46.143008
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Grigno (Barricata)","elevation":"1345","code":"T0407","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-0.8","min":"-1.9","max":"0.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"-0.3","min":"-1.3","max":"0.8"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.2","min":"-1.5","max":"1.0"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"6"},{"datetime":"2026-12-23T10:45:00+01","avg":"6"},{"datetime":"2026-12-23T11:00:00+01","avg":"5"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.590219,
+45.979906
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Mezzolombardo (Maso Delle Part)","elevation":"204","code":"T0408","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"5.8","min":"5.0","max":"6.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"5.3","min":"4.6","max":"5.8"},{"datetime":"2026-12-23T11:00:00+01","avg":"5.7","min":"5.4","max":"5.9"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"1000.4"},{"datetime":"2026-12-23T10:45:00+01","avg":"1000.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"1000.2"}]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.104432,
+46.187266
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Pergine Valsugana","elevation":"498","code":"T0409","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-0.3","min":"-0.5","max":"0.4","humidex":"-0.3","dewpoint":"-0.3","wetbulb":"-0.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"0.4","min":"0.0","max":"0.9","humidex":"0.4","dewpoint":"0.4","wetbulb":"0.4"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.3","min":"0.6","max":"1.8","humidex":"1.3","dewpoint":"1.3","wetbulb":"1.3"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.3","max":"0.8","dvmed":"100"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.3","max":"0.6","dvmed":"96"},{"datetime":"2026-12-23T10:40:00+01","avg":"0.1","max":"0.4","dvmed":""},{"datetime":"2026-12-23T10:50:00+01","avg":"0.4","max":"0.7","dvmed":"31"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.0","max":"0.2","dvmed":""},{"datetime":"2026-12-23T11:10:00+01","avg":"0.2","max":"0.5","dvmed":""}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"100"},{"datetime":"2026-12-23T10:45:00+01","avg":"100"},{"datetime":"2026-12-23T11:00:00+01","avg":"100"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"967.9"},{"datetime":"2026-12-23T10:45:00+01","avg":"967.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"967.4"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"197"},{"datetime":"2026-12-23T10:45:00+01","radsg":"347"},{"datetime":"2026-12-23T11:00:00+01","radsg":"351"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.24426731,
+46.06188027
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Daone (Pracul)","elevation":"897","code":"T0410","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-2.2","min":"-2.3","max":"-2.0"},{"datetime":"2026-12-23T10:45:00+01","avg":"-2.0","min":"-2.1","max":"-1.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"-1.9","min":"-2.0","max":"-1.8"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.563104,
+45.971466
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Zuclo (Malga Casinot)","elevation":"1695","code":"T0412","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-1.6","min":"-2.3","max":"-1.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"-1.4","min":"-1.9","max":"-0.8"},{"datetime":"2026-12-23T11:00:00+01","avg":"-1.2","min":"-1.8","max":"-0.7"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.742036,
+45.971281
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Val D'Ambiez","elevation":"1888","code":"T0413","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-0.1","min":"-1.5","max":"1.9"},{"datetime":"2026-12-23T10:45:00+01","avg":"1.3","min":"0.3","max":"2.0"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.5","min":"-0.4","max":"1.5"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"100"},{"datetime":"2026-12-23T10:45:00+01","avg":"100"},{"datetime":"2026-12-23T11:00:00+01","avg":"98"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.881405,
+46.133428
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "San Lorenzo In Banale (Pergoletti)","elevation":"685","code":"T0414","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"0.9","min":"0.3","max":"1.6","humidex":"0.9","dewpoint":"-0.1","wetbulb":"0.4"},{"datetime":"2026-12-23T10:45:00+01","avg":"0.5","min":"0.1","max":"0.8","humidex":"0.5","dewpoint":"-0.7","wetbulb":"-0.1"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.7","min":"0.4","max":"1.2","humidex":"0.7","dewpoint":"-0.3","wetbulb":"0.2"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.8","max":"2.1","dvmed":"293"},{"datetime":"2026-12-23T10:30:00+01","avg":"1.4","max":"3.0","dvmed":"210"},{"datetime":"2026-12-23T10:40:00+01","avg":"2.4","max":"4.1","dvmed":"220"},{"datetime":"2026-12-23T10:50:00+01","avg":"2.5","max":"4.0","dvmed":"223"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.9","max":"3.5","dvmed":"223"},{"datetime":"2026-12-23T11:10:00+01","avg":"2.0","max":"3.2","dvmed":"220"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"95"},{"datetime":"2026-12-23T10:45:00+01","avg":"94"},{"datetime":"2026-12-23T11:00:00+01","avg":"95"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"942.7"},{"datetime":"2026-12-23T10:45:00+01","avg":"942.5"},{"datetime":"2026-12-23T11:00:00+01","avg":"942.9"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"248"},{"datetime":"2026-12-23T10:45:00+01","radsg":"262"},{"datetime":"2026-12-23T11:00:00+01","radsg":"292"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.9113,
+46.066311
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Rumo (Lanza)","elevation":"1100","code":"T0417","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"2.4","min":"1.7","max":"2.8","humidex":"2.4","dewpoint":"-1.8","wetbulb":"0.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"2.0","min":"1.6","max":"2.5","humidex":"2","dewpoint":"-1.6","wetbulb":"0.2"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.5","min":"2.1","max":"2.9","humidex":"2.5","dewpoint":"-0.7","wetbulb":"0.9"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.7","max":"1.1","dvmed":"89"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.6","max":"1.5","dvmed":"145"},{"datetime":"2026-12-23T10:40:00+01","avg":"0.7","max":"1.3","dvmed":"78"},{"datetime":"2026-12-23T10:50:00+01","avg":"1.0","max":"1.6","dvmed":"73"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.9","max":"1.8","dvmed":"101"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.2","max":"1.9","dvmed":"150"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"79"},{"datetime":"2026-12-23T10:45:00+01","avg":"82"},{"datetime":"2026-12-23T11:00:00+01","avg":"84"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"892.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"892.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"892.9"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"333"},{"datetime":"2026-12-23T10:45:00+01","radsg":"279"},{"datetime":"2026-12-23T11:00:00+01","radsg":"268"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"2"},{"datetime":"2026-12-23T10:45:00+01","avg":"2"},{"datetime":"2026-12-23T11:00:00+01","avg":"2"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.008531,
+46.45391
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Castelfondo (Malga Castrin)","elevation":"1815","code":"T0418","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-0.6","min":"-1.1","max":"-0.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"-1.2","min":"-1.9","max":"-0.8"},{"datetime":"2026-12-23T11:00:00+01","avg":"-1.5","min":"-1.7","max":"-1.3"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.043574,
+46.510001
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Tonadico (Castelpietra)","elevation":"1045","code":"T0419","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"0.1","min":"-0.4","max":"0.7"},{"datetime":"2026-12-23T10:45:00+01","avg":"1.0","min":"0.6","max":"1.6"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.7","min":"1.2","max":"2.3"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.6","max":"1.3","dvmed":"50"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.5","max":"0.9","dvmed":"70"},{"datetime":"2026-12-23T10:40:00+01","avg":"0.4","max":"0.9","dvmed":"72"},{"datetime":"2026-12-23T10:50:00+01","avg":"0.4","max":"1.0","dvmed":"139"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.4","max":"1.0","dvmed":"87"},{"datetime":"2026-12-23T11:10:00+01","avg":"0.8","max":"1.3","dvmed":"66"}]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"1"},{"datetime":"2026-12-23T10:45:00+01","avg":"2"},{"datetime":"2026-12-23T11:00:00+01","avg":"3"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.865668,
+46.198934
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Mezzano","elevation":"640","code":"T0420","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-0.5","min":"-0.6","max":"-0.4","humidex":"-0.5","dewpoint":"-0.5","wetbulb":"-0.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"-0.3","min":"-0.4","max":"-0.1","humidex":"-0.3","dewpoint":"-0.3","wetbulb":"-0.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.4","min":"-0.3","max":"1.8","humidex":"0.4","dewpoint":"0.4","wetbulb":"0.4"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.0","max":"0.0","dvmed":""},{"datetime":"2026-12-23T10:30:00+01","avg":"0.0","max":"1.1","dvmed":"80"},{"datetime":"2026-12-23T10:40:00+01","avg":"0.0","max":"0.0","dvmed":""},{"datetime":"2026-12-23T10:50:00+01","avg":"0.0","max":"0.0","dvmed":""},{"datetime":"2026-12-23T11:00:00+01","avg":"0.0","max":"0.0","dvmed":""},{"datetime":"2026-12-23T11:10:00+01","avg":"0.0","max":"0.0","dvmed":""}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"100"},{"datetime":"2026-12-23T10:45:00+01","avg":"100"},{"datetime":"2026-12-23T11:00:00+01","avg":"100"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"946.6"},{"datetime":"2026-12-23T10:45:00+01","avg":"946.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"946.3"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"29"},{"datetime":"2026-12-23T10:45:00+01","radsg":"30"},{"datetime":"2026-12-23T11:00:00+01","radsg":"229"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.812625,
+46.154673
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Caoria","elevation":"803","code":"T0421","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"3.0","min":"2.4","max":"3.4","humidex":"3","dewpoint":"3","wetbulb":"3"},{"datetime":"2026-12-23T10:45:00+01","avg":"3.6","min":"3.1","max":"4.1","humidex":"3.6","dewpoint":"3.6","wetbulb":"3.6"},{"datetime":"2026-12-23T11:00:00+01","avg":"4.0","min":"3.6","max":"4.3","humidex":"4","dewpoint":"3","wetbulb":"3.5"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.3","max":"0.7","dvmed":"287"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.5","max":"0.8","dvmed":"228"},{"datetime":"2026-12-23T10:40:00+01","avg":"0.7","max":"1.4","dvmed":"202"},{"datetime":"2026-12-23T10:50:00+01","avg":"0.6","max":"1.7","dvmed":"173"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.5","max":"1.2","dvmed":"192"},{"datetime":"2026-12-23T11:10:00+01","avg":"0.5","max":"1.1","dvmed":"297"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"100"},{"datetime":"2026-12-23T10:45:00+01","avg":"100"},{"datetime":"2026-12-23T11:00:00+01","avg":"95"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"930.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"930.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"930.1"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"297"},{"datetime":"2026-12-23T10:45:00+01","radsg":"279"},{"datetime":"2026-12-23T11:00:00+01","radsg":"297"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"0"},{"datetime":"2026-12-23T10:45:00+01","avg":"0"},{"datetime":"2026-12-23T11:00:00+01","avg":"0"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.683911,
+46.192017
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Pieve Tesino (Malga Sorgazza)","elevation":"1435","code":"T0422","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-0.7","min":"-1.0","max":"-0.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"-0.7","min":"-1.1","max":"-0.2"},{"datetime":"2026-12-23T11:00:00+01","avg":"-0.2","min":"-0.7","max":"0.6"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.59989,
+46.133545
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Grigno","elevation":"238","code":"T0423","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"2.8","min":"2.5","max":"3.1","humidex":"2.8","dewpoint":"2.8","wetbulb":"2.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"3.2","min":"2.9","max":"3.5","humidex":"3.2","dewpoint":"3.2","wetbulb":"3.2"},{"datetime":"2026-12-23T11:00:00+01","avg":"3.5","min":"3.1","max":"3.9","humidex":"3.5","dewpoint":"3.5","wetbulb":"3.5"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.7","max":"1.2","dvmed":"327"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.7","max":"1.4","dvmed":"323"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.1","max":"1.7","dvmed":"297"},{"datetime":"2026-12-23T10:50:00+01","avg":"1.4","max":"2.6","dvmed":"303"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.6","max":"2.6","dvmed":"296"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.3","max":"2.4","dvmed":"315"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"100"},{"datetime":"2026-12-23T10:45:00+01","avg":"100"},{"datetime":"2026-12-23T11:00:00+01","avg":"100"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"1000.4"},{"datetime":"2026-12-23T10:45:00+01","avg":"1000.1"},{"datetime":"2026-12-23T11:00:00+01","avg":"999.5"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"209"},{"datetime":"2026-12-23T10:45:00+01","radsg":"239"},{"datetime":"2026-12-23T11:00:00+01","radsg":"252"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.656835,
+46.006312
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Passo Pian Delle Fugazze","elevation":"1170","code":"T0425","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-1.2","min":"-1.5","max":"-1.0","humidex":"-1.2","dewpoint":"-3","wetbulb":"-2.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"-1.1","min":"-1.4","max":"-0.9","humidex":"-1.1","dewpoint":"-2.9","wetbulb":"-2"},{"datetime":"2026-12-23T11:00:00+01","avg":"-1.2","min":"-1.4","max":"-0.9","humidex":"-1.2","dewpoint":"-3","wetbulb":"-2.1"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"2.0","max":"2.5","dvmed":"358"},{"datetime":"2026-12-23T10:30:00+01","avg":"1.8","max":"2.4","dvmed":"350"},{"datetime":"2026-12-23T10:40:00+01","avg":"1.7","max":"2.0","dvmed":"348"},{"datetime":"2026-12-23T10:50:00+01","avg":"1.7","max":"2.0","dvmed":"359"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.7","max":"2.2","dvmed":"358"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.5","max":"1.9","dvmed":"350"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"91"},{"datetime":"2026-12-23T10:45:00+01","avg":"91"},{"datetime":"2026-12-23T11:00:00+01","avg":"91"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"887.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"887.2"},{"datetime":"2026-12-23T11:00:00+01","avg":"887.2"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"0"},{"datetime":"2026-12-23T10:45:00+01","radsg":"0"},{"datetime":"2026-12-23T11:00:00+01","radsg":"0"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"19"},{"datetime":"2026-12-23T10:45:00+01","avg":"19"},{"datetime":"2026-12-23T11:00:00+01","avg":"19"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.174829,
+45.758997
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Giustino (frana)","elevation":"877","code":"T0426","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"0.3","min":"0.0","max":"0.6"},{"datetime":"2026-12-23T10:45:00+01","avg":"0.3","min":"0.0","max":"0.6"},{"datetime":"2026-12-23T11:00:00+01","avg":"1.0","min":"0.5","max":"1.3"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.775487,
+46.147487
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Folgarida Alta","elevation":"1368","code":"T0427","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-3.3","min":"-3.6","max":"-3.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"-2.3","min":"-3.1","max":"-1.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"-1.2","min":"-1.7","max":"-0.7"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.86522,
+46.30186
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Pieve Di Bono","elevation":"525","code":"T0428","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"2.5","min":"2.3","max":"2.7"},{"datetime":"2026-12-23T10:45:00+01","avg":"2.9","min":"2.7","max":"3.1"},{"datetime":"2026-12-23T11:00:00+01","avg":"3.6","min":"3.1","max":"4.0"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.642872,
+45.940987
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Lago Di Calaita","elevation":"1605","code":"T0429","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-4.9","min":"-5.7","max":"-3.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"-4.3","min":"-5.7","max":"-3.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"-4.8","min":"-6.0","max":"-3.4"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"23"},{"datetime":"2026-12-23T10:45:00+01","avg":"22"},{"datetime":"2026-12-23T11:00:00+01","avg":"24"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.793483,
+46.200619
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Capriana","elevation":"1055","code":"T0431","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"0.2","min":"-0.1","max":"0.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"0.4","min":"0.2","max":"0.6"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.7","min":"0.2","max":"1.1"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.33633,
+46.263079
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Val Sella (Montagnola)","elevation":"956","code":"T0432","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-1.5","min":"-1.8","max":"-1.2"},{"datetime":"2026-12-23T10:45:00+01","avg":"-1.2","min":"-1.4","max":"-1.1"},{"datetime":"2026-12-23T11:00:00+01","avg":"-1.1","min":"-1.2","max":"-1.0"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.379319,
+46.006134
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Val Genova (Malga Caret)","elevation":"1418","code":"T0433","prec": "", "prec_cum": "","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-4.8","min":"-5.0","max":"-4.3","humidex":"-4.8","dewpoint":"-6.6","wetbulb":"-5.7"},{"datetime":"2026-12-23T10:45:00+01","avg":"-4.3","min":"-4.8","max":"-3.8","humidex":"-4.3","dewpoint":"-6.1","wetbulb":"-5.2"},{"datetime":"2026-12-23T11:00:00+01","avg":"-3.2","min":"-3.7","max":"-2.5","humidex":"-3.2","dewpoint":"-5.2","wetbulb":"-4.2"}]},"precipitation":{"um": "mm","data":[]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.0","max":"1.2","dvmed":"299"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.6","max":"1.1","dvmed":"302"},{"datetime":"2026-12-23T10:40:00+01","avg":"0.7","max":"1.0","dvmed":"302"},{"datetime":"2026-12-23T10:50:00+01","avg":"0.6","max":"1.0","dvmed":"305"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.7","max":"1.4","dvmed":"305"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"91"},{"datetime":"2026-12-23T10:45:00+01","avg":"91"},{"datetime":"2026-12-23T11:00:00+01","avg":"90"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"860.0"},{"datetime":"2026-12-23T10:45:00+01","avg":"859.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"860.2"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"38"},{"datetime":"2026-12-23T10:45:00+01","radsg":"251"},{"datetime":"2026-12-23T11:00:00+01","radsg":"324"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"48"},{"datetime":"2026-12-23T10:45:00+01","avg":"47"},{"datetime":"2026-12-23T11:00:00+01","avg":"48"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.634818,
+46.18142
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Pinzolo (Malga Zeledria)","elevation":"1775","code":"T0435","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-1.7","min":"-1.9","max":"-1.5"},{"datetime":"2026-12-23T10:45:00+01","avg":"-1.4","min":"-1.7","max":"-1.1"},{"datetime":"2026-12-23T11:00:00+01","avg":"-1.3","min":"-1.5","max":"-0.9"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"87"},{"datetime":"2026-12-23T10:45:00+01","avg":"87"},{"datetime":"2026-12-23T11:00:00+01","avg":"86"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.834362,
+46.244878
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Canazei (Gries)","elevation":"1465","code":"T0437","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-1.3","min":"-1.5","max":"-1.0","humidex":"-1.3","dewpoint":"-5.3","wetbulb":"-3.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"-0.6","min":"-1.2","max":"-0.3","humidex":"-0.6","dewpoint":"-5","wetbulb":"-2.8"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.0","min":"-0.4","max":"0.5","humidex":"0","dewpoint":"-5","wetbulb":"-2.5"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"3.0","max":"5.2","dvmed":"77"},{"datetime":"2026-12-23T10:30:00+01","avg":"2.8","max":"5.0","dvmed":"95"},{"datetime":"2026-12-23T10:40:00+01","avg":"2.5","max":"4.3","dvmed":"89"},{"datetime":"2026-12-23T10:50:00+01","avg":"2.3","max":"3.9","dvmed":"88"},{"datetime":"2026-12-23T11:00:00+01","avg":"2.2","max":"4.4","dvmed":"77"},{"datetime":"2026-12-23T11:10:00+01","avg":"2.5","max":"4.0","dvmed":"87"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"80"},{"datetime":"2026-12-23T10:45:00+01","avg":"78"},{"datetime":"2026-12-23T11:00:00+01","avg":"75"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"855.3"},{"datetime":"2026-12-23T10:45:00+01","avg":"855.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"855.5"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"56"},{"datetime":"2026-12-23T10:45:00+01","radsg":"62"},{"datetime":"2026-12-23T11:00:00+01","radsg":"67"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.766852,
+46.478318
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Brentonico (Santa Caterina)","elevation":"727","code":"T0443","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"1.6","min":"1.1","max":"2.1"},{"datetime":"2026-12-23T10:45:00+01","avg":"2.2","min":"1.7","max":"3.0"},{"datetime":"2026-12-23T11:00:00+01","avg":"3.4","min":"2.7","max":"4.0"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+10.959756,
+45.824004
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "San Martino di Castrozza","elevation":"1470","code":"T0450","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"-2.9","min":"-3.4","max":"-2.1","humidex":"-2.9","dewpoint":"-3.5","wetbulb":"-3.2"},{"datetime":"2026-12-23T10:45:00+01","avg":"-1.9","min":"-2.7","max":"-1.7","humidex":"-1.9","dewpoint":"-2.5","wetbulb":"-2.2"},{"datetime":"2026-12-23T11:00:00+01","avg":"-1.5","min":"-1.9","max":"-1.3","humidex":"-1.5","dewpoint":"-2.1","wetbulb":"-1.8"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"1.0","max":"1.9","dvmed":"278"},{"datetime":"2026-12-23T10:30:00+01","avg":"0.9","max":"1.7","dvmed":"275"},{"datetime":"2026-12-23T10:40:00+01","avg":"0.6","max":"2.1","dvmed":"277"},{"datetime":"2026-12-23T10:50:00+01","avg":"0.8","max":"2.0","dvmed":"236"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.7","max":"1.5","dvmed":"197"},{"datetime":"2026-12-23T11:10:00+01","avg":"1.1","max":"4.1","dvmed":"212"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"97"},{"datetime":"2026-12-23T10:45:00+01","avg":"97"},{"datetime":"2026-12-23T11:00:00+01","avg":"97"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"854.2"},{"datetime":"2026-12-23T10:45:00+01","avg":"853.7"},{"datetime":"2026-12-23T11:00:00+01","avg":"853.7"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"265"},{"datetime":"2026-12-23T10:45:00+01","radsg":"288"},{"datetime":"2026-12-23T11:00:00+01","radsg":"311"}]},"snowgauge":{"um": "cm","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"8"},{"datetime":"2026-12-23T10:45:00+01","avg":"7"},{"datetime":"2026-12-23T11:00:00+01","avg":"7"}]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.796306,
+46.261622
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Trento (Liceo Galilei)","elevation":"255","code":"T0454","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"3.2","min":"2.9","max":"3.4"},{"datetime":"2026-12-23T10:45:00+01","avg":"3.6","min":"3.4","max":"3.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"3.9","min":"3.5","max":"4.4"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[]},"humidity":{"um": "%","data":[]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"994.6"},{"datetime":"2026-12-23T10:45:00+01","avg":"994.3"},{"datetime":"2026-12-23T11:00:00+01","avg":"994.3"}]},"radiation":{"um": "W/mq","data":[]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.13742,
+46.064375
+]
+}
+},
+{"type": "Feature",
+"properties": {"idente": "PATUP","staz": "Castello Tesino (Le Parti)","elevation":"801","code":"T0469","prec": "0.0", "prec_cum": "0.0","temperature":{"um": "°C","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"2.2","min":"1.7","max":"2.7","humidex":"2.2","dewpoint":"1.8","wetbulb":"2"},{"datetime":"2026-12-23T10:45:00+01","avg":"2.6","min":"2.4","max":"3.0","humidex":"2.6","dewpoint":"1.2","wetbulb":"1.9"},{"datetime":"2026-12-23T11:00:00+01","avg":"3.2","min":"2.6","max":"3.9","humidex":"3.2","dewpoint":"1.2","wetbulb":"2.2"}]},"precipitation":{"um": "mm","data":[{"datetime":"2026-12-23T10:20:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:25:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:30:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:35:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:40:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:45:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:50:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T10:55:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:00:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:05:00+01","tot":"0.0","cum":"0.0"},{"datetime":"2026-12-23T11:10:00+01","tot":"0.0","cum":"0.0"}]},"wind":{"umvel": "m/s","umdir": "gN","data":[{"datetime":"2026-12-23T10:20:00+01","avg":"0.1","max":"0.6","dvmed":""},{"datetime":"2026-12-23T10:30:00+01","avg":"0.2","max":"0.8","dvmed":""},{"datetime":"2026-12-23T10:40:00+01","avg":"0.7","max":"0.9","dvmed":"133"},{"datetime":"2026-12-23T10:50:00+01","avg":"0.9","max":"1.3","dvmed":"125"},{"datetime":"2026-12-23T11:00:00+01","avg":"0.7","max":"1.1","dvmed":"147"},{"datetime":"2026-12-23T11:10:00+01","avg":"0.6","max":"1.3","dvmed":"200"}]},"humidity":{"um": "%","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"98"},{"datetime":"2026-12-23T10:45:00+01","avg":"93"},{"datetime":"2026-12-23T11:00:00+01","avg":"90"}]},"atmosphericpressure":{"um": "hPa","data":[{"datetime":"2026-12-23T10:30:00+01","avg":"930.8"},{"datetime":"2026-12-23T10:45:00+01","avg":"930.8"},{"datetime":"2026-12-23T11:00:00+01","avg":"930.8"}]},"radiation":{"um": "W/mq","data":[{"datetime":"2026-12-23T10:30:00+01","radsg":"282"},{"datetime":"2026-12-23T10:45:00+01","radsg":"335"},{"datetime":"2026-12-23T11:00:00+01","radsg":"285"}]},"snowgauge":{"um": "cm","data":[]}},
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.629929,
+46.056924
+]
+}
+}]}
