@@ -34,7 +34,7 @@ button.pieno{background:var(--ink);color:#fff;border-color:var(--ink)}button:is(
 #quote label{flex:1;min-height:20px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;border-radius:6px;font:600 14.5px/1 var(--stretto);cursor:pointer}#quote label:hover{background:#e6ebec}#quote small{font:500 12.5px var(--stretto);color:var(--muto)}#quote input{position:absolute;opacity:0;pointer-events:none}#quote label:has(:checked){background:var(--ink);color:#fff}#quote label:has(:checked) small{color:#c4d0d4}#quote label:has(:focus-visible){outline:2.5px solid var(--sale);outline-offset:1px}
 #quota{display:none}
 #colori{left:var(--m);bottom:var(--m);padding:9px 14px 9px 10px;display:flex;align-items:center;gap:16px}#nomecolore{min-width:128px;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:0 10px 0 12px;text-align:left}#nomecolore::after{content:'';flex:none;width:7px;height:7px;margin-bottom:-3px;border:solid currentColor;border-width:2px 0 0 2px;transform:rotate(45deg)}#nomecolore[aria-expanded=true]{background:#fff;color:var(--ink);border-color:var(--ink)}#notazone{display:none;font:500 13px/1.3 var(--stretto);color:var(--muto);max-width:270px}
-#credito{right:calc(var(--m) + 186px);bottom:var(--m);padding:2px 8px 3px;border-radius:5px;background:rgba(252,252,250,.82);font:500 12px/1.3 var(--stretto);color:var(--muto);transition:right .2s}#credito a{color:inherit}#scena.conscheda #credito{right:calc(var(--m) + 582px)}
+#credito{left:var(--m);bottom:calc(var(--m) + 62px);padding:2px 8px 3px;border-radius:5px;background:rgba(252,252,250,.82);font:500 12px/1.3 var(--stretto);color:var(--muto)}#credito a{color:inherit}
 /* mappa fissa delle zone fredde: spariscono i comandi che dipendono dall'ora e dalla quota */
 #scena.zone :is(#tempo,#quote,#quota,#traccia,#apridati){display:none!important}#scena.zone #notazone{display:block}
 .legenda{width:250px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;font:500 13px/1 var(--stretto);color:var(--muto)}.legenda small{font-size:13px}.legenda i{display:block;height:11px;background:#eceee6 border-box;border-radius:3px;border:1px solid rgba(22,38,46,.16)}.legenda div{position:relative;height:14px}.legenda span{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%)}.legenda span:first-child{transform:none}.legenda span:last-child{transform:translateX(-100%)}
@@ -77,7 +77,7 @@ table{border-collapse:collapse;width:100%;font:500 14.5px/1.3 var(--stretto);fon
 
 @container scena (max-height:470px){#quote{display:none}#quota{display:block}}
 
-@container scena (max-width:1180px){#stato span:last-child:not(:first-child){display:none}}@container scena (max-width:1010px) and (min-width:721px){#scena.conscheda #giro{bottom:86px}#stato:not(.errore){display:none}#tempo{width:min(470px,calc(100% - 300px))}#credito,#scena.conscheda #credito{right:auto;left:var(--m);bottom:84px}}
+@container scena (max-width:1180px){#stato span:last-child:not(:first-child){display:none}}@container scena (max-width:1010px) and (min-width:721px){#scena.conscheda #giro{bottom:86px}#stato:not(.errore){display:none}#tempo{width:min(470px,calc(100% - 300px))}}
 @media(max-width:1000px){.riga{flex-wrap:wrap;gap:6px 12px}.riga h2{flex:1 1 60%}.riga .legenda{order:1}.riga .chiudi{order:2}.riga select{order:3}.riga .gruppo{order:4;margin-left:auto}}
 
 /* telefono */
@@ -89,7 +89,7 @@ table{border-collapse:collapse;width:100%;font:500 14.5px/1.3 var(--stretto);fon
 #quote{display:none}#quota{display:block}
 #colori{right:var(--m);padding:7px 9px;gap:6px 8px;flex-wrap:wrap}#colori select{flex:1;min-width:0;min-height:40px}#colori .legenda{width:100%}#colori .legenda i{height:9px}#colori .legenda div{height:12px}
 #giro,#scena.conscheda #giro{right:var(--m);bottom:104px;padding:6px 8px 2px;grid-template-columns:1fr;justify-items:center;width:112px;gap:0}#giro #giras,#giro #girad{display:none}#giro #bussola{width:48px;height:48px}#inclina{grid-column:1;width:100%;gap:5px}#inclina svg{display:none}#inclina input{height:34px;width:56px}#scena:is(.conscheda,.condati,.conlivelli) #giro{display:none}
-#aiuto{top:114px}#credito,#scena.conscheda #credito{right:auto;left:var(--m);bottom:104px;max-width:200px}#nomecolore{flex:1;min-height:40px}#notazone{max-width:none}
+#aiuto{top:114px}#credito{bottom:104px;max-width:200px}#nomecolore{flex:1;min-height:40px}#notazone{max-width:none}
 #cassetto{padding:5px 8px 4px;grid-area:2/1}.riga select{flex:1}.riga .legenda{order:5;width:100%}
 #telaio{height:clamp(190px,32dvh,270px)}
 :is(#scheda,#dati,#livelli){grid-area:2/1;width:auto;margin:0;border:0;border-top:1px solid var(--riga);border-radius:0;max-height:54dvh;padding:10px 14px 18px;justify-self:stretch}
