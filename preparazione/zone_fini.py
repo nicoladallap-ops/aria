@@ -16,7 +16,7 @@ clip = lambda x, a=0., b=1.: np.clip(x, a, b)
 B = np.load("studio/base10.npz"); u = lambda k, s, o=0.: B[k].astype(np.float32) * s + o
 BASE = {"Z": u("Z", .1, -16), "C": u("C", .05, -12), "Q": u("Q", .01, -1.5), "Vn": u("Vn", 1 / 250), "bosco": u("bosco", 1 / 250), "costr": u("costr", 1 / 250), "acqua": u("acqua", 1 / 250)}
 b0 = {k: float(B[k]) for k in ("lon0", "dlon", "lat0", "dlat")}
-def dabase(k, lat, lon): return cv2.remap(BASE[k], ((lon - b0["lon0"]) / b0["dlon"]).astype(np.float32), ((b0["lat0"] - lat) / b0["dlat"]).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+def dabase(k, lat, lon, come=cv2.INTER_LINEAR): return cv2.remap(BASE[k], ((lon - b0["lon0"]) / b0["dlon"]).astype(np.float32), ((b0["lat0"] - lat) / b0["dlat"]).astype(np.float32), come, borderMode=cv2.BORDER_REPLICATE)
 
 def terreno():
     h = urllib.request.urlopen("https://tinitaly.pi.ingv.it/Download_Area1_1.html", timeout=60).read().decode("latin1"); nomi = sorted(set(re.findall(r"data_1\.1/([ew]\d{5}_s10)/", h))); vuoi = []
@@ -99,10 +99,10 @@ def fatti():
     zz = np.load(LAV / "z.npy", mmap_mode="r")
     for r in range(0, H, 512):
         yy = (y0 + (r + np.arange(0, 513, 32)) / 512) / n; lat = np.degrees(2 * np.arctan(np.exp(np.pi * (1 - 2 * yy))) - np.pi / 2); xx = (x0 + np.arange(0, W + 1, 32) / 512) / n * 360 - 180; LO, LA = np.meshgrid(xx, lat); X, Y = tr.transform(LO, LA); gi, gj = np.meshgrid((np.arange(W, dtype=np.float32) + .5) / 32, (np.arange(512, dtype=np.float32) + .5) / 32); s = lambda a: cv2.remap(a.astype(np.float64), gi, gj, cv2.INTER_LINEAR)
-        c = ((s(X) - E0) / 10 - .5); d = ((N1 - s(Y)) / 10 - .5); d0, d1 = max(0, int(d.min()) - 2), min(NY, int(d.max()) + 3); la, lo = s(LA), s(LO); base = cv2.GaussianBlur(dabase("Z", la, lo), (0, 0), 3.2, borderType=cv2.BORDER_REPLICATE)
+        c = ((s(X) - E0) / 10 - .5); d = ((N1 - s(Y)) / 10 - .5); d0, d1 = max(0, int(d.min()) - 2), min(NY, int(d.max()) + 3); la, lo = s(LA), s(LO); base = cv2.GaussianBlur(dabase("Z", la, lo, cv2.INTER_CUBIC), (0, 0), 5.5, borderType=cv2.BORDER_REPLICATE)
         if d1 - d0 > 4:
             a = np.array(ex[d0:d1]).astype(np.float32); m = (a < 31000).astype(np.float32); q = np.nan_to_num(np.array(zz[d0:d1])); A = [cv2.remap(v, c.astype(np.float32), (d - d0).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0) for v in (np.where(m > 0, a, 0), m, q)]; w = (A[1] > .98) * peso(A[2]); w = cv2.GaussianBlur(w.astype(np.float32), (0, 0), 3) * (A[1] > .98)
-            base = base + w * (A[0] / 100 - cv2.GaussianBlur(dabase("C", la, lo) + dabase("Q", la, lo), (0, 0), 3.2, borderType=cv2.BORDER_REPLICATE))
+            base = base + w * (A[0] / 100 - cv2.GaussianBlur(dabase("C", la, lo, cv2.INTER_CUBIC) + dabase("Q", la, lo, cv2.INTER_CUBIC), (0, 0), 5.5, borderType=cv2.BORDER_REPLICATE))
         Z[r:r + 512] = base
     dico("mosaico", float(Z.min()), float(Z.max()))
     # provincia di Verona: il dettaglio e' quello della mappa di Nicola (v8, terreno LiDAR), portato alla stessa scala
@@ -122,7 +122,8 @@ def fatti():
         f = 2 ** (Z_ - z); a = Z if f == 1 else None; ny_, nx_ = H, W; pad = (y0 % f) * 512, (x0 % f) * 512; g = np.pad(im, ((pad[0], (-(H + pad[0])) % (512 * f)), (pad[1], (-(W + pad[1])) % (512 * f))), mode="edge") if f > 1 else im; g = cv2.resize(g, (g.shape[1] // f, g.shape[0] // f), interpolation=cv2.INTER_AREA) if f > 1 else g; t = 0
         for yy in range(g.shape[0] // 512):
             for xx in range(g.shape[1] // 512):
-                p = D_ / str(z) / str(x0 // f + xx); p.mkdir(parents=True, exist_ok=True); s = cv2.imencode(".webp", cv2.cvtColor(g[yy * 512:yy * 512 + 512, xx * 512:xx * 512 + 512], cv2.COLOR_GRAY2BGR), [cv2.IMWRITE_WEBP_QUALITY, 72])[1].tobytes(); (p / f"{y0 // f + yy}.webp").write_bytes(s); t += len(s)
+                p = D_ / str(z) / str(x0 // f + xx); p.mkdir(parents=True, exist_ok=True); q_ = cv2.cvtColor(g[yy * 512:yy * 512 + 512, xx * 512:xx * 512 + 512], cv2.COLOR_GRAY2BGR); cod = lambda k: cv2.imencode(".webp", q_, [cv2.IMWRITE_WEBP_QUALITY, k])[1].tobytes(); piatto = q_[:, :, 0].std() < 9; s = cod(101) if piatto else cod(76); s = cod(90) if piatto and len(s) > 60000 else s          # in pianura senza perdita: con contrasti cosi' piccoli la compressione normale lascia dei quadretti
+                (p / f"{y0 // f + yy}.webp").write_bytes(s); t += len(s)
         peso_[z] = (g.shape[0] // 512 * (g.shape[1] // 512), t >> 10)
     dico("scritti (riquadri, kB)", peso_)
 
