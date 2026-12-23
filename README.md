@@ -14,7 +14,7 @@ Il calcolo si rifà ogni 5 minuti nel browser di chi guarda, senza server e senz
 - **Ora**: da tre ore fa a 24 ore avanti. I dati di adesso si aggiornano di continuo, la previsione ogni 3 ore.
 - **Dati**: errore misurato nascondendo le stazioni, stazioni escluse e perché, salvataggio di un momento.
 
-Blu: l'aria sale. Arancione: scende.
+Blu: l'aria sale. Arancione: scende. Al suolo temperatura e umidità sono a 2 m e il vento a 10 m, come li misurano le stazioni.
 
 ## Controllo qualità delle stazioni
 
@@ -77,6 +77,7 @@ Errore tipico della temperatura su 20 previsioni partite tra il 17 e il 22 dicem
 | sei modelli, partendo dalla stazione | 0,6 | 0,8 | 1,0 | 1,1 | 1,3 | 1,5 °C |
 
 L'ultima riga vale dove c'è una stazione; più lontano il vantaggio si riduce.
+
 - **Zone fredde**: nelle ore dopo conta solo il freddo in più che i modelli non hanno già. Contro 14 000 letture del 17-22 dicembre 2026 ne resta circa un decimo di quello teorico nelle notti nuvolose e due decimi di giorno. Per le notti serene si parte da 0,35, che è una stima: il giro su GitHub la corregge da solo con le stazioni (`preparazione/fredde.py`).
 - **Quota neve e precipitazioni**: le stesse della [mappa della neve](https://nicoladallap-ops.github.io/neve-nord-italia/).
 - **Precipitazioni di adesso**: radar della Protezione Civile, intensità al suolo. La scala (0,25 mm/h per unità) è stata misurata su 1829 ore di pluviometri. Per le 3 ore dopo il radar viene portato avanti, metà spostato e metà fermo, e mescolato sempre di più ai modelli: a un'ora la somiglianza con il radar vero è 0,53 invece di 0,42 (42 momenti del 18-20 dicembre 2026).
