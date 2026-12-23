@@ -27,7 +27,7 @@ Dai profili ricostruiti (stazioni in basso, ICON-D2-RUC in quota, fino a 15 km) 
 
 | | |
 |---|---|
-| CAPE, CIN | spinta e freno di una bolla d'aria. ML: aria media dei primi 500 m, quella della mappa. MU: la più instabile dei primi 3 km |
+| CAPE, CIN | spinta e freno di una bolla d'aria. ML: aria media dei primi 500 m, quella della mappa. MU: la più instabile dei primi 3 km. SB, solo nella scheda: l'aria al suolo, come la misurano le stazioni |
 | Lifted index | quanto la bolla è più calda dell'aria attorno a 500 hPa, con il segno meno. Sulla mappa la bolla più instabile. Dice qualcosa anche quando il CAPE è zero |
 | Theta-e | temperatura potenziale equivalente: calore e vapore insieme. Si vede a ogni quota e nelle sezioni; dove cala salendo l'aria è pronta a rovesciarsi |
 | Convergenza | dove l'aria dei primi 500 m si ammassa e deve salire: è lì che un temporale può partire. Lisciata su circa 6 km |
