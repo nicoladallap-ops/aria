@@ -201,8 +201,8 @@ def principale(ore_avanti=4, ore_tenute=6):
         return 0
     da = max(0, int((adesso - inizio).total_seconds() // 3600))                       # dall'ora in corso in avanti
     for passo in range(da, da + ore_avanti + 1):
-        # l'ora in corso e la prossima si rinfrescano a ogni corsa; le altre si scaricano solo se mancano
-        if passo > da + 1 and (USCITA / f"{inizio + timedelta(hours=passo):%Y%m%d%H}.bin").exists(): continue
+        # l'ora in corso e le due dopo si rinfrescano a ogni corsa (la corsa nuova arriva 45 minuti dopo l'ora); le altre si scaricano solo se mancano
+        if passo > da + 2 and (USCITA / f"{inizio + timedelta(hours=passo):%Y%m%d%H}.bin").exists(): continue
         try: una_ora(modello, corsa, passo, gr, liv, z)
         except FileNotFoundError as e: print("  manca", e)
     # se mancano le ore appena passate (prima accensione, giri saltati) si recuperano dalle corse di allora

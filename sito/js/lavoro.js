@@ -13,12 +13,12 @@ const adesso = () => Date.now() + sposta;            // lo spostamento serve sol
 const manda = (m, t = []) => postMessage(m, t), stato = (testo, tipo = 'lavoro') => manda({ tipo: 'stato', testo, come: tipo });
 async function prendi(u, ms = 30000, cache = 'default') { const a = new AbortController(), t = setTimeout(() => a.abort(), ms); try { const r = await fetch(u, { signal: a.signal, cache }); if (!r.ok) throw new Error(`${r.status} ${u}`); return r; } finally { clearTimeout(t); } }
 const ore_ = o => Object.keys(o).filter(k => k !== 'quote'), chiaveOra = t => new Date(t).toISOString().replace(/\D/g, '').slice(0, 10);
-const byteSfondo = async k => salvato ? salvato.sfondi[k].slice(0) : (await prendi(new URL(`sfondo/${k}.bin`, DATI), 45000)).arrayBuffer();
+const byteSfondo = async k => salvato ? salvato.sfondi[k].slice(0) : (await prendi(new URL(`sfondo/${k}.bin${indice.corse?.[k] ? '?' + indice.corse[k] : ''}`, DATI), 45000)).arrayBuffer();
 async function avvia() {
   stato('Carico il rilievo'); const [t, m, f] = await Promise.all([prendi(new URL('terreno.bin', FISSI)).then(r => r.arrayBuffer()), prendi(new URL('luoghi.json', FISSI)).then(r => r.json()), prendi(new URL('fredde.bin', FISSI)).then(r => r.arrayBuffer())]); M = await Motore.crea(t, m, f);
   stato('Carico il modello'); await leggiIndice(); await leggiQuote();
 }
-async function leggiIndice() { indice = await (await prendi(new URL(`indice.json?${Math.floor(Date.now() / 6e4)}`, DATI), 20000, 'no-store')).json(); if (M) { M.esclusi = indice.esclusi || {}; M.rapporti = indice.rapporti || {}; } }
+async function leggiIndice() { const prima = indice?.corse; indice = await (await prendi(new URL(`indice.json?${Math.floor(Date.now() / 6e4)}`, DATI), 20000, 'no-store')).json(); if (M) { M.esclusi = indice.esclusi || {}; M.rapporti = indice.rapporti || {}; for (const k of [...M.file.keys()]) if (prima?.[k] !== indice.corse?.[k]) M.file.delete(k); } }          // un'ora rifatta con una corsa più nuova si rilegge
 /** Quote dei livelli del modello: si rileggono solo se cambiano. */
 async function leggiQuote() { if (quote === indice.quote) return; await M.quote(await (await prendi(new URL(indice.quote, DATI))).arrayBuffer()); quote = indice.quote; }
 /** Stazioni in diretta; se la diretta non risponde, l'ultima lettura salvata su GitHub. */
@@ -81,7 +81,7 @@ async function passato() {
 function dettaglio(f) { finestra = f; if (!E) return; const A = M.dettaglio(E, f.lat, f.lon); mandaCampi('dettaglio', A); }
 function punto(p) { ultimoPunto = p; const r = M.punto(E, E === E0 ? serie : [...serie, { t: E0.t, reg: E0.reg }, ...[...futuri.values()].filter(f => f !== E)], p.lat, p.lon, p.quota); r.L = r.L.map(l => ({ z: l.z, T: l.T, td: l.td, Tm: l.Tm, u: l.u, v: l.v, ur: l.ur, conta: l.conta })); if (r.stazione) r.stazione = (({ nome, d, T, UR, W, gr, vento, P }) => ({ nome, d, T, UR, W, gr, vento, P }))(r.stazione); r.neve = neve?.quota(E.t, p.lat, p.lon) ?? null; r.fascia = neve?.fascia(E.t, p.lat, p.lon) ?? 150; r.mm = E.pioggia && E.pioggia.tipo !== 'modelli' ? radar.mm(E.pioggia, p.lat, p.lon) : neve?.mm(E.t, p.lat, p.lon) ?? null; r.dopo = dopo(p);
   if (E !== E0 && quando > 0 && r.quota == null) { const f = dueMetri(p); if (f && mm.copre(E.t)) { const v = r.fatti.valori, T = f(E.t), d = T - v.T; v.ur = Math.min(100, v.ur * saturo(v.T) / saturo(T)); v.T = T; v.th += d; } }          // lo stesso numero del grafico
-  manda({ tipo: 'punto', ...r }); }
+  manda({ tipo: 'punto', ...r, quando }); }
 /** Temperatura a 2 m nelle ore dopo: miscela dei modelli, più lo scarto di adesso che svanisce, più le zone fredde. È la formula provata alle stazioni. */
 function dueMetri(p) {
   if (salvato || !mm?.copre(E0.t)) return null; const h0 = M.R.h(p.lat, p.lon), L = M.sondaggio(E0, p.lat, p.lon), modelli = t => mm.punto('T', t, p.lat, p.lon) + .0055 * (mm.dentro(E0.S.hs, p.lat, p.lon) - h0), hs = mm.dentro(E0.S.hs, p.lat, p.lon), f0 = fondo(E0.F, M.R, p.lat, p.lon, hs);
