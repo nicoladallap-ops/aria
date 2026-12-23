@@ -2,7 +2,7 @@
 import * as T from '../fissi/three.js';
 T.ColorManagement.enabled = false;
 import { KM_LAT, kmLon, espandi, ricomponi } from './rilievo.js';
-import { NZ, GLSL_Z, SOTTO, mezzo } from './trame.js';
+import { NZ, GLSL_Z, SOTTO } from './trame.js';
 import { Telo, GLSL_TELO } from './teli.js';
 import { bulboUmido, pressioneStd } from './fisica.js';
 import { TETTO } from './stazioni.js';
@@ -21,6 +21,8 @@ const hex = c => { const n = c.replace('#', ''); return [0, 2, 4].map(i => parse
 export function tavolozza(nome, lim = [40, 100]) { const c = TAVOLE[nome].map(hex), d = new Uint8Array(256 * 4), stop = nome === 'ur' ? [lim[0], 67, 82, 93, 97, 98.3].map(v => Math.max(0, (v - lim[0]) / (lim[1] - lim[0])))  : STOP[nome] || c.map((_, i) => i / (c.length - 1)); for (let k = 0; k < 256; k++) { const f = k / 255; let i = 0; while (i < stop.length - 2 && stop[i + 1] < f) i++; const t = Math.max(0, Math.min(1, (f - stop[i]) / (stop[i + 1] - stop[i]))); for (let m = 0; m < 4; m++) d[k * 4 + m] = c[i][m] + t * (c[i + 1][m] - c[i][m]); } return d; }
 export const limiti = (nome, l) => nome === 'w' ? [0, l.w] : nome === 'V' ? [0, l.V] : nome === 'conta' ? [0, 1] : nome === 'zf' ? [-15, 5] : nome === 'tw' ? [-6, 6] : nome === 'pr' ? [.1, 50] : nome === 'neve' ? [-1500, 1500] : l[nome];
 export { SUOLO, LOG };
+/** Telefoni e tavolette disegnano meno punti e meno riquadri. Conta lo schermo e non la finestra, che su un computer può essere stretta. */
+export const leggero = () => matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600;
 const tex1 = d => { const t = new T.DataTexture(d, 256, 1, T.RGBAFormat, T.UnsignedByteType); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; };
 const mezzoIn = h => { const s = h >> 15 ? -1 : 1, e = h >> 10 & 31, m = h & 1023; return e === 0 ? s * m * 5.96e-8 : s * (1 + m / 1024) * 2 ** (e - 15); };
 const LEGGI = `
@@ -37,7 +39,7 @@ const V_TERRA = `out vec2 vUv; out float vZ; out vec3 vM; void main() { vUv = uv
 /** Mercatore dei riquadri, contato dall'angolo nord-ovest del rilievo per non perdere precisione. */
 const GLSL_MERC = `vec2 merc(vec2 d) { float n = radians(uDem.y), b = radians(d.y); return vec2(d.x / 360., atanh(2. * cos(n - b * .5) * sin(b * .5) / (1. - sin(n) * sin(n - b))) / 6.28318531); }`;
 /** Colori del terreno. zone: la mappa statica delle zone fredde, senza niente di quello che cambia con l'ora. */
-const F_TERRA = zone => `precision highp float; precision highp sampler3D; in vec2 vUv; in float vZ; in vec3 vM; out vec4 o; uniform sampler2D uN, uF, uAlt; uniform vec4 uDem, uRAlt; uniform float uEsa, uMix, uNebbia, uQuota, uFondo; uniform vec2 uPasso; uniform vec3 uCam, uLuce, uCurve;
+const F_TERRA = zone => `precision highp float; precision highp sampler3D; in vec2 vUv; in float vZ; in vec3 vM; out vec4 o; uniform sampler2D uN, uF; uniform highp sampler2D uAlt; uniform vec4 uDem, uRAlt; uniform float uEsa, uMix, uNebbia, uQuota, uFondo; uniform vec2 uPasso; uniform vec3 uCam, uLuce, uCurve;
 ${GLSL_MERC}
 ${GLSL_TELO('uSat')}
 ${zone ? `uniform sampler2D uPal; uniform vec2 uLim; ${GLSL_TELO('uZon')}` : `uniform sampler2D uAcc, uPio, uLn, uPel; uniform vec4 uRAcc, uRPio, uRLn, uRPel; uniform float uSopra;
@@ -46,10 +48,13 @@ ${LEGGI}
 void raffredda(inout vec4 a, inout vec4 b, float d, float dq) { float q1 = max(.02, a.g + dq); a.b *= q1 / max(.02, a.g); a.g = q1; float T1 = b.b + d, u = a.b * exp(4098.17 * (b.b - T1) / ((b.b + 237.3) * (T1 + 237.3))); a.r += d * (a.r + 273.15) / (b.b + 273.15); if (u > 100.) { a.g *= 100. / u; u = 100.; } a.b = u; b.b = T1; }
 // distanza dalla quota neve, con gli stessi scatti della mappa della neve: 100, 200, 400, 700, 1000, 1500 m
 float gradino(float s) { return (s < 200. ? s / 100. : s < 400. ? 2. + (s - 200.) / 200. : s < 1000. ? 3. + (s - 400.) / 300. : min(6., 5. + (s - 1000.) / 500.)) / 6.; }`}
+#define Q(a, b) texelFetch(uAlt, clamp(i + ivec2(a, b), ivec2(0), M), 0).r
 // curva di livello ogni p metri, larga l punti dello schermo; dove sarebbero troppo fitte sparisce
 float curva(float h, float p, float l) { float q = h / p, w = max(1e-6, fwidth(q)); return (1. - smoothstep(l * .5 - .1, l * .5 + .9, abs(fract(q - .5) - .5) / w)) * (1. - smoothstep(.22, .5, w)); }
-void main() { vec4 t = texture(uN, vUv); vec2 ua = (vUv - uRAlt.xy) * uRAlt.zw, g = (t.rg - .5) * 3.; float alt = texture(uAlt, ua).r;
-  if (uPasso.x > 0.) { vec2 e = 1. / vec2(textureSize(uAlt, 0)); g = vec2(textureLod(uAlt, ua + vec2(e.x, 0.), 0.).r - textureLod(uAlt, ua - vec2(e.x, 0.), 0.).r, textureLod(uAlt, ua - vec2(0., e.y), 0.).r - textureLod(uAlt, ua + vec2(0., e.y), 0.).r) / (2. * uPasso); }
+void main() { vec4 t = texture(uN, vUv); vec2 ua = (vUv - uRAlt.xy) * uRAlt.zw, g = (t.rg - .5) * 3.;
+  // la quota si legge dai quattro punti intorno e si interpola qui: lasciata alla scheda video perde decimali e le curve escono seghettate
+  ivec2 M = textureSize(uAlt, 0) - 1; vec2 q = clamp(ua * vec2(M + 1) - .5, vec2(0.), vec2(M)); ivec2 i = min(ivec2(q), M - 1); vec2 f = q - vec2(i); float h00 = Q(0, 0), h10 = Q(1, 0), h01 = Q(0, 1), h11 = Q(1, 1), alt = mix(mix(h00, h10, f.x), mix(h01, h11, f.x), f.y);
+  if (uPasso.x > 0.) { vec2 a = vec2(i.x < 1 ? 2. : 1., i.x + 2 > M.x ? 2. : 1.), b = vec2(i.y < 1 ? 2. : 1., i.y + 2 > M.y ? 2. : 1.); g = vec2(mix(mix(h10 - Q(-1, 0), h11 - Q(-1, 1), f.y) * a.x, mix(Q(2, 0) - h00, Q(2, 1) - h01, f.y) * a.y, f.x), -mix(mix(h01 - Q(0, -1), h11 - Q(1, -1), f.x) * b.x, mix(Q(0, 2) - h00, Q(1, 2) - h10, f.x) * b.y, f.y)) / (2. * uPasso); }
   vec3 n = normalize(vec3(-g.x * uEsa, 1., g.y * uEsa)); float luce = dot(n, uLuce), acqua = smoothstep(.4, .6, t.a), z = max(0., vZ);
   float ombra = .60 + .52 * clamp(luce, 0., 1.) + (t.b - .5) * .34; vec3 base = mix(vec3(.885, .895, .862), mix(vec3(.93, .905, .85), vec3(.985, .985, .98), smoothstep(1400., 2600., z)), smoothstep(150., 1300., z));
   vec2 dl = vUv * uDem.zw, ll = uDem.xy + dl * vec2(1., -1.), m = merc(dl); float foto = 0.; if (uFondo > 0.) { vec4 f = uSat(m); foto = f.a * uFondo; base = mix(base, f.rgb * 1.16 + .03, foto); ombra = mix(ombra, .55 + .45 * ombra, foto); acqua *= 1. - foto; }
@@ -84,7 +89,7 @@ function sparse(l) { const n = l.length, d = new Float32Array(n).fill(1e9), out 
 
 export class Vista {
   constructor(el, R, acqua, meta) {
-    this.el = el; this.R = R; this.meta = meta; this.esa = 1.8; this.ascolta = {}; this.modo = 'guarda'; this.quota = null; this.yq = 0; this.nome = ''; this.leggero = matchMedia('(max-width: 720px), (pointer: coarse)').matches; this.calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.el = el; this.R = R; this.meta = meta; this.esa = 1.8; this.ascolta = {}; this.modo = 'guarda'; this.quota = null; this.yq = 0; this.nome = ''; this.leggero = leggero(); this.calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const r = this.r = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); r.setPixelRatio(Math.min(devicePixelRatio, this.leggero ? 2 : 2)); r.outputColorSpace = 'srgb-linear'; el.append(r.domElement); r.domElement.setAttribute('aria-label', 'Mappa 3D: trascina per spostarti, tocca un punto per sapere cosa fa l\'aria');
     this.s = new T.Scene(); this.c = new T.PerspectiveCamera(34, 1, .5, 1500); this.m = new T.Group(); this.m.scale.y = this.esa; this.s.add(this.m); this.k = new T.MapControls(this.c, r.domElement); Object.assign(this.k, { enableDamping: true, dampingFactor: .12, maxPolarAngle: 1.5, minDistance: 4, maxDistance: 460, zoomToCursor: true, zoomSpeed: 1.1 });
     this.comuni = { uA1: { value: null }, uB1: { value: null }, uA2: { value: null }, uB2: { value: null }, uR1: { value: [0, 0, 1, 1] }, uR2: { value: [0, 0, 1, 1] }, uPal: { value: null }, uVar: { value: 0 }, uDet: { value: 0 }, uLim: { value: [0, 1] } }; const vuota = new T.Data3DTexture(new Uint8Array(4), 1, 1, 1); vuota.needsUpdate = true; for (const n of ['uA1', 'uB1', 'uA2', 'uB2']) this.comuni[n].value = vuota;
@@ -101,7 +106,7 @@ export class Vista {
     for (let i = 0; i < nx; i++) { let s = 0; for (let j = -B; j <= B; j++) s += tmp[Math.max(0, j) * nx + i]; for (let j = 0; j < ny; j++) { som[j * nx + i] = s / (2 * B + 1); s += tmp[Math.min(ny - 1, j + B + 1) * nx + i] - tmp[Math.max(0, j - B) * nx + i]; } }
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i, a = (z[j * nx + Math.min(nx - 1, i + 1)] - z[j * nx + Math.max(0, i - 1)]) / (2 * dx), b = (z[Math.max(0, j - 1) * nx + i] - z[Math.min(ny - 1, j + 1) * nx + i]) / (2 * dy); d[k * 4] = Math.max(0, Math.min(255, 127.5 + a * 85)); d[k * 4 + 1] = Math.max(0, Math.min(255, 127.5 + b * 85)); d[k * 4 + 2] = Math.max(0, Math.min(255, 127.5 + (z[k] - som[k]) * .32)); d[k * 4 + 3] = acqua[k >> 3] >> (7 - (k & 7)) & 1 ? 255 : 0; }
     const t = new T.DataTexture(d, nx, ny, T.RGBAFormat, T.UnsignedByteType); t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
-    const l = new T.Vector3(-.55, .62, -.56).normalize(); const alt = new Uint16Array(nx * ny); for (let k = 0; k < alt.length; k++) alt[k] = mezzo(z[k]); const O = [R.lon0 - R.dlon / 2, R.latN + R.dlat / 2];
+    const l = new T.Vector3(-.55, .62, -.56).normalize(); const alt = Float32Array.from(z); const O = [R.lon0 - R.dlon / 2, R.latN + R.dlat / 2];
     this.sat = new Telo({ nome: 'uSat', url: (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/${z}/${y}/${x}.jpg`, lato: 256, z0: this.leggero ? 9 : 10, z1: 14, quanti: this.leggero ? 6 : 8, origine: O, pronto: () => { this.mosso = true; } });
     this.zon = new Telo({ nome: 'uZon', url: (z, x, y) => new URL(`../fissi/zone/${z}/${x}/${y}.webp`, import.meta.url), lato: 512, z0: this.leggero ? 8 : 9, z1: 12, quanti: this.leggero ? 3 : 4, origine: O, pronto: () => { this.mosso = true; } });
     this.fondoU = { uFondo: { value: 0 }, uCurve: { value: [0, .75, 0] }, uAlt: { value: this.altezze(alt, nx, ny) }, uRAlt: { value: [0, 0, 1, 1] }, uPasso: { value: [0, 0] }, ...this.sat.uniformi };
@@ -111,7 +116,7 @@ export class Vista {
     this.tegole = []; const P = 128; for (let j = 0; j + P < ny; j += P) for (let i = 0; i + P < nx; i += P) { const la = R.latN - (j + P / 2) * R.dlat, lo = R.lon0 + (i + P / 2) * R.dlon; const m = new T.Mesh(this.tegola(i, j, P, 8), this.matTerra); m.frustumCulled = true; this.m.add(m); this.tegole.push({ i, j, m, passo: 8, c: this.punto(la, lo, 500), g: { 8: m.geometry } }); } this.P = P;
   }
   /** Quote del terreno come immagine: servono per curve di livello e ombre. */
-  altezze(d, nx, ny) { const t = new T.DataTexture(d, nx, ny, T.RedFormat, 1016); t.internalFormat = 'R16F'; t.minFilter = t.magFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; }
+  altezze(d, nx, ny) { const t = new T.DataTexture(d, nx, ny, T.RedFormat, 1015); t.internalFormat = 'R32F'; t.minFilter = t.magFilter = 1003; t.unpackAlignment = 1; t.needsUpdate = true; return t; }
   velo(d, nx, ny, f = T.RedFormat) { const t = new T.DataTexture(d, nx, ny, f, T.UnsignedByteType); t.minFilter = t.magFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; }
   /** Precipitazione e quota neve dell'ora mostrata. */
   strati(m) { const u = this.matTerra.uniforms, p = m.pioggia, l = m.limite; this.limite = l; u.uPio.value?.dispose(); u.uPio.value = p ? this.velo(p.d, p.nx, p.ny) : this.velo(new Uint8Array(4), 2, 2); u.uRPio.value = p ? p.r : [0, 0, 1, 1]; u.uLn.value?.dispose(); u.uLn.value = l ? this.velo(l.d, l.nx, l.ny, T.RGBAFormat) : this.velo(new Uint8Array(16), 2, 2, T.RGBAFormat); u.uRLn.value = l ? l.r : [0, 0, 1, 1]; this.mosso = true; }
@@ -131,8 +136,8 @@ export class Vista {
   async fine(t) {
     if (t.f !== undefined) return; t.f = null; try {
       const r = await fetch(new URL(`../fissi/rilievo/${t.i}_${t.j}.bin`, import.meta.url)); if (!r.ok) return; const b = await espandi(await r.arrayBuffer()), P = this.P, n = P * 3 + 1, N = n * n, h = new Int32Array(N), R = this.R; for (let k = 0; k < N; k++) { const v = b[k] | b[N + k] << 8; h[k] = v & 1 ? -(v + 1) / 2 : v / 2; } ricomponi(h, n, n);
-      const H = new Float32Array(N), d = new Uint16Array(N); for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) { H[k] = h[k] > -900 ? h[k] / 2 : R.h(R.latN - (t.j + j / 3) * R.dlat, R.lon0 + (t.i + i / 3) * R.dlon); d[k] = mezzo(H[k]); }
-      const a = { uAlt: { value: this.altezze(d, n, n) }, uRAlt: { value: [(t.i + 1 / 3) / R.nx, (t.j + 1 / 3) / R.ny, 3 * R.nx / n, 3 * R.ny / n] }, uPasso: { value: [R.dlon / 3 * KX * 1000, R.dlat / 3 * KM_LAT * 1000] } }, m = (mat, zone) => new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: V_TERRA, fragmentShader: F_TERRA(zone), polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4, uniforms: { ...mat.uniforms, ...a } });
+      const H = new Float32Array(N); for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) { H[k] = h[k] > -900 ? h[k] / 2 : R.h(R.latN - (t.j + j / 3) * R.dlat, R.lon0 + (t.i + i / 3) * R.dlon); }
+      const a = { uAlt: { value: this.altezze(H, n, n) }, uRAlt: { value: [(t.i + 1 / 3) / R.nx, (t.j + 1 / 3) / R.ny, 3 * R.nx / n, 3 * R.ny / n] }, uPasso: { value: [R.dlon / 3 * KX * 1000, R.dlat / 3 * KM_LAT * 1000] } }, m = (mat, zone) => new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: V_TERRA, fragmentShader: F_TERRA(zone), polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4, uniforms: { ...mat.uniforms, ...a } });
       t.f = { H, n, diretta: m(this.matTerra, false), zone: m(this.matZone, true) }; (R.fini ??= new Map()).set(t.j * 4096 + t.i, t.f); this.qc = this.qn = null; t.m.material = this.materiale(t); this.mosso = true;
     } catch (e) { /* resta il terreno a 160 m */ }
   }
@@ -273,7 +278,7 @@ quoteNeve(d, prova) {
     const nomi = grandi => { if (!this.acceso.nomi) return; for (const p of this.posti) { if (out.length >= max + (this.bolle?.length || 0)) break; const n = typeof p.t === 'number'; if (n ? p.peso < min || p.peso > 4.6 !== grandi : grandi || !tipi[p.t]) continue; prova(p, n ? (p.peso > 4.6 ? 'citta' : 'paese') : p.t === 'v' ? 'valico' : p.t === 'c' ? 'cima' : 'valle'); } };
     this.bolle = []; nomi(true); if (this.quota == null && !zone) for (const c of this.allarmi || []) prova(c, 'allarme', false);
     if (this.nome === 'neve' && this.quota == null && !zone) this.quoteNeve(d, prova);
-    if (this.st && this.acceso.stazioni && !zone) { const quante = (d < 48 ? 90 : d < 110 ? 70 : 54) * (this.leggero ? .45 : 1), q = d < 80; let k = 0; for (const s of this.st) { if (k >= quante) break; const b = this.bolla(s); if (b && prova({ p: s.p, n: b.n, c: b.c, q: q ? `${Math.round(s.z)} m` : null, s }, 'staz')) k++; } this.bolle = out.filter(o => o.cl === 'staz'); }
+    if (this.st && this.acceso.stazioni && !zone) { const quante = Math.min(130, w * h / (d < 48 ? 10000 : d < 110 ? 13000 : 17000)), q = d < 80; let k = 0; for (const s of this.st) { if (k >= quante) break; const b = this.bolla(s); if (b && prova({ p: s.p, n: b.n, c: b.c, q: q ? `${Math.round(s.z)} m` : null, s }, 'staz')) k++; } this.bolle = out.filter(o => o.cl === 'staz'); }
     nomi(false); if (this.passoCurve) this.quoteCurve(d, prova);
     if (this.quota != null && this.tr?.regione && !zone) this.numeri(d, prova);
     while (this.vasca.length < out.length) { const e = document.createElement('div'); e.innerHTML = '<i><svg viewBox="0 0 24 10"><path d="M1 5h20M16 1l5 4-5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span></span><small></small>'; this.etichette.append(e); this.vasca.push(e); } this.vasca.forEach((e, i) => { const o = out[i], f = e.children[0], t = e.children[1], m = e.children[2]; if (!o) { e.style.display = 'none'; return; } e.style.display = ''; if (t.textContent !== o.n) t.textContent = o.n; if (e.className !== o.cl) e.className = o.cl; const col = o.c ? `rgb(${o.c.join(' ')})` : ''; if (e.dataset.c !== col) { e.dataset.c = col; t.style.background = col; t.style.color = o.c && .3 * o.c[0] + .59 * o.c[1] + .11 * o.c[2] < 118 ? '#fff' : ''; } if (m.textContent !== (o.q || '')) m.textContent = o.q || ''; f.style.display = o.ang == null ? 'none' : ''; if (o.ang != null) f.style.transform = `rotate(${o.ang.toFixed(2)}rad)`; e.style.transform = `translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) translate(-50%,${o.cl === 'num' ? '-12px' : o.cl === 'staz' ? '-11px' : o.cl === 'curva' ? '-50%' : '-100%'})`; });
