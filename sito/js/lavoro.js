@@ -3,6 +3,7 @@ import { Motore } from './motore.js';
 import { daMeteo4, ricorda, unisci } from './stazioni.js';
 import { scale, trame, mezzo } from './trame.js';
 import { ZONA } from './motore.js';
+import { scarica } from './rilievo.js';
 import { theta, virtuale, vapore, saturo } from './fisica.js';
 import { Neve, Radar } from './pioggia.js';
 import { Miscela, RIENTRO } from './miscela.js';
@@ -11,22 +12,21 @@ const DATI = new URL('../dati/', import.meta.url), FISSI = new URL('../fissi/', 
 let M, quote = null, indice = null, E = null, E0 = null, serie = [], futuri = new Map(), quando = 0, memoria = [], scala = null, livelli = [], finestra = null, salvato = null, ultimoPunto = null, coda = Promise.resolve(), giro = 0, sposta = 0, neve = null, neveDa = 0, voluta = null, mm = null, mmDa = 0, tenute = 10; const radar = new Radar();          // tenute: ore di previsione già calcolate da tenere in memoria (35 MB l'una)
 const adesso = () => Date.now() + sposta;            // lo spostamento serve solo alle prove
 const manda = (m, t = []) => postMessage(m, t), stato = (testo, tipo = 'lavoro') => manda({ tipo: 'stato', testo, come: tipo });
-async function prendi(u, ms = 30000, cache = 'default') { const a = new AbortController(), t = setTimeout(() => a.abort(), ms); try { const r = await fetch(u, { signal: a.signal, cache }); if (!r.ok) throw new Error(`${r.status} ${u}`); return r; } finally { clearTimeout(t); } }
 const ore_ = o => Object.keys(o).filter(k => k !== 'quote'), chiaveOra = t => new Date(t).toISOString().replace(/\D/g, '').slice(0, 10);
-const byteSfondo = async k => salvato ? salvato.sfondi[k].slice(0) : (await prendi(new URL(`sfondo/${k}.bin${indice.corse?.[k] ? '?' + indice.corse[k] : ''}`, DATI), 45000)).arrayBuffer();
+const byteSfondo = async k => salvato ? salvato.sfondi[k].slice(0) : (await scarica(new URL(`sfondo/${k}.bin${indice.corse?.[k] ? '?' + indice.corse[k] : ''}`, DATI), 45000)).arrayBuffer();
 async function avvia() {
-  stato('Carico il rilievo'); const [t, m, f] = await Promise.all([prendi(new URL('terreno.bin', FISSI)).then(r => r.arrayBuffer()), prendi(new URL('luoghi.json', FISSI)).then(r => r.json()), prendi(new URL('fredde.bin', FISSI)).then(r => r.arrayBuffer())]); M = await Motore.crea(t, m, f);
+  stato('Carico il rilievo'); const [t, m, f] = await Promise.all([scarica(new URL('terreno.bin', FISSI)).then(r => r.arrayBuffer()), scarica(new URL('luoghi.json', FISSI)).then(r => r.json()), scarica(new URL('fredde.bin', FISSI)).then(r => r.arrayBuffer())]); M = await Motore.crea(t, m, f);
   stato('Carico il modello'); await leggiIndice(); await leggiQuote();
 }
-async function leggiIndice() { const prima = indice?.corse; indice = await (await prendi(new URL(`indice.json?${Math.floor(Date.now() / 6e4)}`, DATI), 20000, 'no-store')).json(); if (M) { M.esclusi = indice.esclusi || {}; M.rapporti = indice.rapporti || {}; for (const k of [...M.file.keys()]) if (prima?.[k] !== indice.corse?.[k]) M.file.delete(k); } }          // un'ora rifatta con una corsa più nuova si rilegge
+async function leggiIndice() { const prima = indice?.corse; indice = await (await scarica(new URL(`indice.json?${Math.floor(Date.now() / 6e4)}`, DATI), 20000, 'no-store')).json(); if (M) { M.esclusi = indice.esclusi || {}; M.rapporti = indice.rapporti || {}; for (const k of [...M.file.keys()]) if (prima?.[k] !== indice.corse?.[k]) M.file.delete(k); } }          // un'ora rifatta con una corsa più nuova si rilegge
 /** Quote dei livelli del modello: si rileggono solo se cambiano. */
-async function leggiQuote() { if (quote === indice.quote) return; await M.quote(await (await prendi(new URL(indice.quote, DATI))).arrayBuffer()); quote = indice.quote; }
+async function leggiQuote() { if (quote === indice.quote) return; await M.quote(await (await scarica(new URL(indice.quote, DATI))).arrayBuffer()); quote = indice.quote; }
 /** Stazioni di Meteotrentino che Meteo4 non ha: le raccoglie GitHub ogni quarto d'ora. */
-async function trentine() { try { return (await (await prendi(new URL(`trentino.json?${Math.floor(Date.now() / 6e4)}`, DATI), 15000, 'no-store')).json()).st; } catch (e) { return []; } }
+async function trentine() { try { return (await (await scarica(new URL(`trentino.json?${Math.floor(Date.now() / 6e4)}`, DATI), 15000, 'no-store')).json()).st; } catch (e) { return []; } }
 /** Stazioni in diretta; se la diretta non risponde, l'ultima lettura salvata su GitHub. */
 async function stazioni() {
-  try { const j = await (await prendi(DIRETTA, 25000, 'no-store')).json(), g = daMeteo4(j, ZONA); if (g.length > 40) return { g: g.concat(unisci(g, await trentine())), t: adesso(), viva: true }; } catch (e) { /* si prova con la copia */ }
-  const k = indice.istantanee[indice.istantanee.length - 1]; if (!k) throw new Error('nessuna stazione'); const g = await (await prendi(new URL(`stazioni/${k}.json`, DATI))).json(); return { g: g.st, t: g.t, viva: false };
+  try { const j = await (await scarica(DIRETTA, 25000, 'no-store', 1)).json(), g = daMeteo4(j, ZONA); if (g.length > 40) return { g: g.concat(unisci(g, await trentine())), t: adesso(), viva: true }; } catch (e) { /* si prova con la copia */ }
+  const k = indice.istantanee[indice.istantanee.length - 1]; if (!k) throw new Error('nessuna stazione'); const g = await (await scarica(new URL(`stazioni/${k}.json`, DATI))).json(); return { g: g.st, t: g.t, viva: false };
 }
 const vento = A => ({ G: { nx: A.G.nx, ny: A.G.ny, nz: A.G.nz, lon0: A.G.lon0, lat0: A.G.lat0, dlon: A.G.dlon, dlat: A.G.dlat, zc: A.G.zc.slice(), vol: A.G.vol.slice(), k0: A.G.k0.slice() }, u: A.u.slice(), v: A.v.slice(), w: A.w.slice() });
 function mandaCampi(quale, A, altro = {}) { const tr = trame(A), v = vento(A); manda({ tipo: 'campi', quale, trame: tr, vento: v, scala, ...altro }, [tr.a.buffer, tr.b.buffer, v.u.buffer, v.v.buffer, v.w.buffer, v.G.vol.buffer, v.G.k0.buffer, v.G.zc.buffer]); }
@@ -56,9 +56,9 @@ function strati(e) {
 }
 /** Precipitazione tra h ore a partire dal radar di adesso; null se il radar non c'è o l'ora è troppo lontana. */
 function dopoRadar(h) { if (!E0?.radar || h > 3) return null; const m = E0.dopoR ??= new Map(); if (!m.has(h)) m.set(h, radar.avanti(E0.radar, E0.prima, h, neve, E0.t + h * 36e5)); return m.get(h); }
-async function leggiNeve() { if (!indice.neve || (neve && neveDa === indice.neve.creato && indice.neve.creato)) return; try { neve = await Neve.leggi(await (await prendi(new URL(`neve.bin?${indice.neve.creato || Math.floor(Date.now() / 36e5)}`, DATI))).arrayBuffer()); neveDa = indice.neve.creato; } catch (e) { console.warn('neve:', e.message); } }
+async function leggiNeve() { if (!indice.neve || (neve && neveDa === indice.neve.creato && indice.neve.creato)) return; try { neve = await Neve.leggi(await (await scarica(new URL(`neve.bin?${indice.neve.creato || Math.floor(Date.now() / 36e5)}`, DATI))).arrayBuffer()); neveDa = indice.neve.creato; } catch (e) { console.warn('neve:', e.message); } }
 /** Miscela dei modelli per le 24 ore: se manca si va avanti con il solo RUC. */
-async function leggiMiscela() { const k = indice.futuro; if (!k || (mm && mmDa === k)) return; try { mm = await Miscela.leggi(await (await prendi(new URL(`futuro.bin?${k}`, DATI))).arrayBuffer()); mmDa = k; } catch (e) { console.warn('miscela:', e.message); } }
+async function leggiMiscela() { const k = indice.futuro; if (!k || (mm && mmDa === k)) return; try { mm = await Miscela.leggi(await (await scarica(new URL(`futuro.bin?${k}`, DATI))).arrayBuffer()); mmDa = k; } catch (e) { console.warn('miscela:', e.message); } }
 async function aggiorna() {
   salvato = null; const mio = ++giro; stato('Leggo le stazioni in diretta'); try { await leggiIndice(); await leggiQuote(); await Promise.all([leggiNeve(), leggiMiscela()]); } catch (e) { if (!indice || !quote) throw e; } const { g, t, viva } = await stazioni(); if (mio !== giro) return;
   const S = await M.sfondo(t, byteSfondo, indice.sfondi); if (!S) { stato('Il modello su GitHub è fermo da troppe ore: non posso ricostruire l\'aria.', 'errore'); return; }
@@ -79,7 +79,7 @@ function passato() {
   for (const h of [1, 2, 3]) { const v = base - h * 36e5; let b = null; for (const i of ist) if (Math.abs(i.t - v) < 32 * 6e4 && (!b || Math.abs(i.t - v) < Math.abs(b.t - v))) b = i; if (b) quali.push(b); }
   const una = async n => {
     if (mio !== giro) return; if (n >= quali.length) { serie = nuove; ore(); if (ultimoPunto) punto(ultimoPunto); return; } const b = quali[n];
-    if (tieni.has(b.k)) nuove.push(tieni.get(b.k)); else try { const g = b.g || (await (await prendi(new URL(`stazioni/${b.k}.json`, DATI))).json()).st, S = await M.sfondo(b.t, byteSfondo, salvato ? ore_(salvato.sfondi) : indice.sfondi); if (S && mio === giro) { const e = M.istante(S, g, b.t); nuove.push({ chi: b.k, t: b.t, reg: e.reg, g, e }); } } catch (e) { /* un'ora in meno non è un problema */ }
+    if (tieni.has(b.k)) nuove.push(tieni.get(b.k)); else try { const g = b.g || (await (await scarica(new URL(`stazioni/${b.k}.json`, DATI))).json()).st, S = await M.sfondo(b.t, byteSfondo, salvato ? ore_(salvato.sfondi) : indice.sfondi); if (S && mio === giro) { const e = M.istante(S, g, b.t); nuove.push({ chi: b.k, t: b.t, reg: e.reg, g, e }); } } catch (e) { /* un'ora in meno non è un problema */ }
     accoda(() => una(n + 1));
   };
   return una(0);
@@ -100,8 +100,8 @@ function dopo(p) {
   for (let k = 0; k <= 24; k++) { const t = ora0 + k * 36e5; const hr = Math.round((t - E0.t) / 36e5), vicino = hr >= 1 && hr <= 3 && E0.radar ? dopoRadar(hr) : null; o.push({ t, mm: (vicino ? radar.mm(vicino, p.lat, p.lon) : neve?.mm(t, p.lat, p.lon)) ?? null, lim: neve?.quota(t, p.lat, p.lon) ?? null, mezza: neve?.fascia(t, p.lat, p.lon) ?? 150, T: agg && mm.copre(t) ? agg(t) : null }); } return o.some(x => x.mm != null || x.T != null) ? o : null;
 }
 function sezione(s) { const S = M.sezione(E, s.linea, { nx: s.nx || 260, zmax: s.zmax, nk: s.nk || 90 }); manda({ tipo: 'sezione', ...S, t: E.t }); }
-async function salva() { const E = E0, k = new Set(); for (const d of [-3, -2, -1, 0, 1, 2, 3]) for (const e of [0, 1]) k.add(chiaveOra(Math.floor(E.t / 36e5 - d + e) * 36e5)); const sf = {}; for (const x of k) if (salvato ? salvato.sfondi[x] : indice.sfondi.includes(x)) sf[x] = await byteSfondo(x); sf.quote = salvato ? salvato.sfondi.quote.slice(0) : await (await prendi(new URL(indice.quote, DATI))).arrayBuffer(); manda({ tipo: 'salvato', dati: { tipo: 'aria3d', versione: 2, t: E.t, stazioni: E.st.map(({ id, nome, uff, lat, lon, z, T, UR, PR, W, G, gr, P, t }) => ({ id, nome, uff, lat, lon, z, T, UR, PR, W, G, gr, P, t })), passate: serie.map(s => ({ k: s.chi, t: s.t, g: s.g })), memoria, esclusi: M.esclusi, rapporti: M.rapporti }, sfondi: sf }); }
+async function salva() { const E = E0, k = new Set(); for (const d of [-3, -2, -1, 0, 1, 2, 3]) for (const e of [0, 1]) k.add(chiaveOra(Math.floor(E.t / 36e5 - d + e) * 36e5)); const sf = {}; for (const x of k) if (salvato ? salvato.sfondi[x] : indice.sfondi.includes(x)) sf[x] = await byteSfondo(x); sf.quote = salvato ? salvato.sfondi.quote.slice(0) : await (await scarica(new URL(indice.quote, DATI))).arrayBuffer(); manda({ tipo: 'salvato', dati: { tipo: 'aria3d', versione: 2, t: E.t, stazioni: E.st.map(({ id, nome, uff, lat, lon, z, T, UR, PR, W, G, gr, P, t }) => ({ id, nome, uff, lat, lon, z, T, UR, PR, W, G, gr, P, t })), passate: serie.map(s => ({ k: s.chi, t: s.t, g: s.g })), memoria, esclusi: M.esclusi, rapporti: M.rapporti }, sfondi: sf }); }
 async function apri(d) { await M.quote(d.sfondi.quote.slice(0)); quote = null; salvato = { sfondi: d.sfondi, passate: d.passate || [] }; giro++; serie = []; quando = 0; M.file.clear(); M.esclusi = d.esclusi || {}; M.rapporti = d.rapporti || {}; const S = await M.sfondo(d.t, byteSfondo, ore_(d.sfondi)); if (!S) { stato('Nel file manca il modello.', 'errore'); return; } await calcola(S, d.stazioni, d.t, 'salvato', d.memoria || []); ore(); stato('Momento salvato', 'fermo'); accoda(passato); }
-const FARE = { avvia: async m => { memoria = m.memoria || []; sposta = m.sposta || 0; livelli = m.livelli || []; if (m.leggero) tenute = 3; await avvia(); if (m.finestra) finestra = m.finestra; await aggiorna(); }, aggiorna: async () => { M.file.clear(); await aggiorna(); }, dettaglio: m => dettaglio({ lat: m.lat, lon: m.lon }), punto: m => E && punto(m), via: () => { ultimoPunto = null; }, sezione: m => E && sezione(m), salva: () => E0 && salva(), vai: m => vai(m.h), apri: m => apri(m.dati) };
+const FARE = { avvia: async m => { memoria = m.memoria || []; sposta = m.sposta || 0; livelli = m.livelli || []; if (m.leggero) tenute = 3; await avvia(); if (m.finestra) finestra = m.finestra; await aggiorna(); }, aggiorna: async () => { if (!M) await avvia(); M.file.clear(); await aggiorna(); }, dettaglio: m => dettaglio({ lat: m.lat, lon: m.lon }), punto: m => E && punto(m), via: () => { ultimoPunto = null; }, sezione: m => E && sezione(m), salva: () => E0 && salva(), vai: m => vai(m.h), apri: m => apri(m.dati) };
 function accoda(f) { coda = coda.then(f).catch(e => { console.error(e); stato(E ? 'Non riesco ad aggiornare, riprovo tra poco' : 'Non riesco a leggere i dati, riprovo tra poco', 'errore'); manda({ tipo: 'inciampo', testo: String(e && e.message || e) }); }); }
 onmessage = ({ data: m }) => { if (m.fai === 'vai') voluta = m.h; if (FARE[m.fai]) accoda(() => FARE[m.fai](m)); };

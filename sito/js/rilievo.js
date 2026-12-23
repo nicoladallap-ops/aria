@@ -1,5 +1,14 @@
 // Rilievo a 160 m e griglie di calcolo che lo rispettano.
 export const KM_LAT = 111.2, kmLon = lat => 111.32 * Math.cos(lat * Math.PI / 180);
+/** Scarica un file. Un intoppo passeggero della rete o del sito (errori 5xx) si riprova da solo dopo poco. */
+export async function scarica(u, ms = 30000, cache = 'default', prove = 3) {
+  for (let k = 1; ; k++) {
+    const a = new AbortController(), t = setTimeout(() => a.abort(), ms); let fermo = false;
+    try { const r = await fetch(u, { signal: a.signal, cache }); if (r.ok) return r; fermo = r.status < 500 && r.status !== 429; throw new Error(`${r.status} ${u}`); }
+    catch (e) { if (fermo || k >= prove) throw e; } finally { clearTimeout(t); }
+    await new Promise(f => setTimeout(f, 900 * k));
+  }
+}
 export async function espandi(buf) {
   if (typeof DecompressionStream === 'undefined') throw new Error('browser troppo vecchio');
   return new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());

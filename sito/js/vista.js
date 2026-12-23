@@ -1,7 +1,7 @@
 // Scena 3D: rilievo vero, vento animato, colori presi dai campi 3D, sezione come parete trasparente, strada dell'aria.
 import * as T from '../fissi/three.js';
 T.ColorManagement.enabled = false;
-import { KM_LAT, kmLon, espandi, ricomponi } from './rilievo.js';
+import { KM_LAT, kmLon, espandi, ricomponi, scarica } from './rilievo.js';
 import { NZ, GLSL_Z, SOTTO } from './trame.js';
 import { Telo, GLSL_TELO } from './teli.js';
 import { bulboUmido, pressioneStd } from './fisica.js';
@@ -135,7 +135,7 @@ export class Vista {
   /** Terreno a 55 m per i riquadri vicini: arriva da solo quando serve. Dove manca (fuori dall'Italia) resta quello a 160 m. */
   async fine(t) {
     if (t.f !== undefined) return; t.f = null; try {
-      const r = await fetch(new URL(`../fissi/rilievo/${t.i}_${t.j}.bin`, import.meta.url)); if (!r.ok) return; const b = await espandi(await r.arrayBuffer()), P = this.P, n = P * 3 + 1, N = n * n, h = new Int32Array(N), R = this.R; for (let k = 0; k < N; k++) { const v = b[k] | b[N + k] << 8; h[k] = v & 1 ? -(v + 1) / 2 : v / 2; } ricomponi(h, n, n);
+      const r = await scarica(new URL(`../fissi/rilievo/${t.i}_${t.j}.bin`, import.meta.url)), b = await espandi(await r.arrayBuffer()), P = this.P, n = P * 3 + 1, N = n * n, h = new Int32Array(N), R = this.R; for (let k = 0; k < N; k++) { const v = b[k] | b[N + k] << 8; h[k] = v & 1 ? -(v + 1) / 2 : v / 2; } ricomponi(h, n, n);
       const H = new Float32Array(N); for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) { H[k] = h[k] > -900 ? h[k] / 2 : R.h(R.latN - (t.j + j / 3) * R.dlat, R.lon0 + (t.i + i / 3) * R.dlon); }
       const a = { uAlt: { value: this.altezze(H, n, n) }, uRAlt: { value: [(t.i + 1 / 3) / R.nx, (t.j + 1 / 3) / R.ny, 3 * R.nx / n, 3 * R.ny / n] }, uPasso: { value: [R.dlon / 3 * KX * 1000, R.dlat / 3 * KM_LAT * 1000] } }, m = (mat, zone) => new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: V_TERRA, fragmentShader: F_TERRA(zone), polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4, uniforms: { ...mat.uniforms, ...a } });
       t.f = { H, n, diretta: m(this.matTerra, false), zone: m(this.matZone, true) }; (R.fini ??= new Map()).set(t.j * 4096 + t.i, t.f); this.qc = this.qn = null; t.m.material = this.materiale(t); this.mosso = true;
