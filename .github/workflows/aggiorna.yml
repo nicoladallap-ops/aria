@@ -53,6 +53,8 @@ jobs:
             sito/dati
             cache
           key: dati-v2-${{ github.run_id }}
+      - name: Versione nei collegamenti (chi ha la pagina in memoria non mescola pezzi vecchi e nuovi)
+        run: bash preparazione/versione.sh sito "${GITHUB_SHA::8}"
       - uses: actions/upload-pages-artifact@v3
         with: { path: sito }
       - id: pubblica

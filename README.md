@@ -121,6 +121,7 @@ Il numero aggiornato è nella pagina, la media di ogni giorno in `registro_error
 | `preparazione/scarica_sfondo.py` | scarica e riduce ICON-RUC |
 | `preparazione/previsione.py`, `modelli.py`, `fredde.py`, `modelli.json` | previsione al suolo a più modelli, lettore dei file, zone fredde imparate, errori di partenza |
 | `preparazione/giro.mjs` | fotografa le stazioni, ne controlla la qualità, misura gli errori, scrive l'indice |
+| `preparazione/versione.sh` | mette la versione negli indirizzi dei programmi, così dopo un aggiornamento il browser non mescola pezzi vecchi e nuovi |
 | `esclusioni.json`, `qualita.json` | esclusioni scritte a mano; quello che il controllo automatico ha imparato |
 | `sito/js/` | motore (`analisi`, `ricostruisci`, `flusso`, `dinamica`, `fatti`, `qualita`, `miscela`, `pioggia`, `moto`) e pagina (`vista`, `teli`, `trame`, `grafici`, `app`) |
 | `preparazione/zone_fini.py` | fatto una volta: zone fredde a 13 m e rilievo a 55 m dal terreno a 10 m |
