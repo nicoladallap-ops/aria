@@ -3,7 +3,7 @@ import { Motore } from './motore.js';
 import { daMeteo4, ricorda } from './stazioni.js';
 import { scale, trame, mezzo } from './trame.js';
 import { ZONA } from './motore.js';
-import { theta, virtuale, vapore } from './fisica.js';
+import { theta, virtuale, vapore, saturo } from './fisica.js';
 import { Neve, Radar } from './pioggia.js';
 import { Miscela, RIENTRO } from './miscela.js';
 import { fondo } from './dinamica.js';
@@ -79,12 +79,18 @@ async function passato() {
   if (mio !== giro) return; serie = nuove; ore(); if (ultimoPunto) punto(ultimoPunto);
 }
 function dettaglio(f) { finestra = f; if (!E) return; const A = M.dettaglio(E, f.lat, f.lon); mandaCampi('dettaglio', A); }
-function punto(p) { ultimoPunto = p; const r = M.punto(E, E === E0 ? serie : [...serie, { t: E0.t, reg: E0.reg }, ...[...futuri.values()].filter(f => f !== E)], p.lat, p.lon, p.quota); r.L = r.L.map(l => ({ z: l.z, T: l.T, td: l.td, Tm: l.Tm, u: l.u, v: l.v, ur: l.ur, conta: l.conta })); if (r.stazione) r.stazione = (({ nome, d, T, UR, W, gr, vento, P }) => ({ nome, d, T, UR, W, gr, vento, P }))(r.stazione); r.neve = neve?.quota(E.t, p.lat, p.lon) ?? null; r.mm = E.pioggia && E.pioggia.tipo !== 'modelli' ? radar.mm(E.pioggia, p.lat, p.lon) : neve?.mm(E.t, p.lat, p.lon) ?? null; r.dopo = dopo(p); manda({ tipo: 'punto', ...r }); }
+function punto(p) { ultimoPunto = p; const r = M.punto(E, E === E0 ? serie : [...serie, { t: E0.t, reg: E0.reg }, ...[...futuri.values()].filter(f => f !== E)], p.lat, p.lon, p.quota); r.L = r.L.map(l => ({ z: l.z, T: l.T, td: l.td, Tm: l.Tm, u: l.u, v: l.v, ur: l.ur, conta: l.conta })); if (r.stazione) r.stazione = (({ nome, d, T, UR, W, gr, vento, P }) => ({ nome, d, T, UR, W, gr, vento, P }))(r.stazione); r.neve = neve?.quota(E.t, p.lat, p.lon) ?? null; r.mm = E.pioggia && E.pioggia.tipo !== 'modelli' ? radar.mm(E.pioggia, p.lat, p.lon) : neve?.mm(E.t, p.lat, p.lon) ?? null; r.dopo = dopo(p);
+  if (E !== E0 && quando > 0 && r.quota == null) { const f = dueMetri(p); if (f && mm.copre(E.t)) { const v = r.fatti.valori, T = f(E.t), d = T - v.T; v.ur = Math.min(100, v.ur * saturo(v.T) / saturo(T)); v.T = T; v.th += d; } }          // lo stesso numero del grafico
+  manda({ tipo: 'punto', ...r }); }
+/** Temperatura a 2 m nelle ore dopo: miscela dei modelli, più lo scarto di adesso che svanisce, più le zone fredde. È la formula provata alle stazioni. */
+function dueMetri(p) {
+  if (salvato || !mm?.copre(E0.t)) return null; const h0 = M.R.h(p.lat, p.lon), L = M.sondaggio(E0, p.lat, p.lon), modelli = t => mm.punto('T', t, p.lat, p.lon) + .0055 * (mm.dentro(E0.S.hs, p.lat, p.lon) - h0), f0 = fondo(E0.F, M.R, p.lat, p.lon);
+  return t => { const h = (t - E0.t) / 36e5; return modelli(t) + (L[0].T - f0 - modelli(E0.t)) * Math.exp(-h / RIENTRO.T) + fondo(mm.accese(E0.F, E0.t, h), M.R, p.lat, p.lon); };
+}
 /** Le prossime 24 ore in un punto: temperatura della miscela agganciata a quella di adesso, precipitazione e quota neve ora per ora. */
 function dopo(p) {
-  if (salvato || (!neve && !mm)) return null; const o = [], ora0 = Math.ceil(E0.t / 36e5) * 36e5, h0 = M.R.h(p.lat, p.lon), zf = M.R.fredda(p.lat, p.lon); let agg = null;
-  if (mm && mm.copre(E0.t)) { const L = M.sondaggio(E0, p.lat, p.lon), quotaMod = t => mm.punto('T', t, p.lat, p.lon) + .0055 * (mm.dentro(E0.S.hs, p.lat, p.lon) - h0), f0 = fondo(E0.F, M.R, p.lat, p.lon); agg = (t, h) => quotaMod(t) + (L[0].T - f0 - quotaMod(E0.t)) * Math.exp(-h / RIENTRO.T) + fondo(mm.accese(E0.F, E0.t, h), M.R, p.lat, p.lon); }
-  for (let k = 0; k <= 24; k++) { const t = ora0 + k * 36e5; const hr = Math.round((t - E0.t) / 36e5), vicino = hr >= 1 && hr <= 3 && E0.radar ? dopoRadar(hr) : null; o.push({ t, mm: (vicino ? radar.mm(vicino, p.lat, p.lon) : neve?.mm(t, p.lat, p.lon)) ?? null, lim: neve?.quota(t, p.lat, p.lon) ?? null, T: agg && mm.copre(t) ? agg(t, (t - E0.t) / 36e5) : null }); } return o.some(x => x.mm != null || x.T != null) ? o : null;
+  if (salvato || (!neve && !mm)) return null; const o = [], ora0 = Math.ceil(E0.t / 36e5) * 36e5, agg = dueMetri(p);
+  for (let k = 0; k <= 24; k++) { const t = ora0 + k * 36e5; const hr = Math.round((t - E0.t) / 36e5), vicino = hr >= 1 && hr <= 3 && E0.radar ? dopoRadar(hr) : null; o.push({ t, mm: (vicino ? radar.mm(vicino, p.lat, p.lon) : neve?.mm(t, p.lat, p.lon)) ?? null, lim: neve?.quota(t, p.lat, p.lon) ?? null, T: agg && mm.copre(t) ? agg(t) : null }); } return o.some(x => x.mm != null || x.T != null) ? o : null;
 }
 function sezione(s) { const S = M.sezione(E, s.linea, { nx: s.nx || 260, zmax: s.zmax, nk: s.nk || 90 }); manda({ tipo: 'sezione', ...S, t: E.t }); }
 async function salva() { const E = E0, k = new Set(); for (const d of [-3, -2, -1, 0, 1, 2, 3]) for (const e of [0, 1]) k.add(chiaveOra(Math.floor(E.t / 36e5 - d + e) * 36e5)); const sf = {}; for (const x of k) if (salvato ? salvato.sfondi[x] : indice.sfondi.includes(x)) sf[x] = await byteSfondo(x); sf.quote = salvato ? salvato.sfondi.quote.slice(0) : await (await prendi(new URL(indice.quote, DATI))).arrayBuffer(); manda({ tipo: 'salvato', dati: { tipo: 'aria3d', versione: 2, t: E.t, stazioni: E.st.map(({ id, nome, uff, lat, lon, z, T, UR, PR, W, G, gr, P, t }) => ({ id, nome, uff, lat, lon, z, T, UR, PR, W, G, gr, P, t })), passate: serie.map(s => ({ k: s.chi, t: s.t, g: s.g })), memoria, esclusi: M.esclusi, rapporti: M.rapporti }, sfondi: sf }); }
