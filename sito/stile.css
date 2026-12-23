@@ -23,7 +23,7 @@ button.pieno{background:var(--ink);color:#fff;border-color:var(--ink)}button:is(
 #scena.stesa>canvas{mix-blend-mode:multiply}#scena.stesa:not(.disegna)>canvas{pointer-events:none}#scena.tinta .leaflet-tile-pane{filter:saturate(.5) brightness(1.1) contrast(1.35)}
 :is(#testa,#comandi,#tempo,#quote,#colori,#giro,#aiuto,#credito){position:absolute;z-index:3}
 :is(#testa,#tempo,#quote,#colori,#giro){background:var(--foglio);border-radius:9px}
-#testa{left:var(--m);top:var(--m);height:44px;padding:0 14px 0 14px;display:flex;align-items:center;gap:12px;overflow:hidden;max-width:calc(100% - 28px)}#mappe{flex:none;padding:2px}#mappe button{min-height:30px;padding:0 11px}
+#testa{left:var(--m);top:var(--m);height:44px;padding:0 14px 0 14px;display:flex;align-items:center;gap:12px;overflow:hidden;max-width:calc(100% - 28px)}#testa>.info{margin-left:-5px}#mappe{flex:none;padding:2px}#mappe button{min-height:30px;padding:0 11px}
 #stato{font:500 15px/1.2 var(--stretto);color:var(--muto);white-space:nowrap}#stato b{color:var(--ink);font-weight:600}#stato span{margin-left:10px}#stato.avviso b{color:#7a4a00}#stato.errore{color:var(--forte);white-space:normal}
 #testa.lavoro::after{content:'';position:absolute;left:0;bottom:0;height:2.5px;width:34%;background:var(--sale);animation:va 1.1s ease-in-out infinite alternate}@keyframes va{to{left:66%}}
 #comandi{left:var(--m);top:calc(var(--m) + 52px);display:flex;gap:8px}#aprilivelli{display:flex;align-items:center;gap:7px;padding-left:10px}#aprilivelli svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}#apricerca{padding:0 9px}#apricerca svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -98,7 +98,7 @@ table{border-collapse:collapse;width:100%;font:500 14.5px/1.3 var(--stretto);fon
 /* telefono */
 @media(max-width:720px){
 :root{--m:8px}
-#testa{height:42px;padding:0 5px 0 10px;gap:9px;max-width:calc(100% - 122px)}h1{font-size:21px}#mappe button{min-height:32px;padding:0 9px}#stato:not(.errore,.avviso){display:none}#stato{font-size:13px}#stato span{margin-left:6px}#stato.avviso span+span{display:none}
+#testa{height:42px;padding:0 5px 0 10px;gap:9px;max-width:calc(100% - 122px)}h1{font-size:21px}#testa>.info{display:none}#mappe button{min-height:32px;padding:0 9px}#stato:not(.errore,.avviso){display:none}#stato{font-size:13px}#stato span{margin-left:6px}#stato.avviso span+span{display:none}
 #comandi{left:auto;right:var(--m);top:var(--m);flex-wrap:wrap;justify-content:flex-end;width:200px;row-gap:62px;pointer-events:none}#cerca{top:114px;left:var(--m);width:auto;right:var(--m);z-index:6}#aprilivelli{margin-left:60px}#comandi button{min-height:42px;padding:0 12px;pointer-events:auto}#aprilivelli{padding-left:9px}#comandi :is(#apricerca,#traccia,#apridati){min-height:36px;background:var(--foglio)}#comandi #traccia[aria-pressed=true]{background:var(--sale)}
 #tempo{right:var(--m);left:var(--m);top:57px;width:auto;gap:10px}#tempo button{min-height:40px;padding:0 9px;font-size:14px}
 #quote{display:none}#quota{display:block}

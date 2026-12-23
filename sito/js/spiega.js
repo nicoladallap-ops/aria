@@ -3,6 +3,7 @@ import { tavolozza, posto } from './colori.js';
 import { odografa, sondaggio, num } from './grafici.js';
 /** d: che cosa è; l: come si legge, valore per valore (il quadratino prende il colore della scala); f: da dove viene e quanto è preciso; e: quale errore misurato aggiungere; g: disegno con i numeri. */
 export const INFO = {
+  aria: { t: 'Aria', d: ["Com'è l'aria tra le Alpi e la pianura, a ogni quota, adesso e nelle prossime 24 ore."], v: [['Un tocco', "sulla mappa: temperatura, nubi, colonna d'aria e da dove arriva"], ['Livelli', 'che cosa mostrano i colori'], ['Sezione', "un taglio dell'aria tra due punti"], ['Barra in alto', "sposta l'ora; il triangolo le fa scorrere"], ['Zone fredde', 'dove si raccoglie il freddo nelle notti serene'], ['i', 'spiega quello che si sta guardando']], f: 'Stazioni in diretta, radar, modelli e rilievo messi insieme nel tuo browser. È un progetto amatoriale: per le allerte valgono solo i servizi ufficiali.' },
   T: { t: 'Temperatura', d: ["Aria a 2 m dal suolo, oppure alla quota scelta."], f: "Stazioni in diretta; tra una e l'altra il modello ICON-RUC, corretto dalle stazioni e adattato al rilievo.", e: ['T', '°C', 1] },
   td: { t: 'Punto di rugiada', d: ["La temperatura a cui l'aria, raffreddandosi, diventa satura. Dice quanto vapore c'è davvero: a differenza dell'umidità, non sale di notte e non scende di giorno.", 'Se è quasi uguale alla temperatura: nebbia, nubi o rugiada.'], l: [[-14, 'aria molto secca: föhn, o aria scesa da quote alte'], [1, 'fresca e umida'], [13, 'mite e umida'], [20, 'afa, e molto carburante per i temporali']], f: "Dalle stazioni che misurano l'umidità." },
   ur: { t: 'Umidità relativa', d: ["Quanto vapore c'è rispetto al massimo possibile a quella temperatura. Al 100 % l'aria è satura: nube o nebbia.", "Cala quando l'aria si scalda, anche se il vapore resta lo stesso: per confrontare masse d'aria guarda il punto di rugiada."], f: "Stazioni; tra una e l'altra il modello corretto." },
@@ -57,7 +58,8 @@ export function apri(chi, tasto) {
 }
 /** Di fianco al riquadro che contiene il tasto, così quello che si spiega resta in vista; sopra, se il riquadro è in fondo. Sul telefono in basso, a tutta larghezza. */
 function posa() {
-  box.style.left = box.style.top = ''; if (matchMedia('(max-width:720px)').matches || !da) return; const t = da.getBoundingClientRect(), r = (da.closest('#scheda,#livelli,#quote,#colori,#cassetto') || da).getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, W = innerWidth, H = innerHeight, dentro = (x, m) => Math.max(8, Math.min(m, x));
+  box.style.left = box.style.top = ''; if (matchMedia('(max-width:720px)').matches || !da) return; const t = da.getBoundingClientRect(), r = (da.closest('#testa,#scheda,#livelli,#dati,#quote,#colori,#cassetto') || da).getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, W = innerWidth, H = innerHeight, dentro = (x, m) => Math.max(8, Math.min(m, x));
+  if (da.closest('#testa')) { box.style.left = '150px'; box.style.top = r.bottom + 60 + 'px'; return; }          // sotto i tasti di cui parla
   if (r.width > W * .6 || r.top > H * .6) { box.style.left = dentro(r.width > W * .6 ? t.left - w / 2 : r.left, W - w - 8) + 'px'; box.style.top = Math.max(8, r.top - h - 8) + 'px'; return; }
   box.style.left = dentro(r.right + 8 + w < W - 8 && r.left < W / 2 ? r.right + 8 : r.left - 8 - w, W - w - 8) + 'px'; box.style.top = dentro(t.top - 40, H - h - 8) + 'px';
 }
