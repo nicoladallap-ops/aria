@@ -1,0 +1,73 @@
+[    2 s] riquadri ['w49055_s10', 'w49060_s10', 'w49065_s10', 'w49070_s10', 'w49075_s10', 'w49555_s10', 'w49560_s10', 'w49565_s10', 'w49570_s10', 'w49575_s10', 'w50055_s10', 'w50060_s10', 'w50065_s10', 'w50070_s10', 'w50075_s10', 'w50555_s10', 'w50560_s10', 'w50565_s10', 'w50570_s10', 'w50575_s10', 'w50580_s10', 'w50585_s10', 'w51055_s10', 'w51060_s10', 'w51065_s10', 'w51070_s10', 'w51075_s10', 'w51080_s10', 'w51085_s10', 'w51555_s10', 'w51560_s10', 'w51565_s10', 'w51570_s10', 'w51575_s10', 'w51580_s10', 'w51585_s10', 'w52065_s10', 'w52070_s10']
+[   13 s] w49055_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 27595 83 MB
+[   14 s] w49060_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 27595 83 MB
+[   14 s] w49065_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 27595 83 MB
+[   15 s] w49070_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 27595 84 MB
+[   15 s] w49075_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 14995 riga 27595 21 MB
+[   19 s] w49555_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 22595 82 MB
+[   19 s] w49560_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 22595 80 MB
+[   20 s] w49565_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 22595 81 MB
+[   20 s] w49570_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 22595 87 MB
+[   21 s] w49575_s10 (5010, 3255) (10.0, 10.0) EPSG:32632 col 14995 riga 22595 24 MB
+[   25 s] w50055_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 17595 77 MB
+[   25 s] w50060_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 17595 74 MB
+[   26 s] w50065_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 17595 83 MB
+[   26 s] w50070_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 17595 84 MB
+[   26 s] w50075_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 14995 riga 17595 16 MB
+[   29 s] w50555_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 12595 80 MB
+[   31 s] w50560_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 12595 77 MB
+[   47 s] w50565_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 12595 83 MB
+[   47 s] w50570_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 12595 83 MB
+[   48 s] w50575_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 14995 riga 12595 85 MB
+[   48 s] w50580_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 19995 riga 12595 53 MB
+[   48 s] w50585_s10 (4255, 3505) (10.0, 10.0) EPSG:32632 col 24995 riga 12595 13 MB
+[   49 s] w51055_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 7595 58 MB
+[   49 s] w51060_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 7595 82 MB
+[   50 s] w51065_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 7595 82 MB
+[   51 s] w51070_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 7595 82 MB
+[   52 s] w51075_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 14995 riga 7595 83 MB
+[   52 s] w51080_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 19995 riga 7595 75 MB
+[   53 s] w51085_s10 (5010, 1255) (10.0, 10.0) EPSG:32632 col 24995 riga 7595 4 MB
+[   53 s] w51555_s10 (4255, 5010) (10.0, 10.0) EPSG:32632 col -5005 riga 3350 7 MB
+[   54 s] w51560_s10 (5005, 5010) (10.0, 10.0) EPSG:32632 col -5 riga 2600 49 MB
+[   54 s] w51565_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 4995 riga 2595 77 MB
+[   55 s] w51570_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 2595 81 MB
+[   55 s] w51575_s10 (5010, 5010) (10.0, 10.0) EPSG:32632 col 14995 riga 2595 42 MB
+[   56 s] w51580_s10 (2505, 5010) (10.0, 10.0) EPSG:32632 col 19995 riga 5100 27 MB
+[   56 s] w51585_s10 (1755, 1255) (10.0, 10.0) EPSG:32632 col 24995 riga 5850 4 MB
+[   56 s] w52065_s10 (1005, 4255) (10.0, 10.0) EPSG:32632 col 5750 riga 1600 7 MB
+[   56 s] w52070_s10 (2255, 5010) (10.0, 10.0) EPSG:32632 col 9995 riga 350 16 MB
+[   61 s] terreno coperto 0.7639636315282071
+[   69 s] rilievo fine: 115 riquadri, 7950 kB
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/aria/aria/studio/zone10.py", line 80, in blocco
+    bosco, costr, acqua, Vn = (dabase(k, la, lo) for k in ("bosco", "costr", "acqua", "Vn")); mq = 1 + .8 * (1 - np.exp(-np.maximum(0, zf - 150) / 800)); t4 = tpi(400); t15 = tpi(1500)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/aria/aria/studio/zone10.py", line 80, in <genexpr>
+    bosco, costr, acqua, Vn = (dabase(k, la, lo) for k in ("bosco", "costr", "acqua", "Vn")); mq = 1 + .8 * (1 - np.exp(-np.maximum(0, zf - 150) / 800)); t4 = tpi(400); t15 = tpi(1500)
+                               ^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/aria/aria/studio/zone10.py", line 17, in dabase
+    def dabase(k, lat, lon): return cv2.remap(BASE[k], ((lon - B["lon0"]) / B["dlon"]).astype(np.float32), ((B["lat0"] - lat) / B["dlat"]).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+                                                               ~^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py", line 245, in __getitem__
+    with self.zip.open(key) as bytes:
+         ^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/zipfile/__init__.py", line 1702, in open
+    raise BadZipFile(
+zipfile.BadZipFile: Overlapped entries: 'lon0.npy' (possible zip bomb)
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/runner/work/aria/aria/studio/zone10.py", line 144, in <module>
+    for j, i, n, k in p.imap_unordered(blocco, [(j, i) for j in range(0, NY, L) for i in range(0, NX, L)]): tot += n; f += k; dico("blocco", j, i, "conche", n, "profonde piu' di 5 m", k)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/multiprocessing/pool.py", line 873, in next
+    raise value
+zipfile.BadZipFile: Overlapped entries: 'lon0.npy' (possible zip bomb)
