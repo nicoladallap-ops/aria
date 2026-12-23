@@ -1,5 +1,5 @@
-// Nubi lette nella colonna d'aria. Quanto cielo è coperto lo dice il modello (ICON-RUC); a che quota stanno lo dice l'umidità della colonna,
-// che vicino al suolo è corretta dalle stazioni: c'è nube dove l'aria è satura.
+// Nubi nella colonna d'aria. Quanto cielo è coperto lo dicono il satellite e il modello (satellite.js); a che quota comincia una nube lo dice l'umidità della colonna,
+// che vicino al suolo è corretta dalle stazioni: c'è nube dove l'aria è satura. La cima delle nubi basse è dove la colonna ha la temperatura vista dal satellite.
 import { saturo } from './fisica.js';
 import { colonna, aQuota } from './sfondo.js';
 const gelo = t => 6.112 * Math.exp(22.46 * t / (t + 272.62)), fra = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -17,35 +17,53 @@ export function strato(Z, R, P, n, h, tot, basse) {
   if (a < 0 && tot >= 50) { let m = -1; for (let i = 0; i < n; i++) if (P[i] <= 800) { const d = R[i] - soglia(P[i]); if (d >= 0) { m = i; break; } if (m < 0 || d > R[m] - soglia(P[m])) m = i; } if (m >= 0) { a = m; s = Math.min(soglia(P[m]), R[m]); } }
   if (a < 0) return null; const base = Math.max(h, taglia(a, s)); let k = a; const via = Math.min(s, soglia(P[a])) - .03; while (k < n - 1 && R[k + 1] >= via) k++; return { base, cima: Math.max(base + 60, k < n - 1 ? taglia(k + 1, via) : Z[k]) };
 }
+/** Cima di una nube di cui il satellite ha misurato la temperatura t (°C): la quota dove la colonna è così fredda e l'aria è umida. Con un'inversione la stessa temperatura si trova a più quote, e a scegliere
+    è l'umidità: la cima sta sotto il coperchio. Cinque radiosondaggi del 23 dicembre 2026: entro 50 m con il profilo del pallone, 60-180 m troppo bassa con quello del modello (due casi); la sola temperatura sbagliava di 250-850 m in quattro casi su cinque. */
+export function cimaDa(Z, T, R, n, h, t) {
+  const C = []; let m = 1e9, b = -1, k = 0; for (let z = h + 30; z <= Math.min(h + 5500, Z[n - 1]); z += 25) { while (k < n - 2 && Z[k + 1] <= z) k++; const f = fra((z - Z[k]) / (Z[k + 1] - Z[k]), 0, 1), c = ((T[k] + f * (T[k + 1] - T[k]) - t) / 1.2) ** 2 + (Math.max(0, .97 - R[k] - f * (R[k + 1] - R[k])) / .08) ** 2; C.push(c); if (c < m) { m = c; b = C.length - 1; } }
+  if (b < 0) return null; while (b + 1 < C.length && C[b + 1] <= m + 1) b++; return h + 30 + 25 * b;
+}
 /** Fin dove, in metri sopra il suolo, vale la correzione delle stazioni: più in alto quelle dei versanti direbbero nubi che non ci sono. */
 const SOTTO = 200;
-/** Cielo coperto (%), base e cima dello strato più basso, per ogni colonna della griglia A. NaN dove il cielo è sereno o poco nuvoloso. */
+/** Spessore dato alla nebbia che il satellite, di notte, non distingue dal suolo: è fredda quasi uguale. Il modello la vede, e in 19 casi su 251 agli aeroporti aveva quasi sempre ragione. */
+const SOTTILE = 150;
+/** Tutto quello che si sa delle nubi sopra un punto. Z, R, P, T: quota, umidità, pressione, temperatura, dal basso in alto; h: suolo; c: campi dello sfondo in quel punto.
+    Ritorna quanto cielo è coperto (tot, basse), gli strati dal basso in alto [[base, cima], ...], velo = strato delle nubi alte viste dal satellite, sottile = nebbia che il satellite non vede. */
+export function nuvole(Z, R, P, T, n, h, c) {
+  let tot = c.nubi ?? 0, basse = c.nubiBasse ?? 0, sottile = false, s = null, velo = null; const sat = c.pAlte > .3;
+  if (c.pAlte != null && basse < 50 && c.basseMod >= 50 && c.libero > .3 && c.notte && h < 1000) { const f = strato(Z, R, P, n, h, c.basseMod, c.basseMod); if (f && f.base - h <= 60 && f.cima - h < 450) { sottile = true; basse = c.basseMod; tot = Math.max(tot, basse); s = { base: f.base, cima: Math.min(f.cima, f.base + SOTTILE) }; } }
+  if (sat && c.alte >= 40 && c.zAlte > 0) { let k = 0; while (k < n - 1 && Z[k + 1] <= c.zAlte) k++; let a = k, b = k; while (a > 0 && R[a - 1] >= .85 && c.zAlte - Z[a - 1] < 1500) a--; while (b < n - 1 && R[b + 1] >= .85 && Z[b + 1] - c.zAlte < 1500) b++; velo = [Math.min(c.zAlte - 300, Z[a]), Math.max(c.zAlte + 300, Z[b])]; }
+  // sotto le velature viste dal satellite conta solo quello che resta: nubi basse, o medie che il modello vede davvero
+  const media = velo ? (1 - (1 - (c.nubiMod ?? 0) / 100) / Math.max(.02, 1 - (c.basseMod ?? 0) / 100)) * 100 : tot; if (!s && (basse >= 50 || (!velo && tot >= 50))) s = strato(Z, R, P, n, h, tot, basse);
+  if (s && !velo && basse < 50 && sat && s.base >= ALTE && c.alte < 30) s = null;
+  if (s && !sottile && Number.isFinite(c.tBasse) && s.base < ALTE) { const z = cimaDa(Z, T, R, n, h, c.tBasse); if (z != null) s = { base: s.base <= z - 60 ? s.base : Math.max(h, z - 250), cima: z }; }
+  const out = s ? [[s.base, s.cima]] : []; if (!s && !velo) return { tot, basse, strati: out, velo, sottile }; let da = null; const fine = velo ? velo[0] - 200 : 1e9, su = s ? s.cima + 100 : h, vedo = !velo || media >= 50;
+  if (vedo) for (let i = 0; i < n; i++) { if (Z[i] <= su) continue; if (Z[i] < fine && !(sat && !velo && Z[i] >= ALTE) && R[i] >= soglia(P[i]) - (da == null ? 0 : .03)) da ??= Z[i]; else if (da != null) { if (Z[i] - da >= 100) out.push([da, Z[i]]); da = null; } }
+  if (da != null) out.push([da, Z[n - 1]]); if (velo) out.push(velo); return { tot, basse, strati: out, velo, sottile };
+}
+/** Le nubi per ogni colonna della griglia A. NaN dove il cielo è sereno o poco nuvoloso. base e cima: strato più basso; velo, veloB, veloC: nubi alte viste dal satellite, uN e vN il vento che le porta; tetto: cima dello strato più alto. */
 export function cielo(A, S) {
-  const g = A.G, { nx, ny, nz } = g, n = nx * ny, nubi = new Float32Array(n), base = new Float32Array(n).fill(NaN), cima = new Float32Array(n).fill(NaN), basse = new Float32Array(n), Z = new Float64Array(nz + 40), R = new Float64Array(nz + 40), P = new Float64Array(nz + 40); let c;
-  for (let k = 0; k < n; k++) { const i = k % nx, j = (k - i) / nx, h = g.hs[k]; c = colonna(S, g.lat0 + j * g.dlat, g.lon0 + i * g.dlon, c); nubi[k] = c.nubi ?? NaN; basse[k] = c.nubiBasse ?? NaN; if (!(c.nubi >= 50)) continue; let m = 0;
-    for (let l = g.k0[k]; l < nz && g.zc[l] < 4300; l++) { const q = k * nz + l, z = g.zc[l]; if (z < h + 8) continue; const p = aQuota(c, z, 'p'), r = umida(aQuota(c, z, 'T'), aQuota(c, z, 'q'), p), w = Math.exp(-(((z - h) / SOTTO) ** 2)); Z[m] = z; P[m] = p; R[m++] = w > .02 ? r + w * (umida(A.T[q], A.q[q], p) - r) : r; }
-    for (let l = 0; l < c.z.length; l++) if (c.z[l] > 4300) { Z[m] = c.z[l]; P[m] = c.p[l]; R[m++] = umida(c.T[l], c.q[l], c.p[l]); }
-    const s = strato(Z, R, P, m, h, c.nubi, c.nubiBasse); if (s) { base[k] = s.base; cima[k] = s.cima; } }
-  return { nubi, basse, base, cima };
+  const g = A.G, { nx, ny, nz } = g, n = nx * ny, N = () => new Float32Array(n).fill(NaN), nubi = new Float32Array(n), basse = new Float32Array(n), base = N(), cima = N(), tetto = N(), velo = new Float32Array(n), veloB = N(), veloC = N(), uN = N(), vN = N(), Z = new Float64Array(nz + 40), R = new Float64Array(nz + 40), P = new Float64Array(nz + 40), T = new Float64Array(nz + 40); let c;
+  for (let k = 0; k < n; k++) { const i = k % nx, j = (k - i) / nx, h = g.hs[k]; c = colonna(S, g.lat0 + j * g.dlat, g.lon0 + i * g.dlon, c); nubi[k] = c.nubi ?? NaN; basse[k] = c.nubiBasse ?? NaN; if (!(c.nubi >= 50) && !(c.basseMod >= 50) && !(c.alte >= 40)) continue; let m = 0;
+    for (let l = g.k0[k]; l < nz && g.zc[l] < 4300; l++) { const q = k * nz + l, z = g.zc[l]; if (z < h + 8) continue; const p = aQuota(c, z, 'p'), t = aQuota(c, z, 'T'), r = umida(t, aQuota(c, z, 'q'), p), w = Math.exp(-(((z - h) / SOTTO) ** 2)); Z[m] = z; P[m] = p; T[m] = t + w * (A.T[q] - t); R[m++] = w > .02 ? r + w * (umida(A.T[q], A.q[q], p) - r) : r; }
+    for (let l = 0; l < c.z.length; l++) if (c.z[l] > 4300) { Z[m] = c.z[l]; P[m] = c.p[l]; T[m] = c.T[l]; R[m++] = umida(c.T[l], c.q[l], c.p[l]); }
+    const v = nuvole(Z, R, P, T, m, h, c), s = v.strati[0], a = v.strati[v.strati.length - 1]; nubi[k] = v.tot; basse[k] = v.basse; if (v.velo) { velo[k] = c.alte; veloB[k] = c.zAlte - 300; veloC[k] = c.zAlte + 300; uN[k] = aQuota(c, c.zAlte, 'u'); vN[k] = aQuota(c, c.zAlte, 'v'); } if (a) tetto[k] = v.velo ? c.zAlte : a[1]; if (s) { base[k] = s[0]; cima[k] = s[1]; } }
+  return { nubi, basse, base, cima, tetto, velo, veloB, veloC, uN, vN };
 }
-/** Tutti gli strati di nube, dal basso in alto: [[base, cima], ...]. Il primo è quello di strato(), gli altri stanno dove sopra l'aria torna satura. */
-export function strati(Z, R, P, n, h, tot, basse) {
-  const s = strato(Z, R, P, n, h, tot, basse); if (!s) return []; const out = [[s.base, s.cima]]; let da = null;
-  for (let i = 0; i < n; i++) { if (Z[i] <= s.cima + 100) continue; if (R[i] >= soglia(P[i]) - (da == null ? 0 : .03)) da ??= Z[i]; else if (da != null) { if (Z[i] - da >= 100) out.push([da, Z[i]]); da = null; } }
-  if (da != null) out.push([da, Z[n - 1]]); return out;
-}
+/** Tutti gli strati di nube, dal basso in alto: [[base, cima], ...]. */
+export const strati = (Z, R, P, n, h, tot, basse, T = Z) => nuvole(Z, R, P, T, n, h, { nubi: tot, nubiBasse: basse }).strati;
 /** Lo stesso sopra un punto, dalla colonna già ricostruita L (dal suolo in su) e da quella del modello c. */
 export function inUnPunto(L, h, c) {
-  const Z = [], R = [], P = []; for (const l of L) { const w = Math.exp(-(((l.z - h) / SOTTO) ** 2)), r = umida(l.Tm, l.qm, l.p); Z.push(l.z); P.push(l.p); R.push(r + w * (umida(l.T, l.q, l.p) - r)); }
-  const s = strati(Z, R, P, Z.length, h, c.nubi ?? 0, c.nubiBasse ?? 0); return { nubi: c.nubi ?? null, basse: c.nubiBasse ?? null, base: s[0]?.[0] ?? null, cima: s[0]?.[1] ?? null, strati: s };
+  const Z = [], R = [], P = [], T = []; for (const l of L) { const w = Math.exp(-(((l.z - h) / SOTTO) ** 2)), r = umida(l.Tm, l.qm, l.p); Z.push(l.z); P.push(l.p); T.push(l.Tm + w * (l.T - l.Tm)); R.push(r + w * (umida(l.T, l.q, l.p) - r)); }
+  const v = nuvole(Z, R, P, T, Z.length, h, c), s = v.strati[0]; return { nubi: c.nubi == null ? null : v.tot, basse: c.nubiBasse == null ? null : v.basse, base: s?.[0] ?? null, cima: s?.[1] ?? null, strati: v.strati, velo: v.velo, zVelo: v.velo ? c.zAlte : null, sottile: v.sottile, vista: c.pAlte != null ? { alte: c.alte, p: c.pAlte, libero: c.libero, t: Number.isFinite(c.tBasse) ? c.tBasse : null } : null };
 }
 /** Dove c'è nube in una sezione S: 1 nelle caselle dentro uno strato. col(lat, lon): colonna del modello. */
 export function nelTaglio(S, col) {
   const { nx, nk, zmin, dz } = S, N = new Uint8Array(nx * nk);
   for (let i = 0; i < nx; i++) {
-    const c = col(S.lat[i], S.lon[i]), h = S.h[i]; if (!(c.nubi >= 50)) continue; const Z = [], R = [], P = [], metti = z => { const p = aQuota(c, z, 'p'), w = Math.exp(-(((z - h) / SOTTO) ** 2)); let r = umida(aQuota(c, z, 'T'), aQuota(c, z, 'q'), p); if (w > .02) { const q = i * nk + Math.max(0, Math.min(nk - 1, Math.round((z - zmin) / dz))); if (Number.isFinite(S.T[q])) r += w * (umida(S.T[q], S.q[q], p) - r); } Z.push(z); R.push(r); P.push(p); };
+    const c = col(S.lat[i], S.lon[i]), h = S.h[i]; if (!(c.nubi >= 50) && !(c.basseMod >= 50) && !(c.alte >= 40)) continue; const Z = [], R = [], P = [], T = [], metti = z => { const p = aQuota(c, z, 'p'), w = Math.exp(-(((z - h) / SOTTO) ** 2)); let t = aQuota(c, z, 'T'), r = umida(t, aQuota(c, z, 'q'), p); if (w > .02) { const q = i * nk + Math.max(0, Math.min(nk - 1, Math.round((z - zmin) / dz))); if (Number.isFinite(S.T[q])) { r += w * (umida(S.T[q], S.q[q], p) - r); t += w * (S.T[q] - t); } } Z.push(z); R.push(r); P.push(p); T.push(t); };
     for (let z = h + 10; z < 4300; z += z - h < 600 ? 40 : 100) metti(z); for (const z of c.z) if (z > 4300) metti(z);
-    for (const [a, b] of strati(Z, R, P, Z.length, h, c.nubi, c.nubiBasse)) for (let k = Math.max(0, Math.ceil((a - zmin) / dz)); k < nk && zmin + k * dz <= b; k++) N[i * nk + k] = 1;
+    for (const [a, b] of nuvole(Z, R, P, T, Z.length, h, c).strati) for (let k = Math.max(0, Math.ceil((a - zmin) / dz)); k < nk && zmin + k * dz <= b; k++) N[i * nk + k] = 1;
   }
   return N;
 }

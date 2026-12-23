@@ -7,13 +7,13 @@ Il calcolo si rifà ogni 5 minuti nel browser di chi guarda, senza server e senz
 ## Cosa c'è
 
 - **Quota**: dal suolo a 10 400 m (850, 700, 600, 500, 400, 300, 250 hPa). In quota il colore è un foglio orizzontale: i monti più alti lo bucano, e si vede in quali valli e sopra quali valichi l'aria passa.
-- **Livelli**: un pannello solo per scegliere colore e intensità e per accendere stazioni, vento animato, nubi in 3D, curve di livello, nomi. I colori per temporali e masse d'aria stanno in due gruppi chiusi, da aprire quando servono. Le stazioni hanno i colori di temperatura della mappa di Meteo4 e la loro quota; un tocco apre la scheda di quel posto. Le curve si infittiscono avvicinandosi, da 500 a 20 m.
+- **Livelli**: un pannello solo, con un'icona per ogni grandezza e sotto i colori della sua scala, per scegliere colore e intensità e per accendere stazioni, vento animato, nubi in 3D, curve di livello, nomi. I colori per temporali e masse d'aria stanno in due gruppi chiusi, da aprire quando servono. Le stazioni hanno i colori di temperatura della mappa di Meteo4 e la loro quota; un tocco apre la scheda di quel posto. Le curve si infittiscono avvicinandosi, da 500 a 20 m.
 - **Mappa o 3D**: dall'alto c'è una mappa stradale piatta, quella di OpenStreetMap, con strade, paesi, confini e nomi sotto i colori: serve a capire subito dove si è. Si muove come le mappe di tutti i giorni. In 3D c'è il rilievo. Passando dall'una all'altro si resta sullo stesso posto; anche portando a 0° l'inclinazione si apre la mappa.
 - **Zone fredde**: una mappa a parte, fissa, con circa 13 m di dettaglio (vedi sotto).
 - **Punto di vista** (in 3D): bussola da trascinare (un tocco rimette il nord in alto), due tasti per ruotare, un cursore per l'inclinazione da 0° a 80°. Anche con il tasto destro del mouse o con due dita.
 - **Cerca** (la lente): paesi, cime, valichi, valli e stazioni per nome; scegliendone uno ci si va e si apre la scheda.
-- **La "i"**: accanto a ogni colore, alla quota, alla sezione e a ogni grafico della scheda c'è un tasto che spiega in poche righe che cosa si guarda, come si legge e da dove viene. Per il sondaggio e l'odografo c'è un esempio disegnato e numerato.
-- **Colore**: temperatura, punto di rugiada, umidità relativa, vento, pressione, precipitazioni; nubi, base delle nubi, quota neve, zero termico, bulbo umido (dove scenderebbe la temperatura se la precipitazione evaporasse nell'aria fino a saturarla: bianco = 0 °C); grandezze per i temporali (vedi sotto); temperatura potenziale (quella virtuale, che dice quanto l'aria è pesante a parità di quota), vapore, inversione (di quanti gradi fa più mite salendo, entro 1500 m), moto verticale, peso delle stazioni. **Le scale sono fisse**: temperatura da −40 a +50 °C con i toni di Meteo4, umidità da 0 a 100 %, zero termico da 0 a 5000 m e così via. Lo stesso colore vuol dire sempre lo stesso valore, a ogni ora, a ogni quota e nelle sezioni. La quota neve ha una fascia rosa dove può cadere pioggia o neve: è larga quanto il margine d'errore, mai meno di 100 m sopra e sotto.
+- **La "i"**: accanto a ogni colore, alla quota, alla sezione e a ogni grafico della scheda c'è un tasto con definizione, formula, unità, soglie, come la ricava Aria e quanto sbaglia. Per il sondaggio e l'odografo c'è un esempio disegnato e numerato.
+- **Colore**: temperatura, punto di rugiada, umidità relativa, vento, pressione, precipitazioni; nubi, base e cima delle nubi, quota neve, zero termico, bulbo umido (dove scenderebbe la temperatura se la precipitazione evaporasse nell'aria fino a saturarla: bianco = 0 °C); grandezze per i temporali (vedi sotto); temperatura potenziale (quella virtuale, che dice quanto l'aria è pesante a parità di quota), vapore, inversione (di quanti gradi fa più mite salendo, entro 1500 m), moto verticale, peso delle stazioni. **Le scale sono fisse**: temperatura da −40 a +50 °C con i toni di Meteo4, umidità da 0 a 100 %, zero termico da 0 a 5000 m e così via. Lo stesso colore vuol dire sempre lo stesso valore, a ogni ora, a ogni quota e nelle sezioni. La quota neve ha una fascia rosa dove può cadere pioggia o neve: è larga quanto il margine d'errore, mai meno di 100 m sopra e sotto.
 - **Zero termico**: in 3D è un foglio trasparente e ondulato alla quota in cui l'aria passa sotto zero, con le sue curve di livello; i monti che lo bucano sono ghiacciati. Dove nei fondovalle gela sotto aria più mite c'è un secondo foglio viola, il coperchio del freddo. Il vento animato gli scorre sopra.
 - **Un tocco su un punto**: i valori di adesso e quattro parti. Tempo: cielo, base delle nubi, pressione e come cambia, prossime 24 ore. Colonna: sondaggio fino a 11 km, inversione, coperchio, condensazione, zero termico, vento che serve per scavalcare il monte davanti. Percorso: strada dell'aria nelle ultime 3 ore e nella prossima. Temporali: CAPE, shear e gli altri, con l'odografo.
 - **Colonna**: passando sul grafico si leggono temperatura, rugiada, umidità e vento a ogni quota. La linea arancione dice a quanti gradi arriverebbe quell'aria scendendo al suolo, quella blu a che quota condenserebbe salendo. Toccando una quota, o trascinando il cerchio, si sceglie quale aria seguire sulla mappa.
@@ -23,11 +23,34 @@ Il calcolo si rifà ogni 5 minuti nel browser di chi guarda, senza server e senz
 
 Blu: l'aria sale. Arancione: scende. Al suolo temperatura e umidità sono a 2 m e il vento a 10 m, come li misurano le stazioni.
 
-## Pressione e nubi
+## Pressione
 
 **Pressione.** Parte dal modello e si corregge con i barometri delle stazioni (circa 220). Un barometro amatoriale sbaglia facilmente di mezzo hPa, in montagna di più, ma quasi sempre uguale: a ogni giro GitHub impara l'errore fisso di ciascuno e lo toglie, e quello che resta dice dove il modello sbaglia adesso. Nascondendo i barometri a turno l'errore passa da 0,44 a 0,31 hPa (23 dicembre 2026). Contro sette aeroporti, che non entrano nel calcolo, 132 confronti il 22 e 23 dicembre: 0,5 hPa, di cui 0,3 solo perché gli aeroporti danno numeri interi; il modello da solo fa 0,6. Sulla mappa la pressione è portata al livello del mare con una sola colonna d'aria, la media della regione: così le differenze tra un posto e l'altro sono vere e non dipendono dall'aria immaginata sotto i monti. È lisciata su circa 5 km.
 
-**Nubi.** Quanto cielo è coperto lo dice ICON-RUC. La quota viene dalla colonna d'aria: la base è dove l'aria diventa satura, la cima dove smette di esserlo; vicino al suolo l'umidità è quella corretta dalle stazioni. In 3D si vede solo lo strato più basso, più le velature sopra i 7000 m, e gli sbuffi sono un disegno; nella colonna e nelle sezioni ci sono tutti gli strati. Confronto con sette aeroporti, 131 osservazioni del 22 e 23 dicembre 2026 con nebbie e nubi basse: nube o no giusto 104 volte su 131 (dire sempre "nube" ne prenderebbe 95); base sbagliata di solito di un centinaio di metri, un po' troppo bassa. La nebbia sottile spesso manca. Provate anche le nubi ricavate tutte dall'umidità corretta dalle stazioni: peggio, perché l'aria umida dei versanti farebbe comparire nubi in mezzo alla valle.
+## Nubi, con il satellite
+
+Dove ci sono nubi lo dice il satellite MTG: il prodotto MTG-CPP di KNMI, ogni 10 minuti, anche di notte. Dice se c'è nube e quanto è fredda la sua cima; il resto lo ricava Aria (`satellite.js`, `nubi.js`).
+
+- **Posizione.** Il satellite sta sopra l'equatore e guarda di sbieco: una nube a 10 km appare 13,6 km più a nord-est di dov'è. Ogni nube si rimette al suo posto.
+- **Quota delle nubi alte, dal moto.** Per ogni quota il vento di ICON-RUC dice di quanto una nube si sarebbe spostata; si prende la quota che fa combaciare meglio i bordi in un'ora di immagini, un riquadro di circa 75 km alla volta. Servono bordi da seguire e un vento che cambi salendo.
+- **Quota delle nubi basse, dalla temperatura.** Sono quasi ferme e il moto non dice niente. La cima è dove la colonna di Aria ha la temperatura vista dal satellite ed è satura: con un'inversione la stessa temperatura si trova a più quote, e a scegliere è l'umidità.
+- **Base.** Dal satellite non si vede: è il primo livello saturo della colonna, con l'umidità corretta dalle stazioni vicino al suolo.
+- **Dove il satellite non vede.** Sotto le velature vale l'ultima immagine libera, sempre meno col passare delle ore, poi il modello. Di notte la nebbia sottile è fredda quasi come il suolo e il satellite la perde: se il modello ha uno strato saturo che tocca il suolo, la nebbia resta. All'alba, per circa un'ora, il satellite perde anche le altre nubi basse: lì "sereno" non vale.
+- **Avanti nel tempo.** Le nubi alte si spostano con il vento alla loro quota, le basse restano ferme, e il modello conta sempre di più.
+
+Controlli, tutti sul 22 e 23 dicembre 2026, cioè sugli stessi due giorni usati per scegliere le regole: vanno rifatti con altro tempo.
+
+| | solo ICON-RUC | con il satellite |
+|---|---|---|
+| Aeroporti, 251 osservazioni, immagine vecchia di almeno 20 minuti: nube bassa o nebbia, sì o no | 85 % | 96 % |
+| Lo stesso, distinguendo nebbia, nube bassa e sereno | 61 % | 75 % |
+| Nubi alte al posto giusto dopo 2 ore (area in comune su area totale) | 39 % | 76 % (43 % lasciandole ferme) |
+
+Quota: la banda di velature della sera del 23 dà dal moto 9300-9700 m per tre ore di fila; dalla sola temperatura saltava tra 7300 e 12 800. E portandola avanti con venti di altre quote la previsione a 3 ore peggiora: 66 % a 9000 m, 45 a 11 000. Per le nubi basse, cinque radiosondaggi: entro 50 m con il profilo del pallone, 60-180 m troppo bassa con quello del modello (due casi), mentre la sola temperatura sbagliava di 250-850 m in quattro casi su cinque. La base, contro gli aeroporti, sbaglia di solito 110-140 m ed è quasi sempre troppo bassa.
+
+La scheda **Dati** dice a ogni giro quanto ICON-RUC va d'accordo con il satellite e la quota delle nubi alte nei due modi. Senza immagini si torna alle nubi del modello.
+
+**KNMI.** Il servizio è libero, con una quota oraria comune a tutti. Aria chiede un'immagine sola ogni 10 minuti, da GitHub, mai la stessa due volte; se KNMI rifiuta si ferma per un'ora. Con una chiave propria la quota non è più quella comune: si chiede gratis su [developer.dataplatform.knmi.nl](https://developer.dataplatform.knmi.nl/) (API "WMS") e si mette tra i segreti del progetto su GitHub (Settings, Secrets and variables, Actions) con il nome `KNMI_KEY`. Nel codice non va mai scritta.
 
 ## Temporali
 
@@ -148,7 +171,7 @@ Il 22 dicembre 2026 alle 21:33, con aria calma e umida:
 
 Il numero aggiornato è nella pagina, la media di ogni giorno in `registro_errori.csv`.
 
-**Limiti.** Sopra i 3000 m non ci sono quasi stazioni: lì è ICON-RUC, e il peso delle stazioni lo dice. Con vento debole il guadagno è piccolo: dire sempre "calma" sbaglierebbe di 5,4 km/h. L'adattamento del vento al terreno finora non ha migliorato né peggiorato la prova, ma è stato controllato solo con vento debole: le giornate ventose vengono messe da parte (`dati-prova`) per regolarlo su casi veri. Tra una stazione e l'altra è una ricostruzione, non una misura. Valli più strette di 500 m, raffiche e temporali singoli non ci stanno. Le nubi vengono da modello e umidità, non sono viste. Una mappa della nebbia non c'è perché non reggerebbe: dal 1° al 23 dicembre 2026, su 5710 ore in dodici aeroporti, ICON-D2 ha preso il 57 % delle ore con meno di 1 km di visibilità, ma il 71 % dei suoi avvisi era falso. Quattro modelli insieme danno invece una probabilità sensata: se nessuno la vede c'è nell'1 % dei casi, se la vedono in tre nel 38 %, in quattro nel 66 %.
+**Limiti.** Sopra i 3000 m non ci sono quasi stazioni: lì è ICON-RUC, e il peso delle stazioni lo dice. Con vento debole il guadagno è piccolo: dire sempre "calma" sbaglierebbe di 5,4 km/h. L'adattamento del vento al terreno finora non ha migliorato né peggiorato la prova, ma è stato controllato solo con vento debole: le giornate ventose vengono messe da parte (`dati-prova`) per regolarlo su casi veri. Tra una stazione e l'altra è una ricostruzione, non una misura. Valli più strette di 500 m, raffiche e temporali singoli non ci stanno. Una mappa della nebbia non c'è perché non reggerebbe: dal 1° al 23 dicembre 2026, su 5710 ore in dodici aeroporti, ICON-D2 ha preso il 57 % delle ore con meno di 1 km di visibilità, ma il 71 % dei suoi avvisi era falso. Quattro modelli insieme danno invece una probabilità sensata: se nessuno la vede c'è nell'1 % dei casi, se la vedono in tre nel 38 %, in quattro nel 66 %.
 
 ## Com'è fatto
 
@@ -156,11 +179,12 @@ Il numero aggiornato è nella pagina, la media di ogni giorno in `registro_error
 |---|---|
 | `preparazione/scarica_sfondo.py` | scarica e riduce ICON-RUC |
 | `preparazione/previsione.py`, `modelli.py`, `fredde.py`, `modelli.json` | previsione al suolo a più modelli, lettore dei file, zone fredde imparate, errori di partenza |
-| `preparazione/giro.mjs` | fotografa le stazioni, ne controlla la qualità, misura gli errori, scrive l'indice |
+| `preparazione/satellite.py` | scarica le immagini del satellite che mancano |
+| `preparazione/giro.mjs`, `nubi.mjs` | fotografa le stazioni, ne controlla la qualità, misura gli errori, elabora le immagini del satellite, scrive l'indice |
 | `preparazione/versione.sh` | mette la versione negli indirizzi dei programmi, così dopo un aggiornamento il browser non mescola pezzi vecchi e nuovi |
 | `preparazione/barometri.json` | errore fisso di partenza di 228 barometri, misurato il 22 e 23 dicembre 2026 |
 | `esclusioni.json`, `qualita.json` | esclusioni scritte a mano; quello che il controllo automatico ha imparato |
-| `sito/js/` | motore (`analisi`, `ricostruisci`, `flusso`, `dinamica`, `fatti`, `qualita`, `miscela`, `pioggia`, `moto`, `temporali`, `pressione`, `nubi`) e pagina (`vista`, `nuvole`, `teli`, `trame`, `grafici`, `spiega`, `cerca`, `app`) |
+| `sito/js/` | motore (`analisi`, `ricostruisci`, `flusso`, `dinamica`, `fatti`, `qualita`, `miscela`, `pioggia`, `moto`, `temporali`, `pressione`, `nubi`, `satellite`) e pagina (`vista`, `nuvole`, `teli`, `trame`, `grafici`, `icone`, `spiega`, `cerca`, `app`) |
 | `preparazione/zone_fini.py` | fatto una volta: zone fredde a 13 m e rilievo a 55 m dal terreno a 10 m |
 | `sito/fissi/` | rilievo e zone fredde a 160 m, `rilievo/` a 55 m e `zone/` a 13 m a riquadri, laghi, fiumi, località, libreria 3D, caratteri |
 | `prove/prova.mjs` | prove con soluzione nota: `node prove/prova.mjs` |
@@ -168,4 +192,4 @@ Il numero aggiornato è nella pagina, la media di ogni giorno in `registro_error
 
 ## Fonti
 
-Stazioni: Meteo4 (con ARPAV e Provincia di Bolzano); Meteotrentino, Provincia autonoma di Trento (CC BY 4.0, letture controllate ed elaborate). Modelli: Deutscher Wetterdienst (ICON-D2, ICON-D2-RUC), MeteoSvizzera (ICON-CH1), ItaliaMeteo-ARPAE (ICON-2I), Météo-France (AROME), GeoSphere Austria (C-LAEF), via Open-Meteo dove indicato. Radar: Dipartimento della Protezione Civile (CC BY-SA 4.0). Copertura del suolo: ESA WorldCover (CC BY 4.0). Rilievo: Copernicus DEM; TINITALY 1.1, INGV (CC BY 4.0, doi:10.13127/tinitaly/1.1). Mappa dall'alto: © OpenStreetMap e chi vi contribuisce (ODbL), riquadri di tile.openstreetmap.org, chiesti solo per la zona che si sta guardando. Località: GeoNames (CC BY 4.0). Librerie: three.js (MIT), Leaflet (BSD 2). Carattere: Barlow (OFL).
+Stazioni: Meteo4 (con ARPAV e Provincia di Bolzano); Meteotrentino, Provincia autonoma di Trento (CC BY 4.0, letture controllate ed elaborate). Modelli: Deutscher Wetterdienst (ICON-D2, ICON-D2-RUC), MeteoSvizzera (ICON-CH1), ItaliaMeteo-ARPAE (ICON-2I), Météo-France (AROME), GeoSphere Austria (C-LAEF), via Open-Meteo dove indicato. Radar: Dipartimento della Protezione Civile (CC BY-SA 4.0). Nubi: KNMI, [MTG-CPP](https://dataplatform.knmi.nl/dataset/mtg-cpp-products-1-0) (CC BY 4.0), elaborate da Aria; contiene dati EUMETSAT Meteosat 2026. Copertura del suolo: ESA WorldCover (CC BY 4.0). Rilievo: Copernicus DEM; TINITALY 1.1, INGV (CC BY 4.0, doi:10.13127/tinitaly/1.1). Mappa dall'alto: © OpenStreetMap e chi vi contribuisce (ODbL), riquadri di tile.openstreetmap.org, chiesti solo per la zona che si sta guardando. Località: GeoNames (CC BY 4.0). Librerie: three.js (MIT), Leaflet (BSD 2). Carattere: Barlow (OFL).

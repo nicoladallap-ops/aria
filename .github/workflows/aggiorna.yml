@@ -40,8 +40,14 @@ jobs:
       - name: Prove del motore
         if: github.event_name == 'push'
         run: node prove/prova.mjs
-      - name: Modello (ICON-RUC in 3D)
-        run: python preparazione/scarica_sfondo.py || echo "modello non aggiornato, si va avanti con quello di prima"
+      - name: Modello (ICON-RUC in 3D) e, intanto, immagini del satellite
+        env:
+          KNMI_KEY: ${{ secrets.KNMI_KEY }}
+        run: |
+          python preparazione/satellite.py > /tmp/satellite.txt 2>&1 & S=$!
+          python preparazione/scarica_sfondo.py || echo "modello non aggiornato, si va avanti con quello di prima"
+          wait $S || echo "satellite non aggiornato"
+          cat /tmp/satellite.txt
       - name: Previsione a piu' modelli
         run: python preparazione/previsione.py || echo "miscela non aggiornata, resta quella di prima"
       - name: Stazioni, controllo degli errori e indice
