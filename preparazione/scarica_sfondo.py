@@ -158,6 +158,25 @@ def ultima_corsa(modello, passi, adesso, eta_max):
     return None
 
 
+def lontane(adesso, gr, liv, z, cartella, ogni=3, fino=26):
+    """Le 24 ore successive: uno sfondo ogni 3 ore, rifatto ogni 3 ore con la corsa RUC piu' recente che ci arriva."""
+    segno = cartella / "ultima_lontana.txt"; quando = datetime.fromisoformat(segno.read_text()) if segno.exists() else None
+    ore = [t for t in (adesso.replace(minute=0, second=0, microsecond=0) + timedelta(hours=h) for h in range(5, fino + 1)) if t.hour % ogni == 0]
+    if quando and (adesso - quando).total_seconds() < (ogni - .4) * 3600 and all((USCITA / f"{t:%Y%m%d%H}.bin").exists() for t in ore[:-1]): return
+    for c in list(reversed(corse("icon-d2-ruc")))[:5]:
+        inizio = datetime.strptime(c, "%Y-%m-%dT%H").replace(tzinfo=timezone.utc); ult = int((ore[-1] - inizio).total_seconds() // 3600)
+        if ult > 27: ult = max(int((t - inizio).total_seconds() // 3600) for t in ore if (t - inizio).total_seconds() <= 27 * 3600)
+        if all(esiste(url("icon-d2-ruc", p, c, ult, l)) for p, l in (("V", 65), ("T", 65), ("U_10M", None))): break
+    else: print("  nessuna corsa arriva a 24 ore"); return
+    t0, n = time.time(), 0
+    for t in ore:
+        passo = int((t - inizio).total_seconds() // 3600)
+        if passo > 27: continue
+        try: una_ora("icon-d2-ruc", c, passo, gr, liv, z); n += 1
+        except FileNotFoundError as e: print("  manca", e)
+    segno.write_text(adesso.isoformat()); print(f"  24 ore: {n} scadenze dalla corsa {c} in {time.time() - t0:.0f} s")
+
+
 def principale(ore_avanti=4, ore_tenute=6):
     adesso = datetime.now(timezone.utc); cartella = Path(os.environ.get("ARIA_CACHE", USCITA.parent.parent.parent / "cache")); USCITA.mkdir(parents=True, exist_ok=True)
     # file scritti con un altro elenco di livelli: non si possono mescolare, si ricomincia
@@ -173,8 +192,13 @@ def principale(ore_avanti=4, ore_tenute=6):
     if not corsa: print("nessuna corsa utile: tengo lo sfondo che c'e'"); return 1
     inizio = datetime.strptime(corsa, "%Y-%m-%dT%H").replace(tzinfo=timezone.utc); print("modello", modello, "corsa", corsa)
     segno = cartella / "ultima_corsa.txt"; mancano = [h for h in range(ore_avanti + 1) if not (USCITA / f"{adesso + timedelta(hours=h):%Y%m%d%H}.bin").exists()]
-    if segno.exists() and segno.read_text() == f"{modello} {corsa}" and not mancano: print("già scaricata"); return 0
     gr = Griglia(modello, corsa, cartella); liv, z = quote_livelli(modello, corsa, gr, cartella); t0 = time.time()
+    if segno.exists() and segno.read_text() == f"{modello} {corsa}" and not mancano:
+        print("già scaricata")
+        if modello == "icon-d2-ruc":
+            try: lontane(adesso, gr, liv, z, cartella)
+            except Exception as e: print("  ore lontane non aggiornate:", type(e).__name__, e)
+        return 0
     da = max(0, int((adesso - inizio).total_seconds() // 3600))                       # dall'ora in corso in avanti
     for passo in range(da, da + ore_avanti + 1):
         # l'ora in corso e la prossima si rinfrescano a ogni corsa; le altre si scaricano solo se mancano
@@ -189,6 +213,9 @@ def principale(ore_avanti=4, ore_tenute=6):
             if (USCITA / f"{v:%Y%m%d%H}.bin").exists() or c not in note: continue
             try: una_ora(modello, c, 1, gr, liv, z)
             except Exception as e: print("  ora passata non recuperata:", v, type(e).__name__)
+    if modello == "icon-d2-ruc":
+        try: lontane(adesso, gr, liv, z, cartella)
+        except Exception as e: print("  ore lontane non aggiornate:", type(e).__name__, e)
     print(f"  scaricato in {time.time() - t0:.0f} s")
     cartella.mkdir(parents=True, exist_ok=True); segno.write_text(f"{modello} {corsa}")
     for f in USCITA.glob("??????????.bin"):

@@ -2,3 +2,6 @@ numpy
 scipy
 requests
 eccodes
+omfiles
+fsspec
+pyproj
