@@ -44,7 +44,7 @@ Le conche che tengono il freddo non si escludono: restano sulla mappa e valgono 
 
 ## Zone fredde
 
-È la mappa teorica della provincia di Verona (v8) allargata a tutto il territorio. In più tiene conto dell'aria fredda che scivola e riempie le valli: una simulazione di 8 ore di notte serena su tutto il rilievo. Il peso di ogni regola è stato scelto sulle minime vere di 292 stazioni (ARPAV 2025-2026, Alto Adige 2026), poi controllato su zone lasciate fuori dalla scelta. Dentro la provincia di Verona il dettaglio fine resta quello della v8.
+È la mappa teorica della provincia di Verona (v8) allargata a tutto il territorio. In più tiene conto dell'aria fredda che scivola e riempie le valli: una simulazione di 8 ore di notte serena su tutto il rilievo. Il peso di ogni regola è stato scelto sulle minime vere di 292 stazioni (ARPAV 2025-2026, Alto Adige 2026), poi controllato su zone lasciate fuori dalla scelta. Dentro la provincia di Verona il dettaglio fine resta quello della v8. Attorno alle stazioni (circa 12 km, a quote simili) la mappa è poi avvicinata alle minime misurate.
 
 Vale solo per notti serene e calme, quindi non è mai sommata così com'è: a ogni giro le stazioni dicono quanto è accesa, zona per zona. 0 = spenta, 1 = notte serena e calma tipica.
 
@@ -53,6 +53,8 @@ Vale solo per notti serene e calme, quindi non è mai sommata così com'è: a og
 | 77 notti serene | 2,3 °C | 1,8 °C |
 | 88 notti intermedie | 1,9 °C | 1,6 °C |
 | 91 notti coperte | 1,3 °C | 1,1 °C |
+
+In diretta, la sera nuvolosa del 22 dicembre 2026 (quattro momenti): da 1,45 a 1,35 °C su 560 stazioni.
 
 ## Come ragiona
 
