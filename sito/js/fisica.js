@@ -13,6 +13,9 @@ export const virtuale = (th, q) => th * (1 + 0.000608 * q);                     
 export const thetaE = (t, q, p) => { const td = rugiada(q, p) + 273.15, tk = t + 273.15, tl = 56 + 1 / (1 / (td - 56) + Math.log(tk / td) / 800), r = q / (1000 - q) * 1000;
   return tk * Math.pow(1000 / p, 0.2854 * (1 - 0.00028 * r)) * Math.exp((3.376 / tl - 0.00254) * r * (1 + 0.00081 * r)); };
 
+/** La stessa quando si conosce la temperatura potenziale virtuale (K) al posto della pressione. */
+export const thetaEda = (t, q, thv) => thetaE(t, q, 1000 * Math.pow((t + 273.15) * (1 + .000608 * q) / thv, 1 / K));
+
 /** Sale di dz metri senza scambiare calore: secca finché non condensa, poi satura. Ritorna {t, q} (q = vapore rimasto). */
 export function solleva(t, q, z0, z1, passo = 50) {
   let z = z0, cond = null; const s = Math.sign(z1 - z0) || 1;

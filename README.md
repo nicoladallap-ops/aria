@@ -29,14 +29,24 @@ Dai profili ricostruiti (stazioni in basso, ICON-D2-RUC in quota, fino a 15 km) 
 |---|---|
 | CAPE, CIN | spinta e freno di una bolla d'aria. ML: aria media dei primi 500 m, quella della mappa. MU: la più instabile dei primi 3 km |
 | Lifted index | quanto la bolla è più calda dell'aria attorno a 500 hPa, con il segno meno. Sulla mappa la bolla più instabile. Dice qualcosa anche quando il CAPE è zero |
+| Theta-e | temperatura potenziale equivalente: calore e vapore insieme. Si vede a ogni quota e nelle sezioni; dove cala salendo l'aria è pronta a rovesciarsi |
+| Convergenza | dove l'aria dei primi 500 m si ammassa e deve salire: è lì che un temporale può partire. Lisciata su circa 6 km |
 | Base delle nubi | dove condensa l'aria dei primi 500 m, in metri dal suolo |
 | Shear 0-6 km (DLS) | differenza di vento tra 6 km e il suolo: sopra 15-20 m/s il temporale può organizzarsi. Nella scheda anche 0-1 (LLS) e 0-3 km |
 | Elicità 0-3 km (SRH) | quanto il vento gira salendo rispetto a un temporale che si muove secondo Bunkers. Nella scheda anche 0-1 km e l'odografa |
 | WMAXSHEAR | radice di 2 × CAPE (MU) per lo shear 0-6 km |
 | Gradiente 700-500 hPa | di quanti gradi scende la temperatura ogni km in quota |
 | Acqua precipitabile | tutto il vapore della colonna, in mm |
+| DCAPE, solo nella scheda | spinta verso il basso di un rovescio: aria tra 700 e 500 hPa raffreddata dalla pioggia. Alto vuol dire raffiche forti |
+| Temperatura d'innesco, solo nella scheda | quella che serve al suolo perché l'aria salga da sola fino a fare la nube |
 
-I conti usano la temperatura virtuale e una salita satura senza ghiaccio. Su cinque sondaggi noti (4 maggio 1999 in Oklahoma e quelli teorici di Weisman e Klemp) coincidono con MetPy: CAPE entro il 3 %, CIN entro 7 J/kg, lifted index entro 0,1 °C, elicità entro il 4 %. Dicono se l'ambiente è adatto, non dove e quando scoppia il temporale.
+I conti usano la temperatura virtuale e una salita satura senza ghiaccio. Controlli fatti:
+
+- cinque sondaggi noti (4 maggio 1999 in Oklahoma e quelli teorici di Weisman e Klemp) contro MetPy: CAPE entro il 3 %, CIN entro 7 J/kg, lifted index entro 0,1 °C, elicità entro il 4 %, DCAPE entro l'1 %;
+- 5200 profili di ICON-D2 in tre giornate di temporali (15 e 16 luglio 2026, 6 luglio 2025) contro il CAPE calcolato dal modello stesso: correlazione 0,95-0,98, ma qui viene più alto di circa 200-250 J/kg in media; zero termico entro una ventina di metri;
+- radiosondaggio di Rivolto del 23 dicembre 2026 alle 13 contro la colonna di Aria di un'ora e mezza prima: zero termico 1701 e 1610 m, acqua 10,6 e 11,5 mm, lifted index 7,1 e 6,1 °C, shear 9,9 e 11,1 m/s.
+
+Dicono se l'ambiente è adatto, non dove e quando scoppia il temporale. Con valori estivi veri, misurati dalle stazioni, non sono ancora stati provati.
 
 ## Stazioni
 

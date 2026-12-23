@@ -1,7 +1,7 @@
 // Temporali: quanta spinta avrebbe una bolla d'aria, che cosa la frena, quanto cambia il vento salendo. E lo zero termico.
 // Definizioni usate in Europa per studiarli: ML = aria media dei primi 500 m, MU = la più instabile dei primi 3000 m; temperatura virtuale;
 // salita satura senza ghiaccio né scambi; movimento del temporale secondo Bunkers (ramo destro).
-import { G as g0, RD } from './fisica.js';
+import { G as g0, RD, thetaE } from './fisica.js';
 import { colonna } from './sfondo.js';
 
 const CP = 1004.7, LV = 2.501e6, EPS = .622, K = RD / CP, Tv = (T, q) => T * (1 + 6.08e-4 * q);
@@ -45,6 +45,14 @@ export class Colonna {
     const { u, v } = this, med = (a, b) => { let x = 0, y = 0, w = 0; for (let i = a; i < b; i++) { const d = ALT[i + 1] - ALT[i]; x += d * (u[i] + u[i + 1]) / 2; y += d * (v[i] + v[i + 1]) / 2; w += d; } return [x / w, y / w]; }, M = med(0, i6), A = med(0, i500), B = med(i55, i6), sx = B[0] - A[0], sy = B[1] - A[1], s = Math.hypot(sx, sy) || 1, cx = M[0] + 7.5 * sy / s, cy = M[1] - 7.5 * sx / s, sr = k => { let h = 0; for (let i = 0; i < k; i++) h += (u[i + 1] - cx) * (v[i] - cy) - (u[i] - cx) * (v[i + 1] - cy); return h; };
     return { su: u[i6] - u[0], sv: v[i6] - v[0], s1: Math.hypot(u[i1] - u[0], v[i1] - v[0]), s3: Math.hypot(u[i3] - u[0], v[i3] - v[0]), s6: Math.hypot(u[i6] - u[0], v[i6] - v[0]), srh1: sr(i1), srh3: sr(i3), moto: [cx, cy], medio: M };
   }
+  /** Spinta verso il basso di un rovescio (DCAPE): l'aria più povera di energia tra 700 e 500 hPa, raffreddata dalla pioggia fino a saturarsi, che scende restando satura fino al suolo. */
+  discesa() {
+    const { n, lp, T, q, p, tv } = this; let m = 1e9, b = -1; for (let i = 1; i < n && p[i] >= 500; i++) if (p[i] <= 700) { const e = thetaE(T[i] - 273.15, q[i], p[i]); if (e < m) { m = e; b = i; } } if (b < 0) return null;
+    let a = T[b] - 40, c = T[b]; const r0 = q[b] / (1000 - q[b]); for (let k = 0; k < 40; k++) { const w = (a + c) / 2; if (rs(w, p[b]) - r0 - CP / LV * (T[b] - w) > 0) c = w; else a = w; } let t = a, d = tv[b] - Tv(t, 1000 * rs(t, p[b]) / (1 + rs(t, p[b]))), A = 0;
+    for (let i = b - 1; i >= 0; i--) { const D = lp[i] - lp[i + 1], k = Math.ceil(D / .036), s = D / k; let l = lp[i + 1]; for (let j = 0; j < k; j++) { const x = t + .5 * s * satura(t, Math.exp(l)); t += s * satura(x, Math.exp(l + .5 * s)); l += s; } const r = rs(t, p[i]), e = tv[i] - Tv(t, 1000 * r / (1 + r)); A += RD * (d + e) / 2 * D; d = e; } return Math.max(0, A);
+  }
+  /** Temperatura che serve al suolo perché l'aria salga da sola fino a fare la nube, senza freni (K). */
+  innesco() { const { n, lp, T, p } = this, q = this.media().q, r = q / (1000 - q); for (let i = 1; i < n; i++) { const a = rs(T[i - 1], p[i - 1]) - r, b = rs(T[i], p[i]) - r; if (b <= 0) { const f = a > 0 ? a / (a - b) : 0, t = T[i - 1] + f * (T[i] - T[i - 1]), l = lp[i - 1] + f * (lp[i] - lp[i - 1]); return t * Math.exp(K * (lp[0] - l)); } } return null; }
   /** Acqua contenuta nella colonna, in mm. */
   acqua() { let s = 0; for (let i = 1; i < this.n; i++) s += (this.q[i] + this.q[i - 1]) / 2 * (this.p[i - 1] - this.p[i]); return s * .1 / g0; }
   /** Di quanti gradi scende la temperatura ogni km tra 700 e 500 hPa. */
@@ -65,18 +73,21 @@ export function sopra(A, S, c, P, m) {
   m = colonna(S, G.lat0 + j * G.dlat, G.lon0 + i * G.dlon, m); for (let l = 0; l < S.L && n < RIGHE; l++) if (m.z[l] > P.z[n - 1] + 150) { P.z[n] = m.z[l]; for (const x of ['T', 'q', 'p', 'u', 'v']) P[x][n] = m[x][l]; n++; } P.n = n; P.m = m; return h;
 }
 /** Le mappe per tutta la zona, una casella per colonna della griglia. NaN dove una grandezza non c'è. */
-export const MAPPE = ['cape', 'mu', 'cin', 'li', 'shear', 'su', 'sv', 'srh', 'acqua', 'lcl', 'grad', 'wms', 'z0', 'z1'];
+export const MAPPE = ['cape', 'mu', 'cin', 'li', 'shear', 'su', 'sv', 'srh', 'acqua', 'lcl', 'grad', 'wms', 'conv', 'z0', 'z1'];
 export function mappe(A, S) {
-  const { nx, ny } = A.G, n = nx * ny, M = Object.fromEntries(MAPPE.map(k => [k, new Float32Array(n)])), C = new Colonna(), P = profilo(); let m;
+  const { nx, ny } = A.G, n = nx * ny, M = Object.fromEntries(MAPPE.map(k => [k, new Float32Array(n)])), C = new Colonna(), P = profilo(), bu = new Float32Array(n), bv = new Float32Array(n); let m;
   for (let c = 0; c < n; c++) {
-    const h = sopra(A, S, c, P, m); m = P.m; C.metti(P, P.n, h); const ml = C.sali(C.media()), mu = C.sali(C.instabile()), w = C.vento(), [a, b] = zero(P.z, P.T, P.n);
-    M.cape[c] = ml.cape; M.mu[c] = Math.max(ml.cape, mu.cape); M.cin[c] = ml.cape > 0 ? ml.cin : NaN; M.li[c] = Math.min(ml.li, mu.li ?? 99); M.shear[c] = w.s6; M.su[c] = w.su; M.sv[c] = w.sv; M.srh[c] = w.srh3; M.acqua[c] = C.acqua(); M.lcl[c] = ml.lcl - h; M.grad[c] = C.gradiente(); M.wms[c] = Math.sqrt(2 * M.mu[c]) * w.s6; M.z0[c] = a ?? NaN; M.z1[c] = b ?? NaN;
+    const h = sopra(A, S, c, P, m); m = P.m; C.metti(P, P.n, h); for (let i = 0; i < i500; i++) { bu[c] += (C.u[i] + C.u[i + 1]) / 2 / i500; bv[c] += (C.v[i] + C.v[i + 1]) / 2 / i500; } const ml = C.sali(C.media()), mu = C.sali(C.instabile()), w = C.vento(), [a, b] = zero(P.z, P.T, P.n);
+    M.cape[c] = ml.cape; M.mu[c] = Math.max(ml.cape, mu.cape); M.cin[c] = ml.cape > 0 ? ml.cin : NaN; M.li[c] = Math.min(ml.li, mu.li ?? 99); M.shear[c] = w.s6; M.su[c] = w.su; M.sv[c] = w.sv; M.srh[c] = w.srh3; M.acqua[c] = C.acqua(); M.lcl[c] = ml.lcl - h; M.grad[c] = C.gradiente() ?? NaN; M.wms[c] = Math.sqrt(2 * M.mu[c]) * w.s6; M.z0[c] = a ?? NaN; M.z1[c] = b ?? NaN;
   }
+  // dove l'aria dei primi 500 m si ammassa (e deve salire) o si allarga (e scende), guardando su qualche chilometro. In 1/10000 al secondo
+  const liscia = f => { const t = new Float32Array(n); for (let g = 0; g < 4; g++) { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = j * nx + i; t[c] = (f[i ? c - 1 : c] + 2 * f[c] + f[i < nx - 1 ? c + 1 : c]) / 4; } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = j * nx + i; f[c] = (t[j ? c - nx : c] + 2 * t[c] + t[j < ny - 1 ? c + nx : c]) / 4; } } };
+  liscia(bu); liscia(bv); const dy = A.G.dlat * 111200; for (let j = 0; j < ny; j++) { const dx = A.G.dlon * 111200 * Math.cos((A.G.lat0 + j * A.G.dlat) * Math.PI / 180); for (let i = 0; i < nx; i++) { const c = j * nx + i; M.conv[c] = i && j && i < nx - 1 && j < ny - 1 ? -1e4 * ((bu[c + 1] - bu[c - 1]) / (2 * dx) + (bv[c + nx] - bv[c - nx]) / (2 * dy)) : NaN; } }
   return { nx, ny, M, r: [A.G.lon0 - A.G.dlon / 2, A.G.lat0 - A.G.dlat / 2, 1 / (nx * A.G.dlon), 1 / (ny * A.G.dlat)] };
 }
 /** Tutto su un punto: i numeri della scheda, la salita delle due particelle e l'odografa. L: la colonna già ricostruita, dal suolo in su. */
 export function inUnPunto(L, h, m) {
   const P = profilo(), top = m.z.length, S = []; for (const l of L) if (l.z <= 4300 || l.z > 4300 && !m) S.push(l); const Z = [], righe = []; let ult = -1e9; for (const l of S) { if (l.z - ult < (l.z < h + 700 ? 35 : 95)) continue; ult = l.z; righe.push([l.z, l.T, l.q, l.p, l.u, l.v]); } for (let k = 0; k < top; k++) if (m.z[k] > ult + 150) righe.push([m.z[k], m.T[k], m.q[k], m.p[k], m.u[k], m.v[k]]); righe[0][0] = h;
   const R = { z: righe.map(r => r[0]), T: righe.map(r => r[1]), q: righe.map(r => r[2]), p: righe.map(r => r[3]), u: righe.map(r => r[4]), v: righe.map(r => r[5]) }, C = new Colonna().metti(R, righe.length, h), via = x => { const r = C.sali(x), t = []; for (let i = x.i; i < C.n; i++) t.push([C.z[i], C.Tp[i] - 273.15, C.b[i]]); r.via = t; return r; }, ml = via(C.media()), mu = via(C.instabile()), w = C.vento(), [z0, z1] = zero(R.z, R.T, righe.length), od = []; for (let i = 0; i < C.n && ALT[i] <= 10000; i++) if (i % (i <= i3 ? 1 : 2) === 0) od.push([ALT[i], C.u[i], C.v[i]]);
-  return { ml, mu, ...w, acqua: C.acqua(), grad: C.gradiente(), z0, z1, odografa: od, wms: Math.sqrt(2 * Math.max(ml.cape, mu.cape)) * w.s6 };
+  return { ml, mu, ...w, acqua: C.acqua(), grad: C.gradiente(), z0, z1, odografa: od, wms: Math.sqrt(2 * Math.max(ml.cape, mu.cape)) * w.s6, dcape: C.discesa(), innesco: C.innesco() };
 }
