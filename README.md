@@ -11,7 +11,8 @@ Il calcolo si rifà ogni 5 minuti nel browser di chi guarda, senza server e senz
 - **Mappa o 3D**: dall'alto c'è una mappa stradale piatta, quella di OpenStreetMap, con strade, paesi, confini e nomi sotto i colori: serve a capire subito dove si è. Si muove come le mappe di tutti i giorni. In 3D c'è il rilievo. Passando dall'una all'altro si resta sullo stesso posto; anche portando a 0° l'inclinazione si apre la mappa.
 - **Zone fredde**: una mappa a parte, fissa, con circa 13 m di dettaglio (vedi sotto).
 - **Punto di vista** (in 3D): bussola da trascinare (un tocco rimette il nord in alto), due tasti per ruotare, un cursore per l'inclinazione da 0° a 80°. Anche con il tasto destro del mouse o con due dita.
-- **Colore**: temperatura, temperatura potenziale (quella virtuale, che dice quanto l'aria è pesante a parità di quota), vapore, umidità relativa, vento, moto verticale, precipitazioni, quota neve, bulbo umido (dove scenderebbe la temperatura se la precipitazione evaporasse nell'aria fino a saturarla: bianco = 0 °C), peso delle stazioni. La quota neve ha una fascia rosa dove può cadere pioggia o neve: è larga quanto il margine d'errore, mai meno di 100 m sopra e sotto.
+- **Colore**: temperatura, temperatura potenziale (quella virtuale, che dice quanto l'aria è pesante a parità di quota), vapore, umidità relativa, vento, moto verticale, precipitazioni, quota neve, zero termico, bulbo umido (dove scenderebbe la temperatura se la precipitazione evaporasse nell'aria fino a saturarla: bianco = 0 °C), grandezze per i temporali (vedi sotto), peso delle stazioni. **Le scale sono fisse**: temperatura da −40 a +50 °C con i toni di Meteo4, umidità da 0 a 100 %, zero termico da 0 a 5000 m e così via. Lo stesso colore vuol dire sempre lo stesso valore, a ogni ora, a ogni quota e nelle sezioni. La quota neve ha una fascia rosa dove può cadere pioggia o neve: è larga quanto il margine d'errore, mai meno di 100 m sopra e sotto.
+- **Zero termico**: in 3D è un foglio trasparente e ondulato alla quota in cui l'aria passa sotto zero, con le sue curve di livello; i monti che lo bucano sono ghiacciati. Dove nei fondovalle gela sotto aria più mite c'è un secondo foglio viola, il coperchio del freddo. Il vento animato gli scorre sopra.
 - **Un tocco su un punto**: valori, prossime 24 ore, strada dell'aria nelle ultime 3 ore e nella prossima, sondaggio fino a 11 km, coperchio, condensazione, zero termico, vento che serve per scavalcare il monte davanti.
 - **Colonna**: passando sul grafico si leggono temperatura, rugiada, umidità e vento a ogni quota. La linea arancione dice a quanti gradi arriverebbe quell'aria scendendo al suolo, quella blu a che quota condenserebbe salendo. Toccando una quota, o trascinando il cerchio, si sceglie quale aria seguire sulla mappa.
 - **Sezione** da A a B, bassa, fino a 6 km o fino a 11 km. Frecce: vento che passa sulle creste. Forchette: di quanti gradi il coperchio chiude i fondovalle. Tratteggio: strati che si mescolano.
@@ -19,6 +20,23 @@ Il calcolo si rifà ogni 5 minuti nel browser di chi guarda, senza server e senz
 - **Dati**: da dove viene quello che si vede, quanto conta ogni modello e quanto sbaglia, errore misurato nascondendo le stazioni, stazioni escluse e perché, salvataggio di un momento.
 
 Blu: l'aria sale. Arancione: scende. Al suolo temperatura e umidità sono a 2 m e il vento a 10 m, come li misurano le stazioni.
+
+## Temporali
+
+Dai profili ricostruiti (stazioni in basso, ICON-D2-RUC in quota, fino a 15 km) si calcolano, casella per casella ogni 2 km e per ogni ora mostrata:
+
+| | |
+|---|---|
+| CAPE, CIN | spinta e freno di una bolla d'aria. ML: aria media dei primi 500 m, quella della mappa. MU: la più instabile dei primi 3 km |
+| Lifted index | quanto la bolla è più calda dell'aria attorno a 500 hPa, con il segno meno. Sulla mappa la bolla più instabile. Dice qualcosa anche quando il CAPE è zero |
+| Base delle nubi | dove condensa l'aria dei primi 500 m, in metri dal suolo |
+| Shear 0-6 km (DLS) | differenza di vento tra 6 km e il suolo: sopra 15-20 m/s il temporale può organizzarsi. Nella scheda anche 0-1 (LLS) e 0-3 km |
+| Elicità 0-3 km (SRH) | quanto il vento gira salendo rispetto a un temporale che si muove secondo Bunkers. Nella scheda anche 0-1 km e l'odografa |
+| WMAXSHEAR | radice di 2 × CAPE (MU) per lo shear 0-6 km |
+| Gradiente 700-500 hPa | di quanti gradi scende la temperatura ogni km in quota |
+| Acqua precipitabile | tutto il vapore della colonna, in mm |
+
+I conti usano la temperatura virtuale e una salita satura senza ghiaccio. Su cinque sondaggi noti (4 maggio 1999 in Oklahoma e quelli teorici di Weisman e Klemp) coincidono con MetPy: CAPE entro il 3 %, CIN entro 7 J/kg, lifted index entro 0,1 °C, elicità entro il 4 %. Dicono se l'ambiente è adatto, non dove e quando scoppia il temporale.
 
 ## Stazioni
 
