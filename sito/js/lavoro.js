@@ -3,7 +3,7 @@ import { Motore } from './motore.js';
 import { daMeteo4, ricorda } from './stazioni.js';
 import { scale, trame, mezzo } from './trame.js';
 import { ZONA } from './motore.js';
-import { theta, virtuale } from './fisica.js';
+import { theta, virtuale, vapore } from './fisica.js';
 import { Neve, Radar } from './pioggia.js';
 import { Miscela, RIENTRO } from './miscela.js';
 import { fondo } from './dinamica.js';
@@ -37,8 +37,8 @@ function esclusi() {
   const g = new Map(E0.grezze.map(s => [s.id, s])), CHE = { UR: 'umidità', T: 'temperatura' }, out = []; for (const [id, e] of Object.entries(M.esclusi)) for (const [k, m] of Object.entries(e)) if (k !== 'nome') out.push({ id, nome: g.get(id)?.nome || e.nome || id, lat: g.get(id)?.lat, lon: g.get(id)?.lon, cosa: CHE[k] || k, motivo: m, storia: true });
   for (const s of E0.st) if (s.fermo) out.push({ id: s.id, nome: s.nome, lat: s.lat, lon: s.lon, cosa: 'vento', motivo: s.fermo }); for (const s of E0.st) if (s.senzaUR && !s.scarto) out.push({ id: s.id, nome: s.nome, lat: s.lat, lon: s.lon, cosa: 'umidità', motivo: s.senzaUR }); for (const s of E0.st) if (s.scarto && !s.tolto?.tutto) out.push({ id: s.id, nome: s.nome, lat: s.lat, lon: s.lon, cosa: 'tutto', motivo: s.scarto }); return out.sort((a, b) => (b.storia ? 1 : 0) - (a.storia ? 1 : 0) || a.nome.localeCompare(b.nome));
 }
-/** Quanto l'aria a 2 m è più fredda o più calda del primo livello del modello, e quota del suo terreno: serve per i colori al suolo. */
-function pelleModello(S) { const n = S.g.nx * S.g.ny, d = new Uint16Array(n * 4); for (let c = 0; c < n; c++) { d[c * 4] = mezzo(S.t2[c] - S.T[c * S.L]); d[c * 4 + 1] = mezzo(S.hs[c]); } return { nx: S.g.nx, ny: S.g.ny, d, r: [S.g.lon0 - S.g.dlon / 2, S.g.lat0 - S.g.dlat / 2, 1 / (S.g.nx * S.g.dlon), 1 / (S.g.ny * S.g.dlat)] }; }
+/** Quanto l'aria a 2 m è più fredda o più calda del primo livello del modello, quota del suo terreno, vapore a 2 m e al primo livello: serve per i colori al suolo. */
+function pelleModello(S) { const n = S.g.nx * S.g.ny, d = new Uint16Array(n * 4); for (let c = 0; c < n; c++) { d[c * 4] = mezzo(S.t2[c] - S.T[c * S.L]); d[c * 4 + 1] = mezzo(S.hs[c]); d[c * 4 + 2] = mezzo(vapore(S.td2[c], 100, S.p[c * S.L])); d[c * 4 + 3] = mezzo(S.q[c * S.L]); } return { nx: S.g.nx, ny: S.g.ny, d, r: [S.g.lon0 - S.g.dlon / 2, S.g.lat0 - S.g.dlat / 2, 1 / (S.g.nx * S.g.dlon), 1 / (S.g.ny * S.g.dlat)] }; }
 /** Manda alla pagina l'istante scelto (adesso, un'ora passata o una delle prossime). */
 function mostra() {
   scala = { suolo: scale(E.reg) }; for (const q of livelli) scala[q] = scale(E.reg, q);

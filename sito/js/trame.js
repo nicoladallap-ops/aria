@@ -14,7 +14,7 @@ const passi = [20, 40, 60, 80, 100, 120, 160, 200, 240, 300, 400], fondo = v => 
 export function scale(A, quota = null) {
   const G = A.G, v = { th: [], T: [], q: [], V: [] }, k1 = quota == null ? 0 : G.strato(quota); for (let c = 0; c < G.nx * G.ny; c += 3) { if (quota == null ? G.hbassa[c] > 2600 : G.k0[c] > k1) continue; const e = c * G.nz + (quota == null ? Math.min(G.nz - 1, G.k0[c] + 1) : k1); v.th.push(A.th[e] - 273.15); v.T.push(A.T[e]); v.q.push(A.q[e]); v.V.push(Math.hypot(A.u[e], A.v[e])); }
   for (const k in v) v[k].sort((x, y) => x - y); if (!v.T.length) return scale(A); const al = quota != null;
-  return { th: giro(pct(v.th, .02), pct(v.th, .98), 6), T: giro(pct(v.T, .02), pct(v.T, .98), al ? 6 : 8), q: giro(pct(v.q, .02), pct(v.q, .98), al ? .4 : 2, .1).map(x => Math.max(0, x)), ur: al ? [10, 100] : [40, 100], w: 1.2, V: fondo(pct(v.V, .99)) };
+  return { th: giro(pct(v.th, .02), pct(v.th, .98), 6), T: giro(pct(v.T, .02), pct(v.T, .98), al ? 6 : 8), q: giro(pct(v.q, .02), pct(v.q, .98), al ? .4 : 2, .1).map(x => Math.max(0, x)), ur: al ? [10, 100] : [40, 100], w: 1.2, V: fondo(pct(v.V, .99) * (al ? 1 : .8)) };
 }
 /** Limiti per una sezione, presi dai suoi stessi valori. */
 export function scaleSezione(S) { const f = a => Float32Array.from(a).filter(Number.isFinite).sort(), T = f(S.T), th = f(S.th), q = f(S.q), V = f(S.s.map((s, i) => Math.hypot(s, S.n[i]))); return { T: giro(pct(T, .01), pct(T, .99), 6), th: giro(pct(th, .01) - 273.15, pct(th, .99) - 273.15, 6), q: giro(pct(q, .01), pct(q, .99), 1, .1).map(x => Math.max(0, x)), ur: [20, 100], w: 1.2, V: fondo(pct(V, .99)) }; }

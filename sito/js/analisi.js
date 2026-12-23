@@ -50,6 +50,8 @@ export function nelModello(S, s, c) {
 }
 /** Differenza tra l'aria a 2 m e quella del campo 3D alla stessa quota, nel modello: di notte il suolo è più freddo. z = quota del terreno vero. */
 export function pelle(c, z) { const T = aQuota(c, z, 'T'); return .6 * (c.t2 - c.T[0]) + .4 * (c.t2 - .0065 * (z - c.hs) - T); }
+/** Lo stesso per il vapore (g/kg). */
+export function pelleQ(c, z) { const q2 = vapore(c.td2, 100, c.p[0]); return .5 * (q2 - c.q[0]) + .5 * (q2 * Math.exp(-(z - c.hs) / 2600) - aQuota(c, z, 'q')); }
 /** Matrice delle somiglianze tra stazioni (0-1). */
 export function somiglianza(st, perc, P, th) {
   const n = st.length, K = new Float64Array(n * n), o = [0, 0, 0], C = st.map(s => perc.di(s)), E = C.map(c => c && perc.peso(c, P.L)), iz = 1 / (2 * P.Zc * P.Zc), it = 1 / (2 * P.Th * P.Th);
