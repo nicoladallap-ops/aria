@@ -79,7 +79,7 @@ export function campi(S, G, C, flusso, { senzaFlusso = false, fine = null, fF = 
     for (let k = 0; k < nz; k++) A.th[q0 + k] = virtuale(theta(A.T[q0 + k], A.p[q0 + k]), A.q[q0 + k]); }
   if (senzaFlusso) { A.w = w0; return A; }
   for (let col = 0; col < nx * ny; col++) { const k0 = G.k0[col]; for (let k = k0; k < nz; k++) { const q = col * nz + k, a = Math.max(k0, k - 1), b = Math.min(nz - 1, k + 1), N2 = 9.81 / A.th[q] * (A.th[col * nz + b] - A.th[col * nz + a]) / Math.max(50, G.zc[b] - G.zc[a]), U = Math.max(1.5, Math.hypot(A.u[q], A.v[q])); costo[q] = Math.min(TETTO, 1 + Math.max(0, N2) * 6.25e6 / (U * U)); } }
-  flusso.prepara(costo); const r = flusso.risolvi(A.u, A.v, w0, 3e-3); A.u = r.u; A.v = r.v; A.w = r.w; A.costo = costo; A.giri = r.giri; return A;
+  flusso.prepara(costo); const r = flusso.risolvi(A.u, A.v, w0, 3e-3); A.u = r.u; A.v = r.v; A.w = r.w; A.giri = r.giri; return A;
 }
 /** Vento a 10 m in un punto dai campi (media delle celle libere vicine alla quota giusta). */
 export function ventoA10(A, G, lat, lon, z) {
