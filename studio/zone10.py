@@ -85,7 +85,7 @@ def blocco(q):
         Dm = np.zeros(n + 1, np.float32); np.maximum.at(Dm, ord_, D.ravel()); Dm = Dm[1:]; Am = np.zeros(n + 1, np.float32); np.maximum.at(Am, ord_, A.ravel()); Au = Am[1:] / 100.; t15m = np.zeros(n + 1, np.float32); np.maximum.at(t15m, ord_, np.abs(t15).ravel()); t15m = t15m[1:]
         wb, wc, wa, tz, t4m, t1m = m_(bosco), m_(costr), m_(acqua), m_(zf), m_(t4), m_(t15); R = np.maximum(1, Au / area); peso = clip(np.log10(R / 10)) * clip((t15m - 10) / 30); iso = clip((t4m + Dm + 10) / 15); S = clip((np.log10(R) - .8) / 1.2) * clip(np.log10(np.maximum(Au / 100, 1e-3)) / .7 + clip((-t1m - 10) / 50)); rip = clip(Dm / np.sqrt(area * 1e4) / .08)
         k = (.8 + .3 * iso) * (1 + .6 * rip) * (1 - .55 * peso) * (1 - .5 * S) * (1 - .45 * clip(1.3 * wb)) * (1 - .9 * clip(2 * wc)) * (1 - clip(3 * wa)) * (1 - np.exp(-area / .4)); k = np.where((Dm < 2.5) & (tz < 250), k * .35, k); K[1:] = k; forti = int(((Dm > 5) & (tz > 250)).sum())
-    g_ = np.where(D < 4.5, np.log1p(np.maximum(0, D - .5) / .3), 1.3 * np.sqrt(np.minimum(D, 25))); con = -1.75 * .8 * .51 * g_ * K[lab] * mq
+    g_ = np.where(D < 4.5, np.log1p(np.maximum(0, D - .5) / .3), 1.3 * np.sqrt(np.minimum(D, 25))); con = -1.75 * .8 * .51 * 1.15 * g_ * K[lab] * mq
     # il fondo della conca non finisce di colpo al bordo: l'aria fredda sfuma nei primi metri sopra la soglia
     con = np.minimum(con, .75 * G(con.astype(np.float32), 25)); t1 = tpi(100); p = np.clip(.18 * t1, -1.8, 1.2); p = np.where(p < 0, p * mq * (1 - .6 * Vn), p) * .75 * .56; t0 = tpi(30); f = np.clip(.25 * t0, -1.0, .6); f = np.where(f < 0, f * mq, f) * .5
     e = np.where(ok, con + p + f, 0); out[dove] = np.where(ok[qui], np.round(e[qui] * 100), 32000).astype(np.int16); return j, i, n, forti
@@ -98,10 +98,10 @@ def fatti():
     zz = np.load(LAV / "z.npy", mmap_mode="r")
     for r in range(0, H, 512):
         yy = (y0 + (r + np.arange(0, 513, 32)) / 512) / n; lat = np.degrees(2 * np.arctan(np.exp(np.pi * (1 - 2 * yy))) - np.pi / 2); xx = (x0 + np.arange(0, W + 1, 32) / 512) / n * 360 - 180; LO, LA = np.meshgrid(xx, lat); X, Y = tr.transform(LO, LA); gi, gj = np.meshgrid((np.arange(W, dtype=np.float32) + .5) / 32, (np.arange(512, dtype=np.float32) + .5) / 32); s = lambda a: cv2.remap(a.astype(np.float64), gi, gj, cv2.INTER_LINEAR)
-        c = ((s(X) - E0) / 10 - .5); d = ((N1 - s(Y)) / 10 - .5); d0, d1 = max(0, int(d.min()) - 2), min(NY, int(d.max()) + 3); la, lo = s(LA), s(LO); base = dabase("Z", la, lo)
+        c = ((s(X) - E0) / 10 - .5); d = ((N1 - s(Y)) / 10 - .5); d0, d1 = max(0, int(d.min()) - 2), min(NY, int(d.max()) + 3); la, lo = s(LA), s(LO); base = cv2.GaussianBlur(dabase("Z", la, lo), (0, 0), 3.2, borderType=cv2.BORDER_REPLICATE)
         if d1 - d0 > 4:
             a = np.array(ex[d0:d1]).astype(np.float32); m = (a < 31000).astype(np.float32); q = np.nan_to_num(np.array(zz[d0:d1])); A = [cv2.remap(v, c.astype(np.float32), (d - d0).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0) for v in (np.where(m > 0, a, 0), m, q)]; w = (A[1] > .98) * peso(A[2]); w = cv2.GaussianBlur(w.astype(np.float32), (0, 0), 3) * (A[1] > .98)
-            base = base + w * (A[0] / 100 - dabase("C", la, lo) - dabase("Q", la, lo))
+            base = base + w * (A[0] / 100 - cv2.GaussianBlur(dabase("C", la, lo) + dabase("Q", la, lo), (0, 0), 3.2, borderType=cv2.BORDER_REPLICATE))
         Z[r:r + 512] = base
     dico("mosaico", float(Z.min()), float(Z.max()))
     # provincia di Verona: il dettaglio e' quello della mappa di Nicola (v8, terreno LiDAR), portato alla stessa scala
@@ -114,7 +114,7 @@ def fatti():
     # quanto si somigliano, dove ci sono tutte e due, la mia versione a 10 m e la sua: serve per dare la forza giusta alle doline
     k = ok & (bor > .9); hp = lambda a: a - gs(a, 400); a, e = hp(prima)[k][::7], hp(V)[k][::7]; dico("Verona, forme sotto 400 m: correlazione", np.corrcoef(a, e)[0, 1].round(2), "ampiezza mia/sua", (a.std() / e.std()).round(2)); 
     for so in (-3, -5, -8): kk = e < so; dico(f"  dove la sua scende sotto {so}: sua {e[kk].mean():.1f}, mia {a[kk].mean():.1f}, celle {kk.sum()}")
-    for nome, la, lo in (("dolina 45,6753 11,0975", 45.67534, 11.09750), ("San Giorgio", 45.68306, 11.07332), ("Campoluzzo", 45.8450, 11.2800), ("Marcesina", 45.9560, 11.6270), ("Cansiglio", 46.0660, 12.4060), ("Val Formica", 45.93, 11.45)): x, y = ii(lo), jj(la); (150 < x < W - 150 and 150 < y < H - 150) and dico(f"  {nome}: minimo entro 150 m {Z[y - 11:y + 12, x - 11:x + 12].min():.1f}, media entro 2 km {Z[y - 150:y + 150, x - 150:x + 150].mean():.1f}")
+    for nome, la, lo in (("dolina 45,6753 11,0975", 45.67534, 11.09750), ("San Giorgio", 45.68306, 11.07332), ("Campoluzzo", 45.9933, 11.5186), ("Marcesina", 45.9494, 11.6122), ("Cansiglio", 46.0660, 12.4060), ("Val Formica", 45.9725, 11.4058)): x, y = ii(lo), jj(la); (150 < x < W - 150 and 150 < y < H - 150) and dico(f"  {nome}: minimo entro 150 m {Z[y - 11:y + 12, x - 11:x + 12].min():.1f}, media entro 2 km {Z[y - 150:y + 150, x - 150:x + 150].mean():.1f}")
     pianura = None; q = np.round((np.clip(Z, -20, 9) + 20) / .12); dico("percentili", np.percentile(Z[::9, ::9], [.01, .1, 1, 10, 50, 90, 99]).round(1)); im = q.astype(np.uint8)
     tot = 0; D_ = OUT / "zone"; peso_ = {}
     for z in range(Z_, 7, -1):
