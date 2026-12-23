@@ -1,0 +1,52 @@
+2026/12/20/1200 200 16616
+{"type": "FeatureCollection", "features": [{"type": "Feature", "id": "radardpc.5558418", "geometry": {"type": "MultiPoint", "coordinates": [[12.7906, 45.6894]]}, "geometry_name": "the_geom", "properties": {"localita": "Loncon - Sagittaria", "gestore": "Regione", "nome": "SAGITTARIA", "provincia": "Venezia", "quota": 14, "status": true, "time": "2025-11-16T23:55:00Z"}, "bbox": [12.7906, 45.6894, 12.7906, 45.6894]}, {"type": "Feature", "id": "radardpc.5558419", "geometry": {"type": "MultiPoint", "coordinates": [[8.17, 40.57]]}, "geometry_name": "the_geom", "properties": {"localita": "Capocaccia", "gestore": "A.M", "nome": "CAPOCACCIA", "provincia": "Sassari", "quota": 25, "status": true, "time": "2025-11-16T23:55:00Z"}, "bbox": [8.17, 40.57, 8.17, 40.57]}, {"type": "Feature", "id": "radardpc.5558420", "geometry": {"type": "MultiPoint", "coordinates": [[12.23, 41.91]]}, "geometry_name": "the_geom", "properties": {"localita": "Fiumicino", "gestore": "Enav", "nome": "FIUMICINO", "provincia": "Roma", "quota": 82, "status": true, "time": "2025-11-16T23:55:00Z"}, "bbox": [12.23, 41.91, 12.23, 41.91]}, {"type": "Feature", "id": "radardpc.5558421", "geometry": {"type": "MultiPoint", "coordinates": [[9.28, 45.34]]}, "geometry_name": "the_geom", "properties": {"localita": "Linate", "gestore": "Enav", "nome": "LINATE", "provincia": "Milano", "quota": 112, "status": false, "time": "2025-11-16T23:55:00Z"}, "bbox": [9.28, 45.34, 9.28, 45.34]}, {"type": "Feature", "id": "radardpc.5558422", "g
+[[12.7906, 45.6894]] {"localita": "Loncon - Sagittaria", "gestore": "Regione", "nome": "SAGITTARIA", "provincia": "Venezia", "quota": 14, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[8.17, 40.57]] {"localita": "Capocaccia", "gestore": "A.M", "nome": "CAPOCACCIA", "provincia": "Sassari", "quota": 25, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[12.23, 41.91]] {"localita": "Fiumicino", "gestore": "Enav", "nome": "FIUMICINO", "provincia": "Roma", "quota": 82, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[9.28, 45.34]] {"localita": "Linate", "gestore": "Enav", "nome": "LINATE", "provincia": "Milano", "quota": 112, "status": false, "time": "2025-11-16T23:55:00Z"}
+[[10.6072, 43.9561]] {"localita": "Monte Pizzorne", "gestore": "DPC", "nome": "CROCIONE", "provincia": "Lucca", "quota": 1026, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[16.6239, 39.3728]] {"localita": "Monte Pettinascura", "gestore": "DPC", "nome": "PETTINASCURA", "provincia": "Cosenza", "quota": 1708, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[14.275, 40.88]] {"localita": "Aereoporto", "gestore": "DPC", "nome": "XBAND1", "provincia": "Napoli", "quota": 97.5, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[11.6239, 44.6561]] {"localita": "San Pietro Capofiume", "gestore": "Regione", "nome": "CAPOFIUME", "provincia": "Bologna", "quota": 11, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[11.6739, 45.3561]] {"localita": "Teolo - M.Grande", "gestore": "Regione", "nome": "GRANDE", "provincia": "Padova", "quota": 472, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[11.2072, 46.4894]] {"localita": "Macaion", "gestore": "Regione", "nome": "MACAION", "provincia": "Bolzano", "quota": 1890, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[7.7239, 45.0228]] {"localita": "Bric", "gestore": "Regione", "nome": "BRIC", "provincia": "Torino", "quota": 720, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[8.1906, 44.2394]] {"localita": "Settepani", "gestore": "Regione", "nome": "SETTEPANI", "provincia": "Savona", "quota": 1387, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[10.4906, 44.7894]] {"localita": "Gattatico", "gestore": "Regione", "nome": "GATTATICO", "provincia": "Reggio Emilia", "quota": 34, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[13.4739, 45.7228]] {"localita": "Fossalon", "gestore": "Regione", "nome": "FOSSALON", "provincia": "Gorizia", "quota": 25, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[9.0072, 40.4228]] {"localita": "Monte Rasu", "gestore": "Regione", "nome": "RASU", "provincia": "Sassari", "quota": 1295, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[13.18, 42.05]] {"localita": "Monte Midia", "gestore": "Regione", "nome": "MIDIA", "provincia": "Aquila", "quota": 1700, "status": false, "time": "2025-11-16T23:55:00Z"}
+[[12.7906, 42.8561]] {"localita": "Monte Serano", "gestore": "DPC", "nome": "SERANO", "provincia": "Perugia", "quota": 1428, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[14.6239, 41.9394]] {"localita": "Monte Il Monte", "gestore": "DPC", "nome": "ILMONTE", "provincia": "Chieti", "quota": 692, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[12.9739, 46.5561]] {"localita": "Monte Zouf Plan", "gestore": "DPC", "nome": "ZOUFPLAN", "provincia": "Udine", "quota": 1999, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[9.4938, 39.8822]] {"localita": "Monte Armidda", "gestore": "DPC", "nome": "ARMIDDA", "provincia": "Nuoro", "quota": 1261, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[14.8239, 37.1228]] {"localita": "Monte Lauro", "gestore": "DPC", "nome": "LAURO", "provincia": "Siracusa", "quota": 960, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[15.0498, 37.4617]] {"localita": "Aereoporto", "gestore": "DPC", "nome": "XBAND4", "provincia": "Catania", "quota": 19, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[15.65, 38.07]] {"localita": "Aereoporto", "gestore": "DPC", "nome": "XBAND2", "provincia": "Reggio Calabria", "quota": 14, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[16.76, 41.139]] {"localita": "Aereoporto", "gestore": "DPC", "nome": "XBAND3", "provincia": "Bari", "quota": 55, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[16.76, 41.139]] {"localita": "Aereoporto", "gestore": "DPC", "nome": "XBAND3", "provincia": "Bari", "quota": 55, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[16.76, 41.139]] {"localita": "Aereoporto", "gestore": "DPC", "nome": "XBAND3", "provincia": "Bari", "quota": 55, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[9.1963, 45.6273]] {"localita": "Desio", "gestore": "Regione", "nome": "DESIO", "provincia": "Monza e Brianza", "quota": 276, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[10.1768, 45.4814]] {"localita": "Flero", "gestore": "Regione", "nome": "FLERO", "provincia": "Brescia", "quota": 174, "status": true, "time": "2025-11-16T23:55:00Z"}
+[[12.7906, 45.6894]] {"localita": "Loncon - Sagittaria", "gestore": "Regione", "nome": "SAGITTARIA", "provincia": "Venezia", "quota": 14, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[8.17, 40.57]] {"localita": "Capocaccia", "gestore": "A.M", "nome": "CAPOCACCIA", "provincia": "Sassari", "quota": 25, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[12.23, 41.91]] {"localita": "Fiumicino", "gestore": "Enav", "nome": "FIUMICINO", "provincia": "Roma", "quota": 82, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[9.28, 45.34]] {"localita": "Linate", "gestore": "Enav", "nome": "LINATE", "provincia": "Milano", "quota": 112, "status": false, "time": "2025-11-18T12:25:00Z"}
+[[10.6072, 43.9561]] {"localita": "Monte Pizzorne", "gestore": "DPC", "nome": "CROCIONE", "provincia": "Lucca", "quota": 1026, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[16.6239, 39.3728]] {"localita": "Monte Pettinascura", "gestore": "DPC", "nome": "PETTINASCURA", "provincia": "Cosenza", "quota": 1708, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[14.275, 40.88]] {"localita": "Aereoporto", "gestore": "DPC", "nome": "XBAND1", "provincia": "Napoli", "quota": 97.5, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[11.6239, 44.6561]] {"localita": "San Pietro Capofiume", "gestore": "Regione", "nome": "CAPOFIUME", "provincia": "Bologna", "quota": 11, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[11.6739, 45.3561]] {"localita": "Teolo - M.Grande", "gestore": "Regione", "nome": "GRANDE", "provincia": "Padova", "quota": 472, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[11.2072, 46.4894]] {"localita": "Macaion", "gestore": "Regione", "nome": "MACAION", "provincia": "Bolzano", "quota": 1890, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[7.7239, 45.0228]] {"localita": "Bric", "gestore": "Regione", "nome": "BRIC", "provincia": "Torino", "quota": 720, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[8.1906, 44.2394]] {"localita": "Settepani", "gestore": "Regione", "nome": "SETTEPANI", "provincia": "Savona", "quota": 1387, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[10.4906, 44.7894]] {"localita": "Gattatico", "gestore": "Regione", "nome": "GATTATICO", "provincia": "Reggio Emilia", "quota": 34, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[13.4739, 45.7228]] {"localita": "Fossalon", "gestore": "Regione", "nome": "FOSSALON", "provincia": "Gorizia", "quota": 25, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[9.0072, 40.4228]] {"localita": "Monte Rasu", "gestore": "Regione", "nome": "RASU", "provincia": "Sassari", "quota": 1295, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[13.18, 42.05]] {"localita": "Monte Midia", "gestore": "Regione", "nome": "MIDIA", "provincia": "Aquila", "quota": 1700, "status": false, "time": "2025-11-18T12:25:00Z"}
+[[12.7906, 42.8561]] {"localita": "Monte Serano", "gestore": "DPC", "nome": "SERANO", "provincia": "Perugia", "quota": 1428, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[14.6239, 41.9394]] {"localita": "Monte Il Monte", "gestore": "DPC", "nome": "ILMONTE", "provincia": "Chieti", "quota": 692, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[12.9739, 46.5561]] {"localita": "Monte Zouf Plan", "gestore": "DPC", "nome": "ZOUFPLAN", "provincia": "Udine", "quota": 1999, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[9.4938, 39.8822]] {"localita": "Monte Armidda", "gestore": "DPC", "nome": "ARMIDDA", "provincia": "Nuoro", "quota": 1261, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[14.8239, 37.1228]] {"localita": "Monte Lauro", "gestore": "DPC", "nome": "LAURO", "provincia": "Siracusa", "quota": 960, "status": true, "time": "2025-11-18T12:25:00Z"}
+[[15.0498, 37.4617]] {"localita": "Aereoporto", "gestore": "DPC", "nome": "XBAND4", "provincia": "Catania", "quota": 19, "status": true, "time": "2025-11-18T12:25:00Z"}
