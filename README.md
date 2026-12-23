@@ -54,7 +54,7 @@ Vale solo per notti serene e calme, quindi non è mai sommata così com'è: a og
 | 88 notti intermedie | 1,9 °C | 1,6 °C |
 | 91 notti coperte | 1,3 °C | 1,1 °C |
 
-In diretta, la sera nuvolosa del 22 dicembre 2026 (quattro momenti): da 1,45 a 1,35 °C su 560 stazioni.
+In diretta, nella notte tra il 22 e il 23 dicembre 2026 con cielo in parte coperto (sei momenti, circa 560 stazioni nascoste una alla volta): da 1,5 a 1,4 °C, con ICON-D2-RUC da solo a 1,9. Nelle 10 stazioni in conca: da 1,8 a 1,3 °C.
 
 ## Come ragiona
 
