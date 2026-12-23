@@ -14,9 +14,11 @@ const stretto = () => matchMedia('(max-width:720px)').matches;
 
 function velo(t) { if (t) $('#velotesto').textContent = t; else $('#velo').classList.add('via'); }
 function aiuto(t) { $('#aiuto').textContent = t || ''; $('#aiuto').hidden = !t; }
+/** Da dove vengono i colori mostrati: radar, modelli o RUC, con la loro ora. */
+let strat = null; function fonte(h, ruc) { const c = $('#colore').value, n = dati.modelli ? Object.keys(dati.modelli).length : 0; if (c === 'pr' && strat?.tipo) return strat.tipo === 'radar' ? `radar ${ora(strat.t)}` : strat.tipo === 'modelli' ? `modelli ${ora(strat.creato)}` : strat.tipo; if (c === 'neve' && strat?.creato) return `modelli ${ora(strat.creato)}`; return h > 0 && n && quota == null && c !== 'conta' ? `${n} modelli` : ruc; }
 function stato() {
   if (!dati) return; const n = dati.stazioni.filter(s => !s.scarto).length, h = dati.quando, m = dati.modello === 'icon-d2-ruc' ? 'RUC' : 'ICON-D2', vecchia = !h && dati.viva === false, e = $('#stato'), p = (t, c = '') => el('span', { textContent: t, className: c });
-  e.className = vecchia || (h <= 0 && n < 60) ? 'avviso' : ''; e.replaceChildren(el('b', { textContent: (dati.viva === 'salvato' ? new Date(dati.t).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', timeZone: 'Europe/Rome' }) + ' ' : '') + ora(dati.t) }), ...(h > 0 ? [p('previsione')] : [p(`${n} stazioni`)]), p(`${m} ${ora(Date.parse(dati.corsa))}`, 'corsa'), ...(vecchia ? [p('diretta non raggiungibile')] : []));
+  e.className = vecchia || (h <= 0 && n < 60) ? 'avviso' : ''; e.replaceChildren(el('b', { textContent: (dati.viva === 'salvato' ? new Date(dati.t).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', timeZone: 'Europe/Rome' }) + ' ' : '') + ora(dati.t) }), ...(h > 0 ? [p('previsione')] : [p(`${n} stazioni`)]), p(fonte(h, `${m} ${ora(Date.parse(dati.corsa))}`), 'corsa'), ...(vecchia ? [p('diretta non raggiungibile')] : []));
 }
 // ---- colori e legenda
 const lim = () => dati?.scala[quota ?? 'suolo'];
@@ -25,7 +27,7 @@ function legenda(e, nome, l) {
   const m = (a + b) / 2, x = v => (v - a) / (b - a), t3 = k => [[0, num(a, k)], [.5, num(m, k)], [1, num(b, k)]], [unita, tac] = { T: ['°C', t3(0)], th: ['°C', t3(0)], q: ['g/kg', t3(1)], ur: ['%', a < 30 ? [[0, num(a, 0)], [x(40), '40'], [x(70), '70'], [1, '100']] : [[0, num(a, 0)], [x(70), '70'], [x(90), '90'], [1, '100']]], w: ['m/s', [[0, num(-b)], [.25, num(-b / 4)], [.5, '0'], [.75, segno(b / 4)], [1, segno(b)]]], V: ['km/h', [[0, '0'], [.25, num(b * .9, 0)], [.5, num(b * 1.8, 0)], [.75, num(b * 2.7, 0)], [1, num(b * 3.6, 0)]]], conta: ['%', [[0, '0'], [.5, '50'], [1, '100']]], zf: ['°C', [[0, '−9'], [x(-6), '−6'], [x(-3), '−3'], [x(0), '0'], [1, '+5']]], pr: ['mm/h', [[0, '0,1'], [LOG(1), '1'], [LOG(5), '5'], [LOG(15), '15'], [1, '50']]], neve: ['', [[0, 'pioggia'], [.5, 'quota neve'], [1, 'neve']]] }[nome];
   const i = el('i'); i.style.backgroundImage = `linear-gradient(90deg,${st.join(',')})`; e.replaceChildren(i, el('small', { textContent: unita }), el('div', {}, tac.map(([x, s]) => { const q = el('span', { textContent: s }); q.style.left = x * 100 + '%'; return q; })));
 }
-function colora() { const n = $('#colore').value; V.colora(n, lim()); legenda($('#legenda'), n, lim()); }
+function colora() { const n = $('#colore').value; V.colora(n, lim()); legenda($('#legenda'), n, lim()); stato(); }
 function scegliQuota(q) { quota = q; if (q != null && SUOLO.includes($('#colore').value)) $('#colore').value = 'T'; $('#quota').value = q ?? ''; const r = document.querySelector(`#quote input[value="${q ?? ''}"]`); if (r) r.checked = true; V.aQuota(q); colora(); if (P) chiediPunto({ lat: P.lat, lon: P.lon }); }
 
 // ---- scheda di un punto
@@ -96,7 +98,7 @@ const RICEVI = {
     }
     if (P) chiediPunto({ lat: P.lat, lon: P.lon, quota: P.quota }); if (S && !S.nuova) chiediSezione(S.linea);
   },
-  strati(m) { V.strati(m); }, punto(m) { if (!P && !attesaPunto) return; const nuovo = attesaPunto; attesaPunto = false; P = m; if (m.z > m.h + 3400) alto = true; V.percorso(m); if (nuovo) { if (stretto()) { $('#cassetto').hidden = true; apriDati(false); } $('#scheda').hidden = false; $('#scena').classList.add('conscheda'); $('#scheda').scrollTop = 0; } disegnaPunto(); segna(); },
+  strati(m) { V.strati(m); strat = { tipo: m.pioggia?.tipo, t: m.pioggia?.t, creato: m.creato }; if (dati) stato(); }, punto(m) { if (!P && !attesaPunto) return; const nuovo = attesaPunto; attesaPunto = false; P = m; if (m.z > m.h + 3400) alto = true; V.percorso(m); if (nuovo) { if (stretto()) { $('#cassetto').hidden = true; apriDati(false); } $('#scheda').hidden = false; $('#scena').classList.add('conscheda'); $('#scheda').scrollTop = 0; } disegnaPunto(); segna(); },
   sezione(m) { if (!S || JSON.stringify(m.linea) !== JSON.stringify(S.linea)) return; const nuova = S.nuova; S = m; if (nuova) { if (stretto()) apriDati(false); $('#cassetto').hidden = false; } $('#titolosez').textContent = titolo(); V.parete(m.linea, true, m.zmax); coloraSez(); segna(); },
   memoria(m) { scrivi('memoria', m.memoria); }, inciampo(m) { console.warn(m.testo); clearTimeout(timer); timer = setTimeout(aggiorna, 60e3); if (!dati) velo('Non riesco a leggere i dati. Riprovo tra un minuto.'); },
   async salvato(m) { const b64 = async b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(new Blob([b])); }), d = { ...m.dati, sfondi: {} }; for (const [k, b] of Object.entries(m.sfondi)) d.sfondi[k] = await b64(b); const z = await new Response(new Blob([JSON.stringify(d)]).stream().pipeThrough(new CompressionStream('gzip'))).blob(), t = new Date(d.t), n = x => String(x).padStart(2, '0'), a = el('a', { href: URL.createObjectURL(z), download: `aria_${t.getFullYear()}-${n(t.getMonth() + 1)}-${n(t.getDate())}_${n(t.getHours())}${n(t.getMinutes())}.aria` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); const s = $('#salva'); if (s) s.disabled = false; },

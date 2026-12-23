@@ -56,10 +56,17 @@ Vale solo per notti serene e calme, quindi non è mai sommata così com'è: a og
 
 ## Come ragiona
 
-1. **Modello.** Ogni ora GitHub scarica ICON-D2-RUC (2 km) su 30 livelli dal suolo a 12 km, le ore vicine sempre dalla corsa più recente. Se manca usa ICON-D2.
+1. **Modello.** Ogni ora GitHub scarica ICON-D2-RUC (2 km) su 30 livelli dal suolo a 12 km, le ore vicine sempre dalla corsa più recente. Se manca usa ICON-D2. Ogni 3 ore rifà anche lo sfondo delle 24 ore successive.
 2. **Stazioni.** Ogni stazione dice di quanto il modello sbaglia lì. La correzione si propaga dove c'è la stessa aria: lungo la valle, o oltre il valico se l'aria può arrivarci, a quote simili e senza uno strato stabile in mezzo.
-3. **Terreno.** Il vento corretto viene adattato al rilievo in modo che l'aria non entri nella roccia e non si crei né sparisca. Dove è stabile salire costa, quindi gira attorno; dove è rimescolata scavalca. Celle di 2 km su tutta la zona, 500 m in quella inquadrata.
+3. **Terreno.** Il vento corretto viene adattato al rilievo in modo che l'aria non entri nella roccia e non si crei né sparisca. Dove è stabile salire costa, quindi gira attorno; dove è rimescolata scavalca. Celle di 2 km su tutta la zona, 500 m in quella inquadrata. Vicino al suolo l'ultima parola è degli anemometri: la mappa passa entro circa 1 km/h da ogni misura.
 4. **Meccanica.** Dai campi 3D si ricavano la strada dell'aria, i coperchi, la spinta che serve per superare una cresta, gli strati che si arrotolano.
+
+## Le 24 ore dopo
+
+- **Temperatura, vapore, vento, nuvole al suolo**: sei modelli (ICON-D2-RUC, ICON-D2, ICON-CH1, ICON-2I, AROME, C-LAEF). Ognuno pesa in base all'errore che fa alle stazioni a quell'anticipo; i pesi si aggiornano a ogni giro e si leggono nella scheda Dati. La previsione parte dal valore di adesso e in circa 5 ore passa ai modelli.
+- **In quota**: ICON-D2-RUC.
+- **Quota neve e precipitazioni**: le stesse della [mappa della neve](https://nicoladallap-ops.github.io/neve-nord-italia/).
+- **Precipitazioni di adesso**: radar della Protezione Civile, intensità al suolo. La scala (0,25 mm/h per unità) è stata misurata su 1829 ore di pluviometri. Per le 3 ore dopo il radar viene portato avanti, metà spostato e metà fermo, e mescolato sempre di più ai modelli: a un'ora la somiglianza con il radar vero è 0,53 invece di 0,42 (42 momenti del 18-20 dicembre 2026).
 
 ## Quanto fidarsi
 
@@ -80,13 +87,14 @@ Il numero aggiornato è nella pagina, la media di ogni giorno in `registro_error
 | | |
 |---|---|
 | `preparazione/scarica_sfondo.py` | scarica e riduce ICON-RUC |
+| `preparazione/previsione.py`, `modelli.py`, `modelli.json` | previsione al suolo a più modelli, lettore dei file, errori di partenza |
 | `preparazione/giro.mjs` | fotografa le stazioni, ne controlla la qualità, misura gli errori, scrive l'indice |
 | `esclusioni.json`, `qualita.json` | esclusioni scritte a mano; quello che il controllo automatico ha imparato |
-| `sito/js/` | motore (`analisi`, `ricostruisci`, `flusso`, `dinamica`, `fatti`, `qualita`) e pagina (`vista`, `trame`, `grafici`, `app`) |
-| `sito/fissi/` | rilievo a 160 m, laghi, fiumi, località, libreria 3D, caratteri |
+| `sito/js/` | motore (`analisi`, `ricostruisci`, `flusso`, `dinamica`, `fatti`, `qualita`, `miscela`, `pioggia`, `moto`) e pagina (`vista`, `trame`, `grafici`, `app`) |
+| `sito/fissi/` | rilievo e zone fredde a 160 m, laghi, fiumi, località, libreria 3D, caratteri |
 | `prove/prova.mjs` | prove con soluzione nota: `node prove/prova.mjs` |
 | `.github/workflows/aggiorna.yml` | aggiornamento due volte l'ora e pubblicazione |
 
 ## Fonti
 
-Stazioni: Meteo4, Meteotrentino, ARPAV, Provincia di Bolzano. Modello: Deutscher Wetterdienst, ICON-D2-RUC. Rilievo: Copernicus DEM. Località: GeoNames (CC BY 4.0). Libreria 3D: three.js (MIT). Carattere: Barlow (OFL).
+Stazioni: Meteo4, Meteotrentino, ARPAV, Provincia di Bolzano. Modelli: Deutscher Wetterdienst (ICON-D2, ICON-D2-RUC), MeteoSvizzera (ICON-CH1), ItaliaMeteo-ARPAE (ICON-2I), Météo-France (AROME), GeoSphere Austria (C-LAEF), via Open-Meteo dove indicato. Radar: Dipartimento della Protezione Civile (CC BY-SA 4.0). Copertura del suolo: ESA WorldCover (CC BY 4.0). Rilievo: Copernicus DEM. Località: GeoNames (CC BY 4.0). Libreria 3D: three.js (MIT). Carattere: Barlow (OFL).

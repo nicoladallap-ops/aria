@@ -56,6 +56,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with: { path: sito }
       - id: pubblica
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Attesa prima del secondo tentativo
+        if: steps.pubblica.outcome == 'failure'
+        run: sleep 45
+      - name: Pubblica (secondo tentativo)
+        if: steps.pubblica.outcome == 'failure'
         uses: actions/deploy-pages@v4
       - name: Registro degli errori (una volta al giorno)
         if: github.event_name == 'schedule'
