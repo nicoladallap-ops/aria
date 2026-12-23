@@ -39,13 +39,16 @@ export function oraRoma(a, me, g, h, mi) {
   const utc = Date.UTC(a, me - 1, g, h, mi), ult = m => { const d = new Date(Date.UTC(a, m + 1, 0)); return Date.UTC(a, m, d.getUTCDate() - d.getUTCDay(), 1); };
   const t = utc - 3600e3; return t >= ult(2) && t < ult(9) ? utc - 7200e3 : t;
 }
+/** Tetto comune per l'umidità, lo stesso della mappa della neve. Vicino alla saturazione i sensori non sono confrontabili: ARPAV, Meteotrentino e Alto Adige arrivano a 100, le Davis si fermano attorno a 97.
+    E 100 è troppo: quando una stazione lo segna, agli aeroporti vicini se ne misurano in media 96-98 (dicembre 2026). Con il tetto lo scarto dagli aeroporti passa da +1,4 a +0,2 %. */
+export const TETTO = 97;
 /** Toglie i sensori rotti e le letture vecchie; calcola vapore e componenti del vento (m/s, verso est e verso nord). */
 export function pulisci(grezze, adesso, R, pres, esclusi = {}) {
   const st = [];
   for (const g of grezze) {
     const s = togli({ ...g }, esclusi[g.id]); s.eta = adesso != null && s.t != null ? (adesso - s.t) / 6e4 : 0; if (s.eta > 85 || s.eta < -25) continue;
     if (s.T != null && (s.T < -40 || s.T > 46)) s.T = null; if (s.T === 0 && !s.UR) s.T = null;
-    if (s.UR != null && (s.UR < 4 || s.UR > 101)) s.UR = null; if (s.UR > 100) s.UR = 100;
+    if (s.UR != null && (s.UR < 4 || s.UR > 101)) s.UR = null; if (s.UR > 100) s.UR = 100; s.letta = s.UR; if (s.UR > TETTO) s.UR = TETTO;
     if (s.W != null && (s.W < 0 || s.W > 230)) s.W = null; if (s.G != null && (s.G < 0 || s.G > 260 || (s.W != null && s.G < s.W * .8))) s.G = null;
     s.hd = R ? R.h(s.lat, s.lon) : s.z; if (Math.abs(s.hd - s.z) > 260) { s.scarto = `quota ${Math.round(s.z)} m, rilievo ${Math.round(s.hd)} m`; }
     s.conca = CONCHE.test(s.nome);

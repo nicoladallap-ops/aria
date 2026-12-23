@@ -1,7 +1,7 @@
 // Mette insieme i pezzi. Lo usano sia la pagina (in un processo a parte) sia i controlli su GitHub.
 import { Rilievo, Griglia, espandi } from './rilievo.js';
 import { leggiFile, quote, componi, colonna, aQuota, inPunto } from './sfondo.js';
-import { pulisci, ricorda } from './stazioni.js';
+import { pulisci, ricorda, TETTO } from './stazioni.js';
 import { fattore, misura } from './qualita.js';
 import { Percorsi, nelModello, pelle, pelleQ } from './analisi.js';
 import { Flusso } from './flusso.js';
@@ -30,7 +30,7 @@ export class Motore {
   istante(S, grezze, t, adesso = t) {
     let c; const st = pulisci(grezze, adesso, this.R, s => { c = colonna(S, s.lat, s.lon, c); return aQuota(c, s.z, 'p'); }, this.esclusi).filter(s => this.G.dentro(s.lat, s.lon, 1));
     // una lettura di mezz'ora fa si porta a adesso con il cambiamento che il modello vede nel frattempo; il vapore resta quello misurato
-    if (this.eta !== false && S.varT) for (const s of st) if (s.eta > 12 && s.T != null) { const d = Math.max(-2.5, Math.min(2.5, .6 * inPunto(S, S.varT, s.lat, s.lon) * s.eta / 60)); s.T = Math.round((s.T + d) * 10) / 10; if (s.q != null) { s.UR = Math.min(100, Math.round(umidita(s.T, s.q, s.p))); if (s.UR === 100) s.q = Math.min(s.q, vapore(s.T, 100, s.p)); } }
+    if (this.eta !== false && S.varT) for (const s of st) if (s.eta > 12 && s.T != null) { const d = Math.max(-2.5, Math.min(2.5, .6 * inPunto(S, S.varT, s.lat, s.lon) * s.eta / 60)); s.T = Math.round((s.T + d) * 10) / 10; if (s.q != null) { s.UR = Math.min(TETTO, Math.round(umidita(s.T, s.q, s.p))); if (s.UR === TETTO) s.q = Math.min(s.q, vapore(s.T, TETTO, s.p)); } }
     // anemometro di una cima fermo a zero sotto zero e nell'aria umida, mentre il modello ha vento: con ogni probabilità è ghiacciato
     if (this.ghiaccio !== false) for (const s of st) if (s.vento && s.W < .5 && !(s.G >= 1) && s.T < 0 && s.UR >= 85 && this.esposta(s)) { nelModello(S, s); if (Math.hypot(s.um, s.vm) >= 1.1) { s.vento = false; s.u = s.v = undefined; s.fermo = `0 invece di ${(3.6 * Math.hypot(s.um, s.vm)).toFixed(0)} km/h, a ${s.T.toFixed(0).replace('-', '−')} °C`; } }
     for (const s of st) { s.fat = fattore(s, this.rapporti); nelModello(S, s); s.zf = sporge(this.R.fredda(s.lat, s.lon), s.hd - s.hm); } if (this.misura !== false) misura(st); let sis = prepara(st, S, this.perc);
@@ -85,6 +85,6 @@ export class Motore {
   }
   sezione(E, linea, opz) { let c; const S = taglio(E, this.R, linea, { ...opz, suolo: (la, lo) => { c = colonna(E.S, la, lo, c); const h = this.R.h(la, lo); return [pelle(c, h), pelleQ(c, h), c.hs]; } }); S.linea = linea; S.capi = [linea[0], linea[linea.length - 1]].map(q => this.luoghi.nome(q[0], q[1])); S.fatti = fattiSezione(S, this.luoghi, i => this.sondaggio(E, S.lat[i], S.lon[i])); S.scala = scaleSezione(S); S.posti = this.posti(S); S.staz = this.stazioniVicine(E, S); return S; }
   posti(S) { const out = []; let ult = -99; const c = []; for (const p of this.luoghi.l) { if (p.t === 'a') continue; let m = 1e9, k = 0; for (let i = 0; i < S.nx; i += 2) { const d = dist(p.la, p.lo, S.lat[i], S.lon[i]); if (d < m) { m = d; k = i; } } const max = typeof p.t === 'number' ? 2.6 : 1.8; if (m < max) c.push({ n: p.n, i: k, t: typeof p.t === 'number' ? 'n' : p.t, z: p.z, peso: (typeof p.t === 'number' ? Math.log10(p.t) : 4.2) - m * .6 }); } c.sort((a, b) => b.peso - a.peso); for (const p of c) { if (out.some(q => Math.abs(q.i - p.i) < S.nx * .075) || out.length > 11) continue; out.push(p); } return out.sort((a, b) => a.i - b.i); }
-  stazioniVicine(E, S) { const out = []; for (const s of E.st) { if (s.scarto) continue; let m = 1e9, k = 0; for (let i = 0; i < S.nx; i += 2) { const d = dist(s.lat, s.lon, S.lat[i], S.lon[i]); if (d < m) { m = d; k = i; } } if (m < 3.5 && Math.abs(s.z - S.h[k]) < 260) out.push({ nome: s.nome, i: k, z: s.z, T: s.T, q: s.q, UR: s.UR, W: s.W, th: s.T != null && s.p ? virtuale(theta(s.T, s.p), s.q ?? 0) - 273.15 : null, d: m }); } return out.sort((a, b) => a.d - b.d).slice(0, 24); }
+  stazioniVicine(E, S) { const out = []; for (const s of E.st) { if (s.scarto) continue; let m = 1e9, k = 0; for (let i = 0; i < S.nx; i += 2) { const d = dist(s.lat, s.lon, S.lat[i], S.lon[i]); if (d < m) { m = d; k = i; } } if (m < 3.5 && Math.abs(s.z - S.h[k]) < 260) out.push({ nome: s.nome, i: k, z: s.z, T: s.T, q: s.q, UR: s.UR != null ? s.letta ?? s.UR : null, W: s.W, th: s.T != null && s.p ? virtuale(theta(s.T, s.p), s.q ?? 0) - 273.15 : null, d: m }); } return out.sort((a, b) => a.d - b.d).slice(0, 24); }
 }
 export { pulisci, ricorda, ventoA10, ventoFine, sonda, rms, prepara, correzioni, campi, umidita, vapore };
