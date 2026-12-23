@@ -5,6 +5,8 @@ export const vapore = (t, ur, p) => { const e = Math.min(ur, 100) / 100 * saturo
 export const umidita = (t, q, p) => 100 * q * p / (622 + 0.378 * q) / saturo(t);                       // %
 export const rugiada = (q, p) => { const l = Math.log(Math.max(1e-4, q) * p / (622 + 0.378 * q) / 6.112); return 243.5 * l / (17.67 - l); };
 export const pressioneStd = z => 1013.25 * Math.pow(1 - 2.25577e-5 * z, 5.25588);
+/** Bulbo umido: la temperatura a cui l'aria scende se la pioggia o la neve ci evaporano dentro fino a saturarla. */
+export function bulboUmido(t, ur, p) { const e = Math.min(ur, 100) / 100 * saturo(t); let w = t - (100 - Math.min(ur, 100)) / 100 * (4 + .25 * Math.max(0, t + 10)); for (let i = 0; i < 5; i++) { const s = saturo(w); w -= (s - e - 6.6e-4 * p * (t - w)) / (s * 4302.6 / (w + 243.5) ** 2 + 6.6e-4 * p); } return w; }
 export const theta = (t, p) => (t + 273.15) * Math.pow(1000 / p, K);                                   // K, temperatura a parità di pressione
 export const daTheta = (th, p) => th * Math.pow(p / 1000, K) - 273.15;
 export const virtuale = (th, q) => th * (1 + 0.000608 * q);                                            // tiene conto che l'aria umida è più leggera

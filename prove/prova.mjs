@@ -1,3 +1,4 @@
+import { bulboUmido, pressioneStd } from '../sito/js/fisica.js';
 import { muovi } from '../sito/js/fisica.js';
 import { allaQuota } from '../sito/js/dinamica.js';
 import { misura } from '../sito/js/qualita.js';
@@ -75,6 +76,7 @@ v(`${tot} numeri, tutti validi`, !brutti.length, [...new Set(brutti)].slice(0, 6
 // ---- colonna: valori a ogni quota e aria che scende o sale
 { const L = [{ z: 100, T: 10, td: 5, Tm: 10, ur: 70, u: 0, v: 0 }, { z: 300, T: 8, td: 1, Tm: 9, ur: 60, u: 2, v: -2 }], a = allaQuota(L, 200), m = muovi({ z: 2000, T: 0, td: -10 }, 100, 5000);
   v('colonna: a metà tra due livelli si legge la media', a.T === 9 && a.td === 3 && a.u === 1 && allaQuota(L, 0).T === 10); v('aria da 2000 a 100 m: +18,6 °C e molto più secca', Math.abs(m.suolo.T - 18.6) < .1 && m.suolo.ur > 12 && m.suolo.ur < 18, `${m.suolo.T.toFixed(1)} °C, ${m.suolo.ur.toFixed(0)} %`); v('la stessa aria, se sale, condensa circa 1200 m più su', m.cond >= 3100 && m.cond <= 3350 && m.su.at(-1)[1] === 5000, m.cond + ' m'); }
+v('bulbo umido: 1 °C e 88 % a 500 m fanno 0,3 °C; aria satura: uguale alla temperatura', Math.abs(bulboUmido(1, 88, pressioneStd(500)) - .3) < .1 && Math.abs(bulboUmido(-3, 100, 900) + 3) < .01, bulboUmido(1, 88, pressioneStd(500)).toFixed(2));
 // ---- tetto comune dell'umidità
 { const g = (id, UR) => ({ id, nome: id, uff: true, lat: 45.5, lon: 11, z: 50, T: 5, UR, W: 0, G: null, gr: null, P: 0, t: 0 }), [a, b, c] = pulisci([g('a', 100), g('b', 97), g('c', 80)], 0, null, () => 1010);
   v('umidità: 100 di ARPAV e 97 di una Davis valgono uguale, la lettura vera resta', a.UR === 97 && b.UR === 97 && a.q === b.q && a.letta === 100 && c.UR === 80); }
