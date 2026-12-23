@@ -1,4 +1,4 @@
-// Immagini a riquadri stese sul rilievo (satellite, zone fredde): una finestra fissa su tutto il territorio e due più fitte che seguono lo sguardo.
+// Immagini a riquadri stese sul rilievo (la mappa delle zone fredde): una finestra fissa su tutto il territorio e due più fitte che seguono lo sguardo.
 import * as T from '../fissi/three.js';
 const MX = lon => (lon + 180) / 360, MY = lat => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2, AREA = [MX(10.336), MY(47.119), MX(13.154), MY(44.74)];
 const vuota = () => { const t = new T.DataTexture(new Uint8Array(4), 1, 1, T.RGBAFormat, T.UnsignedByteType); t.needsUpdate = true; return t; };

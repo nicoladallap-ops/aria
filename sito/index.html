@@ -18,8 +18,11 @@
   <p id="aiuto" role="status" hidden></p>
   <fieldset id="quote"><legend>Quota</legend></fieldset>
   <div id="colori"><button id="nomecolore" aria-controls="livelli" title="Cambia colore"></button><select id="colore" hidden></select><select id="quota" aria-label="Quota"></select><div id="legenda" class="legenda"></div><p id="notazone">Teorica: notte serena e calma, rispetto alla campagna aperta.</p></div>
-  <p id="credito" hidden><a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> di <a href="https://eox.at" target="_blank" rel="noopener">EOX</a>, dati Copernicus Sentinel 2024 modificati</p>
+  <p id="credito"><a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a> | © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
   <div id="giro" role="group" aria-label="Punto di vista">
+    <div id="modo" class="gruppo" role="group" aria-label="Tipo di vista"><button data-modo="mappa" aria-pressed="false">Mappa</button><button data-modo="3d" aria-pressed="true">3D</button></div>
+    <button id="meno" class="zoom" aria-label="Allontana"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    <button id="piu" class="zoom" aria-label="Avvicina"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
     <button id="giras" aria-label="Ruota in senso antiorario"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 1 2.6 5.4M5 6.5V12h5.4"/></svg></button>
     <button id="bussola" aria-label="Nord in alto"><svg viewBox="0 0 64 64"><g id="ago"><circle cx="32" cy="32" r="29"/><path class="tacche" d="M32 3v0M61 32h-6M32 61v-6M3 32h6"/><path class="nord" d="M32 14l6.5 18h-13z"/><path class="sud" d="M32 50l6.5-18h-13z"/><text x="32" y="12.5">N</text></g></svg></button>
     <button id="girad" aria-label="Ruota in senso orario"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 0-2.6 5.4M19 6.5V12h-5.4"/></svg></button>

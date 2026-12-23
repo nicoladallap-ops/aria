@@ -9,6 +9,7 @@ import { pelle } from '../sito/js/analisi.js';
 import { moto, porta } from '../sito/js/moto.js';
 import { raffredda } from '../sito/js/dinamica.js';
 import { daSri, inByte, daByte } from '../sito/js/pioggia.js';
+import { MX, MY, LON, LAT, punti, combacia, zoomPer, distanzaPer, andamento } from '../sito/js/piana.js';
 import fs from 'fs';
 import * as F from '../sito/js/fisica.js';
 import { Griglia, KM_LAT, kmLon } from '../sito/js/rilievo.js';
@@ -95,4 +96,7 @@ v('zone fredde previste: notte serena e calma > ventosa > coperta', accesaA(0, 1
 v('radar: 20 nelle tessere sono 5 mm/h, 0 è asciutto', daSri(20) === 5 && daSri(0) === 0); v('precipitazione in un byte: errore sotto il 5 % a 2 mm/h', Math.abs(daByte(inByte(2)) - 2) < .1);
 { const nx = 281, ny = 318, f = (x0, y0) => Uint8Array.from({ length: nx * ny }, (_, k) => { const x = k % nx, y = (k - x) / nx; let s = 0; for (const [a, b, r] of [[90, 120, 14], [160, 200, 22], [210, 90, 10]]) s += 90 * Math.exp(-(((x - a - x0) ** 2 + (y - b - y0) ** 2) / (r * r))); return Math.min(255, s); }), m = moto(f(0, 0), f(8, -5), 20, nx, ny), p = porta(f(8, -5), m, 1 / 3, nx, ny), q = f(16, -10); let e = 0, z = 0; for (let k = 0; k < p.length; k++) { e += (p[k] - q[k]) ** 2; z += q[k] ** 2; }
   v('echi che si spostano: direzione e velocità ritrovate', Math.abs(m.u - 24) < 3 && Math.abs(m.v + 15) < 3, `${m.u.toFixed(1)}, ${m.v.toFixed(1)} celle all'ora invece di 24, -15`); v('echi portati avanti di 20 minuti al posto giusto', e / z < .03, (100 * e / z).toFixed(1) + ' % di scarto'); }
+// ---- vista dall'alto: la scena deve combaciare con la mappa stradale
+{ const kmLon0 = kmLon(45.95); let e = 0; for (const [w, h] of [[390, 780], [1280, 720], [1920, 1080]]) for (const z of [8, 9, 11, 14]) for (const [la, lo] of [[45.93, 11.6], [46.7, 10.9], [45.1, 12.4]]) { const s = punti(z), q = combacia({ x: MX(lo), y: MY(la), s }, h, kmLon0); for (const dx of [-w / 2, 0, w / 2]) for (const dy of [-h / 2, -h / 4, 0, h / 4, h / 2]) { const lon = LON(MX(lo) + dx / s), lat = LAT(MY(la) + dy / s); if (lat < 44.79 || lat > 47.09) continue; const X = (lon - q.lon) * kmLon0 * q.kx, Y = -((lat - q.lat) * KM_LAT * q.kz + q.su); e = Math.max(e, Math.hypot(X - dx, Y - dy)); } }
+  v('dall\'alto la scena combacia con la mappa entro 3 punti in ogni finestra', e < 3, e.toFixed(1) + ' punti'); v('ingrandimento della mappa e distanza della camera vanno e tornano', Math.abs(zoomPer(distanzaPer(11, 720, 46), 720, 46) - 11) < 1e-9); v('ingrandimento animato: stessa curva di Leaflet', Math.abs(andamento(.21875) - .5) < 1e-6 && andamento(0) === 0 && andamento(1) === 1); }
 console.log(`\n${ok} giuste, ${ko} sbagliate`); process.exit(ko ? 1 : 0);
