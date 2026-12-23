@@ -11,7 +11,7 @@ import { fondo } from './dinamica.js';
 import { colonna } from './sfondo.js';
 import { mappe, inUnPunto, inversione } from './temporali.js';
 import { alMare } from './pressione.js';
-import { cielo, inUnPunto as cieloQui } from './nubi.js';
+import { cielo, velatura, inUnPunto as cieloQui } from './nubi.js';
 import { leggiImmagine, applica } from './satellite.js';
 const DATI = new URL('../dati/', import.meta.url), FISSI = new URL('../fissi/', import.meta.url), DIRETTA = 'https://meteo4-proxy.paolo-pao71.workers.dev/';
 let M, quote = null, indice = null, E = null, E0 = null, serie = [], futuri = new Map(), quando = 0, memoria = [], scala = null, livelli = [], finestra = null, salvato = null, ultimoPunto = null, coda = Promise.resolve(), giro = 0, sposta = 0, neve = null, neveDa = 0, voluta = null, mm = null, mmDa = 0, tenute = 10; const radar = new Radar();          // tenute: ore di previsione già calcolate da tenere in memoria (35 MB l'una)
@@ -52,10 +52,10 @@ function esclusi() {
 }
 /** Quanto l'aria a 2 m è più fredda o più calda del primo livello del modello, quota del suo terreno, vapore a 2 m e al primo livello: serve per i colori al suolo. */
 function pelleModello(S) { const n = S.g.nx * S.g.ny, d = new Uint16Array(n * 4); for (let c = 0; c < n; c++) { d[c * 4] = mezzo(S.t2[c] - S.T[c * S.L]); d[c * 4 + 1] = mezzo(S.hs[c]); d[c * 4 + 2] = mezzo(vapore(S.td2[c], 100, S.p[c * S.L])); d[c * 4 + 3] = mezzo(S.q[c * S.L]); } return { nx: S.g.nx, ny: S.g.ny, d, r: [S.g.lon0 - S.g.dlon / 2, S.g.lat0 - S.g.dlat / 2, 1 / (S.g.nx * S.g.dlon), 1 / (S.g.ny * S.g.dlat)] }; }
-/** A che quota viaggiano le nubi alte, misurato nell'ultima ora: quota, vento e, per confronto, la quota che darebbe la sola temperatura. null se non ce ne sono o se il moto non si legge. */
+/** A che quota viaggiano le nubi alte, misurato nell'ultima ora: quota, cima, vento e, per confronto, la quota che darebbe la sola temperatura. null se non ce ne sono o se il moto non si legge. */
 function moto(p) {
   const l = salvato ? null : indice?.nubi?.riquadri; if (!l?.length || !E?.S.sat || E.t - l[l.length - 1][0] > 2 * 36e5) return null; let s = null; const v = p ? l.map(q => [q, Math.hypot((q[1] - p.lat) * 111.2, (q[2] - p.lon) * 77.4)]).filter(x => x[1] < 70).sort((a, b) => a[1] - b[1]).slice(0, 4).map(x => x[0]) : l; if (!v.length) return null;
-  const med = i => { const a = v.map(q => q[i]).sort((x, y) => x - y); return a[a.length >> 1]; }; s = { z: med(3), da: med(4), a: med(5), u: med(6), v: med(7), temp: med(8), T: med(9), n: v.length }; return s;
+  const med = i => { const a = v.map(q => q[i]).sort((x, y) => x - y); return a[a.length >> 1]; }; s = { z: med(3), da: med(4), a: med(5), u: med(6), v: med(7), temp: med(8), T: med(9), n: v.length }; const c = colonna(E.S, med(1), med(2)); s.cima = velatura(c.z, c.p, c.T, c.z.length, s.z)[1]; return s;
 }
 /** Manda alla pagina l'istante scelto (adesso, un'ora passata o una delle prossime). */
 function mostra() {

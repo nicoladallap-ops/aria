@@ -26,7 +26,7 @@ export class Nuvole {
   constructor(punto, leggero) {
     this.g = new T.Group(); this.g.visible = false; this.punto = punto; this.n = leggero ? 4 : 8; this.comuni = { uT: { value: 0 }, uVicino: { value: 1 }, uPx: { value: 1 }, uSale: { value: 1 }, uPal: { value: null }, uLim: { value: [0, 1] } };
     const m = (k, colore, velo = 0) => new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: V, fragmentShader: F, transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { ...this.comuni, uK: { value: k }, uColore: { value: colore }, uVelo: { value: velo }, uFogli: { value: velo ? .42 : leggero ? .62 : .46 } } });
-    this.bianche = Array.from({ length: this.n }, (_, k) => m(k / (this.n - 1), 0)); this.tinta = { base: m(0, 1), tetto: m(1, 1) }; this.veli = [m(.3, 0, 1)];
+    this.bianche = Array.from({ length: this.n }, (_, k) => m(k / (this.n - 1), 0)); this.tinta = { base: m(0, 1), tetto: m(1, 1) }; this.veli = [m(.5, 0, 1)];
   }
   mostra(m) {
     for (const o of [...this.g.children]) { this.g.remove(o); o.geometry.dispose(); } const { nx, ny } = m, { base, cima, nubi, basse, velo, veloB, veloC } = m.M, visto = velo?.some(v => v > 0), n = nx * ny, dx = 1 / (m.r[2] * nx), dy = 1 / (m.r[3] * ny), lon0 = m.r[0] + dx / 2, lat0 = m.r[1] + dy / 2;

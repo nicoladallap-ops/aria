@@ -18,21 +18,28 @@ export function strato(Z, R, P, n, h, tot, basse) {
   if (a < 0) return null; const base = Math.max(h, taglia(a, s)); let k = a; const via = Math.min(s, soglia(P[a])) - .03; while (k < n - 1 && R[k + 1] >= via) k++; return { base, cima: Math.max(base + 60, k < n - 1 ? taglia(k + 1, via) : Z[k]) };
 }
 /** Cima di una nube di cui il satellite ha misurato la temperatura t (°C): la quota dove la colonna è così fredda e l'aria è umida. Con un'inversione la stessa temperatura si trova a più quote, e a scegliere
-    è l'umidità: la cima sta sotto il coperchio. Cinque radiosondaggi del 23 dicembre 2026: entro 50 m con il profilo del pallone, 60-180 m troppo bassa con quello del modello (due casi); la sola temperatura sbagliava di 250-850 m in quattro casi su cinque. */
+    è l'umidità: la cima sta sotto il coperchio. Una nube può sembrare più fredda di com'è, se davanti passa una velatura sottile, ma non più calda: da quella parte si tollera meno. Cinque radiosondaggi del 23 dicembre 2026: entro 50 m con il profilo del pallone, 60-160 m troppo bassa con quello del modello (tre casi); la sola temperatura sbagliava di 250-850 m in quattro casi su cinque. */
 export function cimaDa(Z, T, R, n, h, t) {
-  const C = []; let m = 1e9, b = -1, k = 0; for (let z = h + 30; z <= Math.min(h + 5500, Z[n - 1]); z += 25) { while (k < n - 2 && Z[k + 1] <= z) k++; const f = fra((z - Z[k]) / (Z[k + 1] - Z[k]), 0, 1), c = ((T[k] + f * (T[k + 1] - T[k]) - t) / 1.2) ** 2 + (Math.max(0, .97 - R[k] - f * (R[k + 1] - R[k])) / .08) ** 2; C.push(c); if (c < m) { m = c; b = C.length - 1; } }
+  const C = []; let m = 1e9, b = -1, k = 0; for (let z = h + 30; z <= Math.min(h + 5500, Z[n - 1]); z += 25) { while (k < n - 2 && Z[k + 1] <= z) k++; const f = fra((z - Z[k]) / (Z[k + 1] - Z[k]), 0, 1), d = T[k] + f * (T[k + 1] - T[k]) - t, c = (d / (d > 0 ? 2 : 1.2)) ** 2 + (Math.max(0, .97 - R[k] - f * (R[k + 1] - R[k])) / .06) ** 2; C.push(c); if (c < m) { m = c; b = C.length - 1; } }
   if (b < 0) return null; while (b + 1 < C.length && C[b + 1] <= m + 1) b++; return h + 30 + 25 * b;
 }
 /** Fin dove, in metri sopra il suolo, vale la correzione delle stazioni: più in alto quelle dei versanti direbbero nubi che non ci sono. */
 const SOTTO = 200;
 /** Spessore dato alla nebbia che il satellite, di notte, non distingue dal suolo: è fredda quasi uguale. Il modello la vede, e in 19 casi su 251 agli aeroporti aveva quasi sempre ragione. */
 const SOTTILE = 150;
+/** Strato di una velatura che viaggia a quota z: [base, cima]. Le nubi alte seguono il vento medio dei 120 hPa sotto la loro cima (Folger e Weissmann 2014, confronto con il lidar del satellite CALIPSO): la quota trovata con il moto è il centro
+    di quello strato. La cima non passa il punto più freddo della colonna, la tropopausa. La sera del 23 dicembre 2026 lì la colonna era a −56/−59 °C, e un quarto delle caselle viste dal satellite era più freddo di −53/−62. */
+export function velatura(Z, P, T, n, z) {
+  let k = 0, f = -1; while (k < n - 2 && Z[k + 1] <= z) k++; for (let i = 0; i < n; i++) if (Z[i] > 6000 && (f < 0 || T[i] < T[f])) f = i;
+  const p = P[k] * (P[k + 1] / P[k]) ** ((z - Z[k]) / (Z[k + 1] - Z[k])), a = q => { let i = 0; while (i < n - 2 && P[i + 1] > q) i++; return Z[i] + Math.log(P[i] / q) / Math.log(P[i] / P[i + 1]) * (Z[i + 1] - Z[i]); };
+  return [a(p + 60), Math.max(z + 300, Math.min(a(Math.max(p - 60, P[n - 1])), f < 0 ? 1e9 : Z[f]))];
+}
 /** Tutto quello che si sa delle nubi sopra un punto. Z, R, P, T: quota, umidità, pressione, temperatura, dal basso in alto; h: suolo; c: campi dello sfondo in quel punto.
     Ritorna quanto cielo è coperto (tot, basse), gli strati dal basso in alto [[base, cima], ...], velo = strato delle nubi alte viste dal satellite, sottile = nebbia che il satellite non vede. */
 export function nuvole(Z, R, P, T, n, h, c) {
   let tot = c.nubi ?? 0, basse = c.nubiBasse ?? 0, sottile = false, s = null, velo = null; const sat = c.pAlte > .3;
   if (c.pAlte != null && basse < 50 && c.basseMod >= 50 && c.libero > .3 && c.notte && h < 1000) { const f = strato(Z, R, P, n, h, c.basseMod, c.basseMod); if (f && f.base - h <= 60 && f.cima - h < 450) { sottile = true; basse = c.basseMod; tot = Math.max(tot, basse); s = { base: f.base, cima: Math.min(f.cima, f.base + SOTTILE) }; } }
-  if (sat && c.alte >= 40 && c.zAlte > 0) { let k = 0; while (k < n - 1 && Z[k + 1] <= c.zAlte) k++; let a = k, b = k; while (a > 0 && R[a - 1] >= .85 && c.zAlte - Z[a - 1] < 1500) a--; while (b < n - 1 && R[b + 1] >= .85 && Z[b + 1] - c.zAlte < 1500) b++; velo = [Math.min(c.zAlte - 300, Z[a]), Math.max(c.zAlte + 300, Z[b])]; }
+  if (sat && c.alte >= 40 && c.zAlte > 0) velo = velatura(Z, P, T, n, c.zAlte);
   // sotto le velature viste dal satellite conta solo quello che resta: nubi basse, o medie che il modello vede davvero
   const media = velo ? (1 - (1 - (c.nubiMod ?? 0) / 100) / Math.max(.02, 1 - (c.basseMod ?? 0) / 100)) * 100 : tot; if (!s && (basse >= 50 || (!velo && tot >= 50))) s = strato(Z, R, P, n, h, tot, basse);
   if (s && !velo && basse < 50 && sat && s.base >= ALTE && c.alte < 30) s = null;
@@ -47,7 +54,7 @@ export function cielo(A, S) {
   for (let k = 0; k < n; k++) { const i = k % nx, j = (k - i) / nx, h = g.hs[k]; c = colonna(S, g.lat0 + j * g.dlat, g.lon0 + i * g.dlon, c); nubi[k] = c.nubi ?? NaN; basse[k] = c.nubiBasse ?? NaN; if (!(c.nubi >= 50) && !(c.basseMod >= 50) && !(c.alte >= 40)) continue; let m = 0;
     for (let l = g.k0[k]; l < nz && g.zc[l] < 4300; l++) { const q = k * nz + l, z = g.zc[l]; if (z < h + 8) continue; const p = aQuota(c, z, 'p'), t = aQuota(c, z, 'T'), r = umida(t, aQuota(c, z, 'q'), p), w = Math.exp(-(((z - h) / SOTTO) ** 2)); Z[m] = z; P[m] = p; T[m] = t + w * (A.T[q] - t); R[m++] = w > .02 ? r + w * (umida(A.T[q], A.q[q], p) - r) : r; }
     for (let l = 0; l < c.z.length; l++) if (c.z[l] > 4300) { Z[m] = c.z[l]; P[m] = c.p[l]; T[m] = c.T[l]; R[m++] = umida(c.T[l], c.q[l], c.p[l]); }
-    const v = nuvole(Z, R, P, T, m, h, c), s = v.strati[0], a = v.strati[v.strati.length - 1]; nubi[k] = v.tot; basse[k] = v.basse; if (v.velo) { velo[k] = c.alte; veloB[k] = c.zAlte - 300; veloC[k] = c.zAlte + 300; uN[k] = aQuota(c, c.zAlte, 'u'); vN[k] = aQuota(c, c.zAlte, 'v'); } if (a) tetto[k] = v.velo ? c.zAlte : a[1]; if (s) { base[k] = s[0]; cima[k] = s[1]; } }
+    const v = nuvole(Z, R, P, T, m, h, c), s = v.strati[0], a = v.strati[v.strati.length - 1]; nubi[k] = v.tot; basse[k] = v.basse; if (v.velo) { velo[k] = c.alte; [veloB[k], veloC[k]] = v.velo; uN[k] = aQuota(c, c.zAlte, 'u'); vN[k] = aQuota(c, c.zAlte, 'v'); } if (a) tetto[k] = a[1]; if (s) { base[k] = s[0]; cima[k] = s[1]; } }
   return { nubi, basse, base, cima, tetto, velo, veloB, veloC, uN, vN };
 }
 /** Tutti gli strati di nube, dal basso in alto: [[base, cima], ...]. */
