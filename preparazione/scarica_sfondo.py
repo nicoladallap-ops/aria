@@ -13,8 +13,8 @@ import requests
 BASE = "https://opendata.dwd.de/weather/nwp/v1/m"
 USCITA = Path(__file__).resolve().parent.parent / "sito" / "dati" / "sfondo"
 G = {"lon0": 10.32, "dlon": 0.03, "nx": 96, "lat0": 44.72, "dlat": 0.02, "ny": 122}      # griglia regolare, da sud a nord
-QUOTE = [10, 36, 76, 126, 185, 250, 322, 402, 490, 586, 688, 798, 915, 1040, 1170, 1310, 1600, 1900, 2250, 2650, 3100, 3700, 4400, 5200, 6100, 7100, 8100, 9200, 10400, 11800]
-PASSO_ALTO = 3                       # sopra i 4000 m bastano un punto ogni tre
+QUOTE = [10, 36, 76, 126, 185, 250, 322, 402, 490, 586, 688, 798, 915, 1040, 1170, 1310, 1600, 1900, 2250, 2650, 3100, 3700, 4400, 5200, 6100, 7100, 8100, 9200, 10400, 11800, 13400, 15200]
+PASSO_ALTO = 3                       # sopra i 4000 m bastano un punto ogni tre; fino a 15 km perché i temporali estivi arrivano lì
 SUPERFICIE = ["T_2M", "TD_2M", "U_10M", "V_10M", "PS", "CLCT", "CLCL"]
 sess = requests.Session(); sess.headers["User-Agent"] = "aria-3d (uso personale, un giro all'ora)"
 sess.mount("https://", requests.adapters.HTTPAdapter(pool_connections=16, pool_maxsize=16))
@@ -111,7 +111,7 @@ def scrivi(file, testata, campi):
 
 def quote_livelli(modello, corsa, gr, cartella):
     """Quote dei livelli scelti (m) sulla griglia regolare; si calcolano una volta e si tengono."""
-    f, npz = USCITA / f"quote_{modello}.bin", cartella / f"quote_{modello}.npz"
+    f, npz = USCITA / f"quote_{modello}_{len(QUOTE)}.bin", cartella / f"quote_{modello}.npz"          # il numero di livelli nel nome: chi ha la pagina aperta si accorge che sono cambiati
     if npz.exists() and f.exists():
         d = np.load(npz); return list(map(int, d["liv"])), d["z"]
     with ThreadPoolExecutor(12) as ex: hhl = np.array(list(ex.map(lambda k: grib(prendi(url(modello, "HHL", corsa, 0, k)))[gr.idx], range(1, 67))))
