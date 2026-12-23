@@ -14,7 +14,8 @@ E0, E1, N0, N1 = [int(v) for v in os.environ.get("ZONA10", "600000,822000,495500
 clip = lambda x, a=0., b=1.: np.clip(x, a, b)
 B = np.load("studio/base10.npz"); u = lambda k, s, o=0.: B[k].astype(np.float32) * s + o
 BASE = {"Z": u("Z", .1, -16), "C": u("C", .05, -12), "Q": u("Q", .01, -1.5), "Vn": u("Vn", 1 / 250), "bosco": u("bosco", 1 / 250), "costr": u("costr", 1 / 250), "acqua": u("acqua", 1 / 250)}
-def dabase(k, lat, lon): return cv2.remap(BASE[k], ((lon - B["lon0"]) / B["dlon"]).astype(np.float32), ((B["lat0"] - lat) / B["dlat"]).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+b0 = {k: float(B[k]) for k in ("lon0", "dlon", "lat0", "dlat")}
+def dabase(k, lat, lon): return cv2.remap(BASE[k], ((lon - b0["lon0"]) / b0["dlon"]).astype(np.float32), ((b0["lat0"] - lat) / b0["dlat"]).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 def terreno():
     h = urllib.request.urlopen("https://tinitaly.pi.ingv.it/Download_Area1_1.html", timeout=60).read().decode("latin1"); nomi = sorted(set(re.findall(r"data_1\.1/([ew]\d{5}_s10)/", h))); vuoi = []
