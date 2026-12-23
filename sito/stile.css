@@ -80,7 +80,7 @@ table{border-collapse:collapse;width:100%;font:500 14.5px/1.3 var(--stretto);fon
 
 @container scena (max-height:470px){#quote{display:none}#quota{display:block}}
 
-@container scena (max-width:1180px){#stato span:last-child:not(:first-child){display:none}}@container scena (max-width:1010px) and (min-width:721px){#scena.conscheda #giro{bottom:86px}#stato:not(.errore){display:none}#tempo{width:min(470px,calc(100% - 300px))}}
+@container scena (max-width:920px) and (min-width:721px){#notazone{max-width:160px}}@container scena (max-width:800px) and (min-width:721px){#scena.zone #giro{bottom:86px}}@container scena (max-width:1180px){#stato span:last-child:not(:first-child){display:none}}@container scena (max-width:1010px) and (min-width:721px){#scena.conscheda #giro{bottom:86px}#stato:not(.errore){display:none}#tempo{width:min(470px,calc(100% - 300px))}}
 @media(max-width:1000px){.riga{flex-wrap:wrap;gap:6px 12px}.riga h2{flex:1 1 60%}.riga .legenda{order:1}.riga .chiudi{order:2}.riga select{order:3}.riga .gruppo{order:4;margin-left:auto}}
 
 /* telefono */

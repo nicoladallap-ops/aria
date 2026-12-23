@@ -37,9 +37,11 @@ export class Piana {
   }
   /** Dov'è la mappa adesso: centro in Mercatore e scala. Durante l'ingrandimento animato fa la stessa strada dei riquadri. */
   stato(t) {
-    const q = this.m.getCenter(), o = { x: MX(q.lng), y: MY(q.lat), s: punti(this.m.getZoom()) }, a = this.salto; if (a) { const e = a.da ? andamento((t - a.t0) / 250) : 1; if (e >= 1) this.salto = null; else { o.s = (1 - e) * a.da.s + e * a.a.s; for (const k of ['x', 'y']) o[k] = ((1 - e) * a.da[k] * a.da.s + e * a.a[k] * a.a.s) / o.s; } }
+    const q = this.m.getCenter(), o = { x: MX(q.lng), y: MY(q.lat), s: punti(this.m.getZoom()) }, a = this.salto; if (a) { const n = this.corsa(), e = a.da ? andamento((n ? n.currentTime ?? 0 : t - a.t0 - 16) / 250) : 1; if (e >= 1) this.salto = null; else { o.s = (1 - e) * a.da.s + e * a.a.s; for (const k of ['x', 'y']) o[k] = ((1 - e) * a.da[k] * a.da.s + e * a.a[k] * a.a.s) / o.s; } }
     return this.ultimo = o;
   }
+  /** L'animazione vera dei riquadri: parte un fotogramma dopo il comando, quindi il tempo si legge da lì. */
+  corsa() { for (const c of this.c.querySelectorAll('.leaflet-tile-container')) { const n = c.getAnimations?.().find(n => n.transitionProperty === 'transform'); if (n) return n; } return null; }
   /** Punto della mappa sotto un punto dello schermo. */
   qui(x, y) { const q = this.m.containerPointToLatLng([x, y]); return { lat: q.lat, lon: q.lng }; }
   zoom() { return this.m.getZoom(); }
