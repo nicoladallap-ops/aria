@@ -2,7 +2,9 @@
 
 Per ogni ora valida scrive sito/dati/sfondo/AAAAMMGGhh.bin; una volta sola scrive sito/dati/sfondo/quote_<modello>.bin
 con le quote dei livelli. Formato: gzip( lunghezza testata (uint32) + testata JSON + byte dei campi ).
-Ogni campo e' in 8 bit con scala propria: errore massimo circa 0,05 °C, 0,02 g/kg, 0,1 m/s."""
+Ogni campo e' in 8 bit con scala propria: errore massimo circa 0,05 °C, 0,02 g/kg, 0,1 m/s.
+La pressione al suolo cambia di 300 hPa tra pianura e cime: in 8 bit perderebbe piu' di mezzo hPa. Si scrive ridotta al mare con
+l'atmosfera standard (PSR), e l'errore scende sotto 0,1 hPa; la pagina la riporta alla quota del suolo con la stessa formula."""
 import gzip, json, os, re, struct, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -113,12 +115,12 @@ def quote_livelli(modello, corsa, gr, cartella):
     """Quote dei livelli scelti (m) sulla griglia regolare; si calcolano una volta e si tengono."""
     f, npz = USCITA / f"quote_{modello}_{len(QUOTE)}.bin", cartella / f"quote_{modello}.npz"          # il numero di livelli nel nome: chi ha la pagina aperta si accorge che sono cambiati
     if npz.exists() and f.exists():
-        d = np.load(npz); return list(map(int, d["liv"])), d["z"]
+        d = np.load(npz); gr.suolo = np.round(d["zs"]); return list(map(int, d["liv"])), d["z"]
     with ThreadPoolExecutor(12) as ex: hhl = np.array(list(ex.map(lambda k: grib(prendi(url(modello, "HHL", corsa, 0, k)))[gr.idx], range(1, 67))))
     zf = (hhl[:-1] + hhl[1:]) / 2; suolo = hhl[-1]; piana = np.argsort(suolo)[: max(50, suolo.size // 50)]
     liv = scegli_livelli(np.median(zf[:, piana] - suolo[piana], axis=1))
     reg = lambda v: (v[gr.vert] * gr.pesi).sum(1).reshape(G["ny"], G["nx"])
-    zs = reg(suolo); z = np.array([reg(zf[k - 1]) for k in liv]); np.savez_compressed(npz, liv=liv, z=z, zs=zs)
+    zs = reg(suolo); gr.suolo = np.round(zs); z = np.array([reg(zf[k - 1]) for k in liv]); np.savez_compressed(npz, liv=liv, z=z, zs=zs)
     # ogni livello segue il terreno: basta salvare l'altezza sul suolo con la sua scala, il suolo a 16 bit in due meta'
     h = np.round(zs).astype(np.int32) + 100
     scrivi(f, {"tipo": "quote", "modello": modello, "griglia": G, "livelli": liv, "passo_alto": PASSO_ALTO},
@@ -142,7 +144,7 @@ def una_ora(modello, corsa, passo, gr, liv, z):
         if v is None: continue
         if p in ("T", "T_2M", "TD_2M"): v = v - 273.15
         elif p == "QV": v = 1000 * np.clip(v, 0, None)
-        elif p == "PS": v = v / 100
+        elif p == "PS": p, v = "PSR", v / 100 / (1 - 2.25577e-5 * gr.suolo) ** 5.25588
         if k is not None and k not in bassi: v = v[::PASSO_ALTO, ::PASSO_ALTO]
         campi.append((p, -1 if k is None else k, v, p == "W"))
     nome = USCITA / f"{valida:%Y%m%d%H}.bin"
@@ -179,8 +181,8 @@ def lontane(adesso, gr, liv, z, cartella, ogni=3, fino=26):
 
 def principale(ore_avanti=4, ore_tenute=6):
     adesso = datetime.now(timezone.utc); cartella = Path(os.environ.get("ARIA_CACHE", USCITA.parent.parent.parent / "cache")); USCITA.mkdir(parents=True, exist_ok=True)
-    # file scritti con un altro elenco di livelli: non si possono mescolare, si ricomincia
-    formato, segno_f = f"{len(QUOTE)} livelli", cartella / "formato.txt"
+    # file scritti con un altro elenco di livelli o di campi: non si possono mescolare, si ricomincia
+    formato, segno_f = f"{len(QUOTE)} livelli, pressione ridotta", cartella / "formato.txt"
     if not segno_f.exists() or segno_f.read_text() != formato:
         for f in [*USCITA.glob("*.bin"), *cartella.glob("quote_*.npz"), *cartella.glob("ultima_corsa.txt")]: f.unlink()
         cartella.mkdir(parents=True, exist_ok=True); segno_f.write_text(formato)

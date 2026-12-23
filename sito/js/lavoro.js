@@ -10,6 +10,8 @@ import { Miscela, RIENTRO } from './miscela.js';
 import { fondo } from './dinamica.js';
 import { colonna } from './sfondo.js';
 import { mappe, inUnPunto } from './temporali.js';
+import { alMare } from './pressione.js';
+import { cielo, inUnPunto as cieloQui } from './nubi.js';
 const DATI = new URL('../dati/', import.meta.url), FISSI = new URL('../fissi/', import.meta.url), DIRETTA = 'https://meteo4-proxy.paolo-pao71.workers.dev/';
 let M, quote = null, indice = null, E = null, E0 = null, serie = [], futuri = new Map(), quando = 0, memoria = [], scala = null, livelli = [], finestra = null, salvato = null, ultimoPunto = null, coda = Promise.resolve(), giro = 0, sposta = 0, neve = null, neveDa = 0, voluta = null, mm = null, mmDa = 0, tenute = 10; const radar = new Radar();          // tenute: ore di previsione già calcolate da tenere in memoria (35 MB l'una)
 const adesso = () => Date.now() + sposta;            // lo spostamento serve solo alle prove
@@ -20,7 +22,7 @@ async function avvia() {
   stato('Carico il rilievo'); const [t, m, f] = await Promise.all([scarica(new URL('terreno.bin', FISSI)).then(r => r.arrayBuffer()), scarica(new URL('luoghi.json', FISSI)).then(r => r.json()), scarica(new URL('fredde.bin', FISSI)).then(r => r.arrayBuffer())]); M = await Motore.crea(t, m, f);
   stato('Carico il modello'); await leggiIndice(); await leggiQuote();
 }
-async function leggiIndice() { const prima = indice?.corse; indice = await (await scarica(new URL(`indice.json?${Math.floor(Date.now() / 6e4)}`, DATI), 20000, 'no-store')).json(); if (M) { M.esclusi = indice.esclusi || {}; M.rapporti = indice.rapporti || {}; for (const k of [...M.file.keys()]) if (prima?.[k] !== indice.corse?.[k]) M.file.delete(k); } }          // un'ora rifatta con una corsa più nuova si rilegge
+async function leggiIndice() { const prima = indice?.corse; indice = await (await scarica(new URL(`indice.json?${Math.floor(Date.now() / 6e4)}`, DATI), 20000, 'no-store')).json(); if (M) { M.esclusi = indice.esclusi || {}; M.rapporti = indice.rapporti || {}; M.fissi = indice.barometri || {}; for (const k of [...M.file.keys()]) if (prima?.[k] !== indice.corse?.[k]) M.file.delete(k); } }          // un'ora rifatta con una corsa più nuova si rilegge
 /** Quote dei livelli del modello: si rileggono solo se cambiano. */
 async function leggiQuote() { if (quote === indice.quote) return; await M.quote(await (await scarica(new URL(indice.quote, DATI))).arrayBuffer()); quote = indice.quote; }
 /** Stazioni di Meteotrentino che Meteo4 non ha: le raccoglie GitHub ogni quarto d'ora. */
@@ -50,9 +52,9 @@ function mostra() {
   mandaCampi('regione', E.reg, { t: E.t, t0: E0.t, quando, viva: E0.viva, corsa: E.S.corsa, modello: E.S.modello, stazioni: st, esclusi: esclusi(), errori: M.errori(E0), accese: E.F, cambi: quando ? [] : M.cambi(E0, E0.storia), modelli: indice?.modelli || null, miscela: !!mm?.copre(E.t), pelle: pelleModello(E.S) });
   if (finestra) dettaglio(finestra); strati(E); const e = E; accoda(() => temporali(e));
 }
-/** Zero termico e grandezze per i temporali: si calcolano dopo, così la mappa non aspetta. Restano insieme all'ora a cui valgono. */
+/** Pressione, nubi, zero termico e grandezze per i temporali: si calcolano dopo, così la mappa non aspetta. Restano insieme all'ora a cui valgono. */
 function temporali(e) {
-  if (e !== E) return; e.mp ??= mappe(e.reg, e.S);
+  if (e !== E) return; if (!e.mp) { e.mp = mappe(e.reg, e.S); Object.assign(e.mp.M, cielo(e.reg, e.S), { p: alMare(e.S, M.G, e.baro, e.rif, e.fP) }); }
   manda({ tipo: 'temporali', ...e.mp, quando });
 }
 /** Precipitazioni e quota neve all'ora mostrata: radar per adesso e per il passato, modelli per dopo. */
@@ -92,11 +94,16 @@ function passato() {
   return una(0);
 }
 function dettaglio(f) { finestra = f; if (!E) return; const A = M.dettaglio(E, f.lat, f.lon); mandaCampi('dettaglio', A); }
-function punto(p) { ultimoPunto = p; const r = M.punto(E, E === E0 ? serie : [...serie, { t: E0.t, reg: E0.reg }, ...[...futuri.values()].filter(f => f !== E)], p.lat, p.lon, p.quota); r.L = r.L.map(l => ({ z: l.z, T: l.T, td: l.td, Tm: l.Tm, u: l.u, v: l.v, ur: l.ur, conta: l.conta, q: l.q, p: l.p })); if (r.stazione) r.stazione = (({ nome, d, T, UR, W, gr, vento, P }) => ({ nome, d, T, UR, W, gr, vento, P }))(r.stazione); r.neve = neve?.quota(E.t, p.lat, p.lon) ?? null; r.fascia = neve?.fascia(E.t, p.lat, p.lon) ?? 150; r.mm = E.pioggia && E.pioggia.tipo !== 'modelli' ? radar.mm(E.pioggia, p.lat, p.lon) : neve?.mm(E.t, p.lat, p.lon) ?? null; r.dopo = dopo(p);
+function punto(p) { ultimoPunto = p; const r = M.punto(E, E === E0 ? serie : [...serie, { t: E0.t, reg: E0.reg }, ...[...futuri.values()].filter(f => f !== E)], p.lat, p.lon, p.quota); r.L = r.L.map(l => ({ z: l.z, T: l.T, td: l.td, Tm: l.Tm, u: l.u, v: l.v, ur: l.ur, conta: l.conta, q: l.q, p: l.p, qm: l.qm })); if (r.stazione) r.stazione = (({ nome, d, T, UR, W, gr, vento, P }) => ({ nome, d, T, UR, W, gr, vento, P }))(r.stazione); r.neve = neve?.quota(E.t, p.lat, p.lon) ?? null; r.fascia = neve?.fascia(E.t, p.lat, p.lon) ?? 150; r.mm = E.pioggia && E.pioggia.tipo !== 'modelli' ? radar.mm(E.pioggia, p.lat, p.lon) : neve?.mm(E.t, p.lat, p.lon) ?? null; r.dopo = dopo(p);
   for (const l of r.L) { const g = .72 + .28 * Math.min(1, (l.z - r.h - 10) / 60); if (g >= 1) break; l.u *= g; l.v *= g; }
-  if (E !== E0 && quando > 0 && r.quota == null) { const f = dueMetri(p); if (f && mm.copre(E.t)) { const v = r.fatti.valori, T = f(E.t), d = T - v.T; for (const l of r.L) { const g = d * Math.exp((r.h + 10 - l.z) / 45); if (Math.abs(g) < .02) break; l.ur = Math.min(100, l.ur * saturo(l.T) / saturo(l.T + g)); l.T += g; l.td = Math.min(l.td, l.T); } v.ur = Math.min(100, v.ur * saturo(v.T) / saturo(T)); v.T = T; v.th += d; } }          // lo stesso numero del grafico
-  for (const l of r.L) l.q = vapore(l.td, 100, l.p); r.temporali = inUnPunto(r.L, r.h, colonna(E.S, p.lat, p.lon));
+  if (E !== E0 && quando > 0 && r.quota == null) { const f = dueMetri(p); if (f && mm.copre(E.t)) { const v = r.fatti.valori, T = f(E.t), d = T - v.T; for (const l of r.L) { const g = d * Math.exp((r.h + 10 - l.z) / 45); if (Math.abs(g) < .02) break; l.ur = Math.min(100, l.ur * saturo(l.T) / saturo(l.T + g)); l.T += g; l.td = Math.min(l.td, l.T); } v.ur = Math.min(100, v.ur * saturo(v.T) / saturo(T)); v.T = T; v.td = Math.min(v.td, T); v.th += d; } }          // lo stesso numero del grafico
+  for (const l of r.L) l.q = vapore(l.td, 100, l.p); const cm = colonna(E.S, p.lat, p.lon); r.temporali = inUnPunto(r.L, r.h, cm); r.cielo = cieloQui(r.L, r.h, cm); r.pressione = barometro(p, r.quota == null ? r.h : r.z);
   manda({ tipo: 'punto', ...r, quando }); }
+/** Pressione alla quota z, al livello del mare, e di quanto è cambiata nelle ultime ore (3 se si può). */
+function barometro(p, z) {
+  const o = M.pressione(E, p.lat, p.lon, z), manca = e => Math.abs((E.t - e.t) / 36e5 - 3), e = [E0, ...serie.map(s => s.e), ...futuri.values()].filter(e => e && manca(e) < 1.6).sort((a, b) => manca(a) - manca(b))[0];
+  return e ? { ...o, tende: o.qui - M.pressione(e, p.lat, p.lon, z).qui, ore: Math.round((E.t - e.t) / 36e5) } : o;
+}
 /** Temperatura a 2 m nelle ore dopo: miscela dei modelli, più lo scarto di adesso che svanisce, più le zone fredde. È la formula provata alle stazioni. */
 function dueMetri(p) {
   if (salvato || !mm?.copre(E0.t)) return null; const h0 = M.R.h(p.lat, p.lon), L = M.sondaggio(E0, p.lat, p.lon), modelli = t => mm.punto('T', t, p.lat, p.lon) + .0055 * (mm.dentro(E0.S.hs, p.lat, p.lon) - h0), hs = mm.dentro(E0.S.hs, p.lat, p.lon), f0 = fondo(E0.F, M.R, p.lat, p.lon, hs);
@@ -108,8 +115,8 @@ function dopo(p) {
   for (let k = 0; k <= 24; k++) { const t = ora0 + k * 36e5; const hr = Math.round((t - E0.t) / 36e5), vicino = hr >= 1 && hr <= 3 && E0.radar ? dopoRadar(hr) : null; o.push({ t, mm: (vicino ? radar.mm(vicino, p.lat, p.lon) : neve?.mm(t, p.lat, p.lon)) ?? null, lim: neve?.quota(t, p.lat, p.lon) ?? null, mezza: neve?.fascia(t, p.lat, p.lon) ?? 150, T: agg && mm.copre(t) ? agg(t) : null }); } return o.some(x => x.mm != null || x.T != null) ? o : null;
 }
 function sezione(s) { const S = M.sezione(E, s.linea, { nx: s.nx || 260, zmax: s.zmax, nk: s.nk || 90 }); manda({ tipo: 'sezione', ...S, t: E.t }); }
-async function salva() { const E = E0, k = new Set(); for (const d of [-3, -2, -1, 0, 1, 2, 3]) for (const e of [0, 1]) k.add(chiaveOra(Math.floor(E.t / 36e5 - d + e) * 36e5)); const sf = {}; for (const x of k) if (salvato ? salvato.sfondi[x] : indice.sfondi.includes(x)) sf[x] = await byteSfondo(x); sf.quote = salvato ? salvato.sfondi.quote.slice(0) : await (await scarica(new URL(indice.quote, DATI))).arrayBuffer(); manda({ tipo: 'salvato', dati: { tipo: 'aria3d', versione: 2, t: E.t, stazioni: E.st.map(({ id, nome, uff, lat, lon, z, T, UR, PR, W, G, gr, P, t }) => ({ id, nome, uff, lat, lon, z, T, UR, PR, W, G, gr, P, t })), passate: serie.map(s => ({ k: s.chi, t: s.t, g: s.g })), memoria, esclusi: M.esclusi, rapporti: M.rapporti }, sfondi: sf }); }
-async function apri(d) { await M.quote(d.sfondi.quote.slice(0)); quote = null; salvato = { sfondi: d.sfondi, passate: d.passate || [] }; giro++; serie = []; quando = 0; M.file.clear(); M.esclusi = d.esclusi || {}; M.rapporti = d.rapporti || {}; const S = await M.sfondo(d.t, byteSfondo, ore_(d.sfondi)); if (!S) { stato('Nel file manca il modello.', 'errore'); return; } await calcola(S, d.stazioni, d.t, 'salvato', d.memoria || []); ore(); stato('Momento salvato', 'fermo'); accoda(passato); }
+async function salva() { const E = E0, k = new Set(); for (const d of [-3, -2, -1, 0, 1, 2, 3]) for (const e of [0, 1]) k.add(chiaveOra(Math.floor(E.t / 36e5 - d + e) * 36e5)); const sf = {}; for (const x of k) if (salvato ? salvato.sfondi[x] : indice.sfondi.includes(x)) sf[x] = await byteSfondo(x); sf.quote = salvato ? salvato.sfondi.quote.slice(0) : await (await scarica(new URL(indice.quote, DATI))).arrayBuffer(); manda({ tipo: 'salvato', dati: { tipo: 'aria3d', versione: 2, t: E.t, stazioni: E.st.map(({ id, nome, uff, lat, lon, z, T, UR, PR, W, G, gr, P, t }) => ({ id, nome, uff, lat, lon, z, T, UR, PR, W, G, gr, P, t })), passate: serie.map(s => ({ k: s.chi, t: s.t, g: s.g })), memoria, esclusi: M.esclusi, rapporti: M.rapporti, barometri: M.fissi }, sfondi: sf }); }
+async function apri(d) { await M.quote(d.sfondi.quote.slice(0)); quote = null; salvato = { sfondi: d.sfondi, passate: d.passate || [] }; giro++; serie = []; quando = 0; M.file.clear(); M.esclusi = d.esclusi || {}; M.rapporti = d.rapporti || {}; M.fissi = d.barometri || {}; const S = await M.sfondo(d.t, byteSfondo, ore_(d.sfondi)); if (!S) { stato('Nel file manca il modello.', 'errore'); return; } await calcola(S, d.stazioni, d.t, 'salvato', d.memoria || []); ore(); stato('Momento salvato', 'fermo'); accoda(passato); }
 const FARE = { avvia: async m => { memoria = m.memoria || []; sposta = m.sposta || 0; livelli = m.livelli || []; if (m.leggero) tenute = 3; await avvia(); if (m.finestra) finestra = m.finestra; await aggiorna(); }, aggiorna: async () => { if (!M) await avvia(); M.file.clear(); await aggiorna(); }, dettaglio: m => dettaglio({ lat: m.lat, lon: m.lon }), punto: m => E && punto(m), via: () => { ultimoPunto = null; }, sezione: m => E && sezione(m), salva: () => E0 && salva(), vai: m => vai(m.h), apri: m => apri(m.dati) };
 function accoda(f) { coda = coda.then(f).catch(e => { console.error(e); stato(E ? 'Non riesco ad aggiornare, riprovo tra poco' : 'Non riesco a leggere i dati, riprovo tra poco', 'errore'); manda({ tipo: 'inciampo', testo: String(e && e.message || e) }); }); }
 onmessage = ({ data: m }) => { if (m.fai === 'vai') voluta = m.h; if (FARE[m.fai]) accoda(() => FARE[m.fai](m)); };

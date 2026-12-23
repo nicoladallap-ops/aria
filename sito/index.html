@@ -17,7 +17,7 @@
   <div id="tempo" role="group" aria-label="Ora mostrata"><button id="adesso">Adesso</button><button id="scorri" aria-pressed="false" aria-label="Fai scorrere le ore" title="Fai scorrere le ore"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="va" d="M7 4.5v15l12.5-7.5z"/><path class="sta" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button><div id="linea"><input id="ore" type="range" min="-3" max="24" step="1" value="0" aria-label="Ore da adesso"><div id="tacche" aria-hidden="true"></div></div><output id="quando" for="ore"></output></div>
   <p id="aiuto" role="status" hidden></p>
   <fieldset id="quote"><legend>Quota</legend></fieldset>
-  <div id="colori"><button id="nomecolore" aria-controls="livelli" title="Cambia colore"></button><select id="colore" hidden></select><select id="quota" aria-label="Quota"></select><div id="legenda" class="legenda"></div><p id="notazone"></p></div>
+  <div id="colori"><button id="nomecolore" aria-controls="livelli" title="Cambia colore"></button><span id="infocolore"></span><select id="colore" hidden></select><select id="quota" aria-label="Quota"></select><div id="legenda" class="legenda"></div><p id="notazone"></p></div>
   <p id="credito"><a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a> | © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
   <div id="giro" role="group" aria-label="Punto di vista">
     <div id="modo" class="gruppo" role="group" aria-label="Tipo di vista"><button data-modo="mappa" aria-pressed="false">Mappa</button><button data-modo="3d" aria-pressed="true">3D</button></div>
@@ -29,7 +29,7 @@
     <label id="inclina"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/></svg><input id="inc" type="range" min="0" max="80" step="1" value="49" aria-label="Inclinazione"><output id="gradi">49°</output></label>
   </div>
 </main>
-<section id="cassetto" hidden aria-label="Sezione"><div class="riga"><h2 id="titolosez"></h2><div id="legendasez" class="legenda"></div><select id="coloresez" aria-label="Colore della sezione"></select><div id="cimasez" class="gruppo" role="group" aria-label="Altezza della sezione"></div><button id="chiudisez" class="chiudi" aria-label="Chiudi la sezione">×</button></div><div id="telaio"><canvas id="sezferma"></canvas><canvas id="sezmossa" aria-label="Sezione verticale"></canvas><canvas id="sezscritte" aria-hidden="true"></canvas><div id="lettura" hidden></div></div></section>
+<section id="cassetto" hidden aria-label="Sezione"><div class="riga"><h2 id="titolosez"></h2><div id="legendasez" class="legenda"></div><select id="coloresez" aria-label="Colore della sezione"></select><span id="infosez"></span><div id="cimasez" class="gruppo" role="group" aria-label="Altezza della sezione"></div><button id="chiudisez" class="chiudi" aria-label="Chiudi la sezione">×</button></div><div id="telaio"><canvas id="sezferma"></canvas><canvas id="sezmossa" aria-label="Sezione verticale"></canvas><canvas id="sezscritte" aria-hidden="true"></canvas><div id="lettura" hidden></div></div></section>
 <section id="scheda" hidden aria-label="Punto scelto"></section>
 <section id="dati" hidden aria-label="Dati e stazioni"></section>
 <section id="livelli" hidden aria-label="Livelli"></section>

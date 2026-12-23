@@ -2,23 +2,26 @@
 // Per ogni stazione: t1 prima lettura, t ultima; d[16] quante volte ha segnato ogni direzione, n quante in tutto, ex ey ne direzioni attese;
 // m letture del vento, c quante a zero, ve vento atteso, ra e rm vento atteso e misurato quando dovrebbe soffiare (somme); T e U: [valore, da quando è fermo, minimo e massimo attesi da allora];
 // z: anemometro a zero adesso: [da quando, km di vento che intanto sarebbero dovuti passare]; esp: stazione esposta (cima o cresta).
-// bT e bq: [letture, somma degli scarti dalle vicine, somma dei quadrati, somma dei valori].
+// bT e bq: [letture, somma degli scarti dalle vicine, somma dei quadrati, somma dei valori]. bP: lo stesso per il barometro, rispetto al modello.
 const ORA = 36e5, VITA = 8 * 24 * ORA, tondo = x => Math.round(x * 1000) / 1000;
 /** grezze: letture così come arrivano. st: le stesse stazioni con i valori attesi (um, vm, Tm, urm) e lo scarto a stazione nascosta (eT, eq_). */
-export function impara(Q, grezze, st) {
+export function impara(Q, grezze, st, semi = null) {
   Q ??= { v: 2, st: {} }; const M = new Map(st.map(s => [s.id, s]));
   for (const g of grezze) {
     const s = M.get(g.id); if (!s || g.t == null) continue; const o = Q.st[g.id] ??= { t1: g.t, t: 0, d: Array(16).fill(0), n: 0, ex: 0, ey: 0, ne: 0, c: 0, m: 0, ve: 0, ra: 0, rm: 0, T: null, U: null, bT: [0, 0, 0], bq: [0, 0, 0, 0] }; o.nome = g.nome; if (g.t <= o.t + 8 * 6e4) continue;
-    const dt = o.t ? (g.t - o.t) / ORA : 0, k = o.t ? Math.exp(-(g.t - o.t) / VITA) : 1, cala = a => a.map(x => tondo(x * k)); o.t = g.t; delete o.vo; for (const c of ['n', 'ex', 'ey', 'ne', 'c', 'm', 've', 'ra', 'rm']) o[c] = tondo((o[c] || 0) * k); o.uff = g.uff ? 1 : 0; o.d = cala(o.d); o.bT = cala(o.bT); o.bq = cala(o.bq);
+    const dt = o.t ? (g.t - o.t) / ORA : 0, k = o.t ? Math.exp(-(g.t - o.t) / VITA) : 1, cala = a => a.map(x => tondo(x * k)); o.t = g.t; delete o.vo; for (const c of ['n', 'ex', 'ey', 'ne', 'c', 'm', 've', 'ra', 'rm']) o[c] = tondo((o[c] || 0) * k); o.uff = g.uff ? 1 : 0; o.d = cala(o.d); o.bT = cala(o.bT); o.bq = cala(o.bq); o.bP = cala(o.bP ??= semi?.[g.id] ?? [0, 0, 0]);
     if (s.esposta != null) o.esp = s.esposta ? 1 : 0; if (g.W != null) { const Vm = Math.hypot(s.um, s.vm); if (g.W >= .5) o.z = null; else { o.z ??= [g.t, 0]; o.z[1] = tondo(o.z[1] + 3.6 * Vm * Math.min(1.5, dt)); } if (g.W / 3.6 > 3 * Vm + IMPOSSIBILE) o.gu = [(o.gu?.[0] || 0) + 1, g.t, Math.round(g.W), Math.round(3.6 * Vm)]; o.m++; o.ve = tondo(o.ve + Vm); if (Vm >= 1.8) { o.ra = tondo(o.ra + Vm); o.rm = tondo(o.rm + Math.min(g.W / 3.6, 2 * Vm)); }   // rapporto misurato/atteso solo quando dovrebbe esserci vento
       if (g.W < .5) o.c++; else if (g.W >= 2 && g.gr != null) { o.d[Math.round(g.gr / 22.5) % 16]++; o.n++; if (Vm > .6) { o.ex = tondo(o.ex + s.um / Vm); o.ey = tondo(o.ey + s.vm / Vm); o.ne++; } } }
     for (const [c, x, a] of [['T', g.T, s.Tm], ['U', g.UR, s.urm]]) if (x != null && a != null) { if (!o[c] || o[c][0] !== x) o[c] = [x, g.t, tondo(a), tondo(a)]; else { o[c][2] = Math.min(o[c][2], tondo(a)); o[c][3] = Math.max(o[c][3], tondo(a)); } }
+    if (s.eP != null && (o.bP[0] < 6 || Math.abs(s.eP - o.bP[1] / o.bP[0]) < 4)) o.bP = [o.bP[0] + 1, o.bP[1] + s.eP, o.bP[2] + s.eP ** 2].map(tondo);
     if (s.eT != null) o.bT = [o.bT[0] + 1, o.bT[1] + s.eT, o.bT[2] + s.eT ** 2].map(tondo); if (s.eq_ != null && s.q != null) o.bq = [o.bq[0] + 1, o.bq[1] + s.eq_, o.bq[2] + s.eq_ ** 2, o.bq[3] + s.q].map(tondo);
   }
   const nuovo = Math.max(0, ...Object.values(Q.st).map(o => o.t)); for (const id in Q.st) if (nuovo - Q.st[id].t > 20 * 24 * ORA) delete Q.st[id]; return Q;
 }
 /** Quanto vento segna ogni anemometro rispetto a quello atteso all'aperto: { id: rapporto }. Si parte da 0,45 per gli amatoriali e 1 per gli ufficiali. */
 export function rapporti(Q) { const out = {}; for (const [id, o] of Object.entries(Q?.st || {})) if (o.ra > 0) out[id] = Math.round(100 * ((o.uff ? 30 : 18) + o.rm) / (30 + o.ra)) / 100; return out; }
+/** Errore fisso di ogni barometro (hPa), solo per quelli che sbagliano davvero sempre uguale. */
+export function barometri(Q) { const out = {}; for (const [id, o] of Object.entries(Q?.st || {})) { const [n, a, b] = o.bP || [0]; if (!(n >= 6)) continue; const m = a / n; if (Math.abs(m) <= 10 && Math.sqrt(Math.max(0, b / n - m * m)) <= 1.3) out[id] = Math.round(m * 100) / 100; } return out; }
 /** Fattore che riporta la misura all'aperto. */
 export const fattore = (s, R) => Math.max(1, Math.min(s.uff ? 1.6 : 2.2, 1 / (R?.[s.id] ?? (s.uff ? 1 : .6))));
 const km_ = (a, b) => Math.hypot((a.lat - b.lat) * 111.2, (a.lon - b.lon) * 77.4), IMPOSSIBILE = 50 / 3.6;

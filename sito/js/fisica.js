@@ -10,6 +10,8 @@ export function bulboUmido(t, ur, p) { const e = Math.min(ur, 100) / 100 * satur
 export const theta = (t, p) => (t + 273.15) * Math.pow(1000 / p, K);                                   // K, temperatura a parità di pressione
 export const daTheta = (th, p) => th * Math.pow(p / 1000, K) - 273.15;
 export const virtuale = (th, q) => th * (1 + 0.000608 * q);                                            // tiene conto che l'aria umida è più leggera
+/** Punto di rugiada da temperatura (°C) e umidità (%). */
+export const rugiadaUR = (t, u) => { const l = Math.log(Math.max(.3, u) / 100) + 17.67 * t / (t + 243.5); return 243.5 * l / (17.67 - l); };
 export const thetaE = (t, q, p) => { const td = rugiada(q, p) + 273.15, tk = t + 273.15, tl = 56 + 1 / (1 / (td - 56) + Math.log(tk / td) / 800), r = q / (1000 - q) * 1000;
   return tk * Math.pow(1000 / p, 0.2854 * (1 - 0.00028 * r)) * Math.exp((3.376 / tl - 0.00254) * r * (1 + 0.00081 * r)); };
 
