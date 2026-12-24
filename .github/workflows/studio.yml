@@ -14,14 +14,14 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q -r preparazione/requirements.txt rasterio numba s3fs omfiles fsspec pyproj pillow 2>&1 | tail -2
-      - name: Dati del giro delle 09:23 (alba)
+      - name: Dati del giro delle 10:23 (alba, dopo i rifiuti)
         uses: actions/cache/restore@v4
         with:
           path: |
             sito/dati
             cache
-          key: dati-v2-51554814063
-      - run: bash studio/lancia19.sh alba
+          key: dati-v2-51564820126
+      - run: bash studio/lancia19.sh alba2
       - run: rm -rf sito/dati cache
       - name: Dati dell'ultimo giro (tramonto)
         uses: actions/cache/restore@v4
@@ -31,7 +31,7 @@ jobs:
             cache
           key: dati-v2-studio3
           restore-keys: dati-v2-
-      - run: bash studio/lancia19.sh sera
+      - run: python -u studio/flero.py
       - name: Tiene i risultati nel ramo studio-dati
         run: |
           [ -d uscita ] && [ -n "$(ls -A uscita)" ] || { echo "niente"; exit 0; }
