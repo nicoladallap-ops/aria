@@ -2,6 +2,7 @@
 // Provata sulle piogge del 18-20 dicembre 2026: 494 immagini e 61 pluviometri dell'Alto Adige che misurano ogni 5 minuti. I numeri scritti qui sotto vengono da lì.
 import { mossa } from './moto.js';
 import { RETE as G, daByte, inByte } from './pioggia.js';
+import { alSuolo, portaGiu } from './suolo.js';
 const { nx, ny } = G, N = nx * ny, MIN = 6e4, PASSO = 5 * MIN, ORA = 12, TRE = [1 / 6, .5, 5 / 6], fra = (x, a, b) => Math.max(a, Math.min(b, x)), MM = Float32Array.from({ length: 256 }, (_, k) => daByte(k));
 /** Pesi della previsione a h ore: immagine di adesso ferma, media dell'ultima ora ferma (la pioggia che insiste sui rilievi), le stesse due spostate con il moto degli echi. Trovati su un evento e provati sull'altro:
     accumuli dei 15, 30, 45 e 60 minuti dopo, somiglianza con il radar vero 0,95 0,92 0,89 0,86; metà ferma e metà spostata, come prima, 0,91 0,86 0,83 0,81. */
@@ -19,17 +20,17 @@ function velocita(m) {
 export const caduta = (h, z, zero) => { z = Math.max(z, h + 100); return Math.min(35, 3 + (Math.max(0, z - Math.max(zero, h)) / 1.5 + Math.max(0, Math.min(z, zero) - h) / 5.5) / 60); };
 
 export class Nowcast {
-  /** F: immagini del radar dalla più nuova, una ogni 5 minuti, null dove mancano ({ t, d }, d in byte come in pioggia.js); adesso: l'ora della pagina; cade: minuti di caduta casella per casella. */
-  constructor(F, adesso, cade) {
-    const n = F.length, f = F.map(o => o && Float32Array.from(o.d, b => MM[b])); this.t = F[0].t; this.adesso = adesso; this.cade = cade; this.F = F;
+  /** F: immagini del radar dalla più nuova, una ogni 5 minuti, null dove mancano ({ t, d }, d in byte come in pioggia.js); adesso: l'ora della pagina; cade: minuti di caduta casella per casella; secco: aria secca sotto il fascio (suolo.js). Gli echi si spostano in quota e poi, casella per casella, perdono quello che evapora lì sotto. */
+  constructor(F, adesso, cade, secco = null) {
+    const n = F.length, f = F.map(o => o && Float32Array.from(o.d, b => MM[b])); this.t = F[0].t; this.adesso = adesso; this.cade = cade; this.F = secco ? F.map(o => o && { ...o, d: portaGiu(o.d, secco) }) : F; const giu = secco ? (v, k) => alSuolo(v, secco[k]) : v => v;
     // dove manca un'immagine si va in linea retta tra quella prima e quella dopo
     for (let i = 1; i < n; i++) { if (f[i]) continue; let a = i + 1; while (a < n && !f[a]) a++; const p = f[i - 1], d = a < n ? f[a] : p, w = 1 / (a - i + 1); f[i] = Float32Array.from(p, (v, k) => v + w * (d[k] - v)); }
     const moto = this.moto = mossa(f.slice(0, 13), nx, ny), { u, v } = velocita(moto), ora = f[0], M = somma(f.slice(0, 13)); this.ferma = this.quantoFerma(f); this.K = Math.ceil((adesso - this.t) / PASSO) + ORA; this.T0 = this.t - (n - 1) * PASSO;
     // C: quanta acqua è passata nel fascio dall'inizio, un campo ogni 5 minuti. Tra due immagini gli echi scorrono lungo il loro moto, in tre passi: contarli fermi per 5 minuti e poi saltati più in là lascerebbe strisce
-    const C = this.C = [new Float32Array(N)]; for (let i = n - 1; i > 0; i--) { const a = f[i], b = f[i - 1], o = C[C.length - 1].slice(); for (let y = 0, k = 0; y < ny; y++) for (let x = 0; x < nx; x++, k++) { let s = 0; for (const e of TRE) s += (1 - e) * tra(a, x - u[k] * e, y - v[k] * e) + e * tra(b, x + u[k] * (1 - e), y + v[k] * (1 - e)); o[k] += s / 36; } C.push(o); }
+    const C = this.C = [new Float32Array(N)]; for (let i = n - 1; i > 0; i--) { const a = f[i], b = f[i - 1], o = C[C.length - 1].slice(); for (let y = 0, k = 0; y < ny; y++) for (let x = 0; x < nx; x++, k++) { let s = 0; for (const e of TRE) s += (1 - e) * tra(a, x - u[k] * e, y - v[k] * e) + e * tra(b, x + u[k] * (1 - e), y + v[k] * (1 - e)); o[k] += giu(s / 3, k) / 12; } C.push(o); }
     // dopo l'ultima immagine: parte ferma e parte che si muove
     const g = this.ferma, avanti = h => { const w = pesi(Math.min(1, h / ORA)); return (k, x, y) => { const X = x - u[k] * h, Y = y - v[k] * h, d = X >= 0 && Y >= 0 && X <= nx - 1 && Y <= ny - 1, A = d ? tra(ora, X, Y) : ora[k], B = d ? tra(M, X, Y) : M[k]; return g * Math.max(0, w[0] * ora[k] + w[1] * M[k] + w[2] * A + w[3] * B) + (1 - g) * A; }; };
-    this.dopo = []; for (let i = 0; i < this.K; i++) { const o = C[C.length - 1].slice(), P = TRE.map(e => avanti(i + e)), fine = avanti(i + 1), d = new Uint8Array(N); for (let y = 0, k = 0; y < ny; y++) for (let x = 0; x < nx; x++, k++) { let s = 0; for (const p of P) s += p(k, x, y); o[k] += s / 36; d[k] = inByte(fine(k, x, y)); } C.push(o); this.dopo.push(d); }
+    this.dopo = []; for (let i = 0; i < this.K; i++) { const o = C[C.length - 1].slice(), P = TRE.map(e => avanti(i + e)), fine = avanti(i + 1), d = new Uint8Array(N); for (let y = 0, k = 0; y < ny; y++) for (let x = 0; x < nx; x++, k++) { let s = 0; for (const p of P) s += p(k, x, y); o[k] += giu(s / 3, k) / 12; d[k] = inByte(giu(fine(k, x, y), k)); } C.push(o); this.dopo.push(d); }
     this.fattore = null;
   }
   /** Quanto la pioggia sta ferma sui rilievi, 0-1: si rifà la previsione di mezz'ora fa e si guarda se avrebbe indovinato meglio con la parte ferma o spostando tutto. Con piogge larghe esce 1, con rovesci isolati che corrono 0. */

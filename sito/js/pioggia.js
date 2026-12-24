@@ -4,9 +4,9 @@ import { espandi, ricomponi } from './rilievo.js';
 import { moto, porta, sfuma } from './moto.js';
 const MAX = 60, ORA = 36e5;                               // mm/h al valore più alto del byte
 export const inByte = p => Math.round(Math.sqrt(Math.max(0, Math.min(MAX, p)) / MAX) * 255), daByte = b => (b / 255) ** 2 * MAX;
-/** Dal numero nelle tessere SRI (intensità al suolo) ai mm/h: 0,25 per unità. Misurato su 1829 ore di pluviometri dell'Alto Adige, 18-20 dicembre 2026:
-    somiglianza 0,7 contro 0,3 della riflettività VMI. Il valore 1 è quasi sempre fondo. */
-export const daSri = r => r < 1 ? 0 : r < 2 ? .12 : r * .25;
+/** Dal numero nelle tessere SRI ai mm/h sotto il fascio: 0,294 per unità, prima di togliere quello che evapora (suolo.js). Dai pluviometri del 18-20 e del 24 dicembre 2026: con aria umida tornerebbe 0,25 il primo evento e 0,33 il secondo.
+    La scala della Protezione Civile è 0,39: sopravvaluta. Somiglianza con i pluviometri 0,7 contro 0,3 della riflettività VMI. Il valore 1 è quasi sempre fondo. */
+export const daSri = r => r < 1 ? 0 : r < 2 ? .12 : r * .294;
 
 export class Neve {
   static async leggi(buf) {
@@ -35,14 +35,16 @@ export class Neve {
 }
 
 // ---- radar: tessere "a valori" del sito radar.protezionecivile.it (SRI, una ogni 5 minuti); trasparente = fuori copertura
-const S3 = 'https://s3-prod-dpc-radar-webp-cache.s3.eu-south-1.amazonaws.com/SRI/', Z = 7, X = [67, 68], Y = [44, 45, 46], CINQUE = 3e5;
+const S3 = 'https://s3-prod-dpc-radar-webp-cache.s3.eu-south-1.amazonaws.com/', Z = 7; export const X = [67, 68], Y = [44, 45, 46], CINQUE = 3e5;
 /** Griglia su cui si leggono le immagini: celle di circa 0,8 km, da nord a sud. */
 export const RETE = { lon0: 10.34, latN: 47.12, dlon: .01, dlat: .0075, nx: 281, ny: 318 };
 const G = RETE;
 const due = n => String(n).padStart(2, '0'), via = t => { const d = new Date(t); return `${d.getUTCFullYear()}/${due(d.getUTCMonth() + 1)}/${due(d.getUTCDate())}/${due(d.getUTCHours())}${due(d.getUTCMinutes())}`; };
+/** Una tessera a valori (RGBA, 256 per 256) di un prodotto: SRI pioggia al suolo, VMI massimo sulla verticale. */
+export async function tessera(prodotto, t, x, y) { const r = await fetch(`${S3}${prodotto}/${via(t)}/${Z}/${x}/${y}/${prodotto.toLowerCase()}.webp`, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(r.status); const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = new OffscreenCanvas(256, 256), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return g.getImageData(0, 0, 256, 256).data; }
 export class Radar {
   constructor() { this.m = new Map(); }
-  async tessera(t, x, y) { const r = await fetch(`${S3}${via(t)}/${Z}/${x}/${y}/sri.webp`, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(r.status); const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = new OffscreenCanvas(256, 256), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); return g.getImageData(0, 0, 256, 256).data; }
+  tessera(t, x, y) { return tessera('SRI', t, x, y); }
   /** Immagine più vicina prima di t (una ogni 5 minuti; l'ultima ci mette qualche minuto ad arrivare). */
   async leggi(t) {
     const base = Math.floor(t / CINQUE) * CINQUE; for (let k = 0; k < 5; k++) { const o = await this.esatta(base - k * CINQUE); if (o) return o; } return null;          // non ancora pronta: si prova quella prima
@@ -61,8 +63,8 @@ export class Radar {
   }
   /** Prossime 3 ore: metà echi spostati come nell'ultima mezz'ora e metà fermi (sui monti la pioggia resta dov'è), sfumati, e sempre più peso ai modelli.
       Provato su 42 momenti del 18-20 dicembre 2026: a un'ora la somiglianza con il radar vero sale da 0,42 (tutto fermo) a 0,53. */
-  avanti(ora, prima, h, neve, t) {
-    if (!ora || h > 3 || h <= 0) return null; const { nx, ny } = G; ora.moto ??= prima ? { m: moto(prima.d, ora.d, (ora.t - prima.t) / 6e4, nx, ny, { max: 90 }) } : { m: null }; const m = ora.moto.m, c = m ? porta(ora.d, m, h, nx, ny) : ora.d, d = new Uint8Array(nx * ny); for (let k = 0; k < d.length; k++) d[k] = (ora.d[k] + c[k]) / 2; const s = sfuma(d, nx, ny, Math.round(5 * h)), w = [1, .65, .4, .2][Math.min(3, Math.ceil(h))];
+  avanti(ora, prima, h, neve, t, giu = d => d) {
+    if (!ora || h > 3 || h <= 0) return null; const { nx, ny } = G; ora.moto ??= prima ? { m: moto(prima.d, ora.d, (ora.t - prima.t) / 6e4, nx, ny, { max: 90 }) } : { m: null }; const m = ora.moto.m, c = m ? porta(ora.d, m, h, nx, ny) : ora.d, d = new Uint8Array(nx * ny); for (let k = 0; k < d.length; k++) d[k] = (ora.d[k] + c[k]) / 2; const s = giu(sfuma(d, nx, ny, Math.round(5 * h))), w = [1, .65, .4, .2][Math.min(3, Math.ceil(h))];
     if (neve && neve.iPioggia(t) != null) for (let j = 0, k = 0; j < ny; j++) for (let i = 0; i < nx; i++, k++) s[k] = inByte(w * daByte(s[k]) + (1 - w) * (neve.mm(t, G.latN - j * G.dlat, G.lon0 + i * G.dlon) ?? 0)); return { ...ora, d: s, t, tipo: 'radar e modelli' };
   }
   /** mm/h in un punto: media delle celle entro circa 1 km. */
