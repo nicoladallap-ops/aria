@@ -1,0 +1,9 @@
+pluviometri 61
+Traceback (most recent call last):
+  File "/home/runner/work/aria/aria/studio/dpc4.py", line 32, in <module>
+    M = imm(p, t)
+        ^^^^^^^^^
+  File "/home/runner/work/aria/aria/studio/dpc4.py", line 14, in imm
+    q = np.asarray(Image.open(io.BytesIO(r.content)).convert("RGBA")); M[b * 256:b * 256 + 256, a * 256:a * 256 + 256] = np.where(q[:, :, 3] > 0, q[:, :, 0], -1)
+                                                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OverflowError: Python integer -1 out of bounds for uint8
