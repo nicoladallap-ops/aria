@@ -6,12 +6,12 @@ from PIL import Image
 sys.path.insert(0, "studio"); import nni_dati as D
 UTC = timezone.utc; S = requests.Session(); C = "https://s3-prod-dpc-radar-webp-cache.s3.eu-south-1.amazonaws.com"; X, Y = [67, 68], [44, 45, 46]; n = 128; D.BBOX = (10.35, 13.12, 44.79, 47.09)
 def imm(p, t):
-    M = np.zeros((768, 512), np.int16)
+    M = np.zeros((768, 512), int)
     for a, x in enumerate(X):
         for b, y in enumerate(Y):
             r = S.get(f"{C}/{p}/{t:%Y/%m/%d/%H%M}/7/{x}/{y}/{p.lower()}.webp", timeout=20)
             if r.status_code != 200: return None
-            q = np.asarray(Image.open(io.BytesIO(r.content)).convert("RGBA")); M[b * 256:b * 256 + 256, a * 256:a * 256 + 256] = np.where(q[:, :, 3] > 0, q[:, :, 0], -1)
+            q = np.asarray(Image.open(io.BytesIO(r.content)).convert("RGBA")); M[b * 256:b * 256 + 256, a * 256:a * 256 + 256] = np.where(q[:, :, 3] > 0, q[:, :, 0].astype(int), -1)
     return M
 bz = D.stazioni_altoadige(); t0, t1 = datetime(2026, 12, 17, 6, tzinfo=UTC), datetime(2026, 12, 21, 7, tzinfo=UTC); st = []; P = []
 H = [t0 + timedelta(hours=k) for k in range(int((t1 - t0).total_seconds() // 3600) + 1)]; j = {t: i for i, t in enumerate(H)}
