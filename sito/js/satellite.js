@@ -7,8 +7,9 @@ import { sole } from './fisica.js';
 const RT = 6371, DS = 42164, LS = -.28 * Math.PI / 180, PI = Math.PI / 180, KY = 111200, kx = lat => KY * Math.cos(lat * PI), fra = (x, a, b) => Math.max(a, Math.min(b, x));
 /** Da questa quota in su una nube è alta: viaggia con il vento in quota e nasconde quello che c'è sotto. Sotto MEDIA conta come bassa. */
 export const ALTA = 5000, MEDIA = 3000;
-/** Con il sole appena sopra l'orizzonte la maschera perde le nubi basse: dal 17 al 23 dicembre 2026, ogni mattina tra le 7:50 e le 8:50. Lì "sereno" non vale. */
-export const CREPUSCOLO = [-1, 10];
+/** Altezza del sole, in gradi, tra cui il satellite perde le nubi basse: di notte le riconosce da come emettono a 3,8 micron, di giorno da come riflettono la luce, e in mezzo i due segnali si annullano. Lì un "sereno" non vale e resta l'ultima cosa vista.
+    All'alba del 24 dicembre 2026, con la nebbia ferma agli aeroporti, le nubi basse della pianura scendevano dal 66 % di prima al 48 con il sole a −7,5°, al 35 a −4 e al 10 al sorgere; tornavano oltre i 10°. */
+export const CREPUSCOLO = [-9, 10];
 /** Quanto conta l'immagine rispetto al modello andando avanti nel tempo (ore). Misurato il 22 e 23 dicembre 2026. Alte, portate dal vento alla loro quota: dopo 2 ore ne resta al posto giusto il 76 %, contro il 43 lasciandole ferme e il 39 del modello.
     Basse, lasciate ferme: se satellite e modello non sono d'accordo ha ragione il satellite 86 volte su 100 dopo mezz'ora, 62 dopo tre ore. */
 export const vale = { alte: h => Math.exp(-((h / 5) ** 2)), basse: h => .9 * Math.exp(-h / 7.5) * fra((12 - h) / 6, 0, 1) };
@@ -133,24 +134,24 @@ export async function leggiImmagine(buf) {
 }
 
 /** Mette nello sfondo S, all'ora t, le nubi viste nell'immagine P. Cambia nubi e nubiBasse (%), e aggiunge: alte (%) e zAlte (m) per le velature, pAlte quanto conta l'immagine per loro,
-    libero (0-1) dove sotto si è visto sereno, tBasse la temperatura della cima bassa, basseMod le nubi basse del solo modello, credo (0-1) se la nebbia del modello può esserci davvero anche dove il satellite vede il suolo. */
+    libero (0-1) dove sotto si è visto sereno, tBasse la temperatura della cima bassa, orlo (0-1) quanto le nubi alte vengono da dentro l'immagine e non da oltre il bordo, basseMod le nubi basse del solo modello, credo (0-1) se la nebbia del modello può esserci davvero anche dove il satellite vede il suolo. */
 export function applica(S, P, t) {
   if (!S.nubi || !S.nubiBasse) return S;
-  const g = S.g, n = g.nx * g.ny, h = (t - P.t) / 36e5, { W, H } = P, N = k => new Float32Array(n).fill(k), nubi = N(0), basse = N(0), alte = N(0), zAlte = N(NaN), pAlte = N(0), libero = N(0), tBasse = N(NaN), credo = N(1), dt = Math.abs(h) < .2 ? 0 : h * 3600;
+  const g = S.g, n = g.nx * g.ny, h = (t - P.t) / 36e5, { W, H } = P, N = k => new Float32Array(n).fill(k), nubi = N(0), basse = N(0), alte = N(0), zAlte = N(NaN), pAlte = N(0), libero = N(0), tBasse = N(NaN), credo = N(1), orlo = N(1), dt = Math.abs(h) < .2 ? 0 : h * 3600;
   const [lx, ly] = larga(P), si = dt > 0 ? P.larga?.si : null, { U, V } = dt ? correnti(S, P, P.larga?.z ?? quotaAttorno(P)) : {}, passi = Math.min(18, Math.ceil(Math.abs(dt) / 600));
   for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) {
     const o = j * g.nx + i, lat = g.lat0 + j * g.dlat, lon = g.lon0 + i * g.dlon, x = (lon - P.lon0) / P.dlon, y = (lat - P.lat0) / P.dlat, Ct = S.nubi[o] / 100, Cl = S.nubiBasse[o] / 100, x0 = Math.round(x), y0 = Math.round(y);
     // nubi alte: si torna indietro con il vento alla loro quota, a passi di dieci minuti, e si guarda che cosa c'era là. Dove adesso è sereno e il vento ultimamente non faceva arrivare niente, si torna indietro meno, o per niente
-    let X = x, Y = y; if (dt) { let c = 0, m = 0; if (si) for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) { const a = x0 + p, b = y0 + q; if (a >= 0 && b >= 0 && a < W && b < H) { m++; if (P.A[b * W + a] > 0) c++; } } const arriva = si && c < m / 2; for (let k = 0; k < passi; k++) { const f = dt / passi * (arriva ? dalNodo(si, lx, ly, X, Y) : 1), u = dalNodo(U, lx, ly, X, Y) * f, v = dalNodo(V, lx, ly, X, Y) * f; X -= u; Y -= v; } }
-    // vicino al bordo dell'immagine contano sempre meno
-    const dentro = fra(alBordo(P, X, Y) / 6, 0, 1), wA = dentro * vale.alte(Math.abs(h)); let a = 0, z = 0, m = 0;
+    let X = x, Y = y, fuori = 0; if (dt) { let c = 0, m = 0; if (si) for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) { const a = x0 + p, b = y0 + q; if (a >= 0 && b >= 0 && a < W && b < H) { m++; if (P.A[b * W + a] > 0) c++; } } const arriva = si && c < m / 2; for (let k = 0; k < passi; k++) { const f = dt / passi * (arriva ? dalNodo(si, lx, ly, X, Y) : 1), u = dalNodo(U, lx, ly, X, Y) * f, v = dalNodo(V, lx, ly, X, Y) * f, qui = Math.max(0, alBordo(P, X, Y)), poi = alBordo(P, X - u, Y - v), e = poi >= 0 ? 1 : qui / (qui - poi); X -= u * e; Y -= v * e; fuori += (1 - e) * Math.hypot(u, v); } }
+    // con il vento forte la nube può venire da oltre il bordo dell'immagine: vale quello che c'è al bordo, sempre meno più viene da lontano (un terzo dopo 100 km), e il modello subentra piano
+    const dentro = Math.exp(-fuori / 50), wA = dentro * vale.alte(Math.abs(h)); let a = 0, z = 0, m = 0;
     if (dentro > 0) for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const A = Math.round(X) + p, B = Math.round(Y) + q; if (A < 0 || B < 0 || A >= W || B >= H) continue; const k = P.A[B * W + A]; m++; if (k > 0) { a++; z += k; } } if (a) zAlte[o] = z / a; a = m ? a / m : 0;
     // nubi basse e medie: ferme, dove si è visto sotto; più tempo è passato, più conta il modello
     let b = 0, me = 0, noto = 0, eta = 0, cr = 0, k0 = NaN, d0 = 99; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const A = x0 + p, B = y0 + q; if (A < 0 || B < 0 || A >= W || B >= H) continue; const k = B * W + A, s = P.B[k]; if (s >= 255) continue; noto++; eta += P.E[k]; cr += P.D ? fra((SUOLO[1] - P.D[k]) / (SUOLO[1] - SUOLO[0]), 0, 1) : 1; if (s === 100) b++; else if (s === 200) me++; if (Number.isFinite(P.K[k]) && Math.abs(p) + Math.abs(q) < d0) { d0 = Math.abs(p) + Math.abs(q); k0 = P.K[k]; } }
     const wB = noto ? noto / 9 * vale.basse(Math.abs(h) + eta / noto / 60) : 0; b = noto ? b / noto : 0; me = noto ? me / noto : 0; if (noto) credo[o] = Math.max(cr / noto, fra((h - 2) / 2, 0, 1));          // più avanti la nebbia può ancora formarsi
-    const su = fra((Ct - Cl) / Math.max(.02, 1 - Cl), 0, 1), B = wB * b + (1 - wB) * Cl, Q = wA * Math.max(a, wB * me) + (1 - wA) * su; basse[o] = 100 * B; nubi[o] = 100 * (1 - (1 - B) * (1 - Q)); alte[o] = 100 * a; pAlte[o] = wA; libero[o] = wB * (1 - Math.max(b, me)); if (wB > .3) tBasse[o] = k0;
+    const su = fra((Ct - Cl) / Math.max(.02, 1 - Cl), 0, 1), B = wB * b + (1 - wB) * Cl, Q = wA * Math.max(a, wB * me) + (1 - wA) * su; basse[o] = 100 * B; nubi[o] = 100 * (1 - (1 - B) * (1 - Q)); alte[o] = 100 * a; pAlte[o] = wA; libero[o] = wB * (1 - Math.max(b, me)); if (wB > .3) tBasse[o] = k0; orlo[o] = dentro;
   }
-  return Object.assign(S, { nubiMod: S.nubi, basseMod: S.nubiBasse, nubi, nubiBasse: basse, alte, zAlte, pAlte, libero, tBasse, credo, aer: N(0), notte: sole(t, 45.9, 11.7) < CREPUSCOLO[1], sat: { t: P.t, ore: h } });
+  return Object.assign(S, { nubiMod: S.nubi, basseMod: S.nubiBasse, nubi, nubiBasse: basse, alte, zAlte, pAlte, libero, tBasse, credo, orlo, aer: N(0), notte: sole(t, 45.9, 11.7) < CREPUSCOLO[1], sat: { t: P.t, ore: h } });
 }
 /** Gli aeroporti dicono se la nebbia c'è davvero: attorno a ognuno, entro una decina di km e alla stessa altezza, la loro osservazione conta più del modello e del satellite. L: elenco di preparazione/aeroporti.mjs. Cambia credo e aer (0-1, nebbia vista da un aeroporto). */
 export function conAeroporti(S, L, t) {

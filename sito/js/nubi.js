@@ -49,6 +49,8 @@ export function nuvole(Z, R, P, T, n, h, c) {
   if (vedo) for (let i = 0; i < n; i++) { if (Z[i] <= su || (!s && sat && basse < 50 && P[i] > 800)) continue; if (Z[i] < fine && !(sat && !velo && Z[i] >= ALTE) && R[i] >= soglia(P[i]) - (da == null ? 0 : .03)) da ??= Z[i]; else if (da != null) { if (Z[i] - da >= 100) out.push([da, Z[i]]); da = null; } }
   if (da != null) out.push([da, Z[n - 1]]); if (velo) out.push(velo); return { tot, basse, strati: out, velo, foschia };
 }
+/** Il valore di mezzo in un riquadro di lato 2r + 1: toglie le caselle isolate, che vengono da strati appena sopra o appena sotto la soglia. NaN dove più di metà del riquadro è vuoto. */
+function mediana(d, nx, ny, r) { const o = new Float32Array(d.length).fill(NaN), v = new Float32Array((2 * r + 1) ** 2); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { let n = 0, t = 0; for (let b = Math.max(0, j - r); b <= Math.min(ny - 1, j + r); b++) for (let a = Math.max(0, i - r); a <= Math.min(nx - 1, i + r); a++) { t++; const q = d[b * nx + a]; if (Number.isFinite(q)) v[n++] = q; } if (2 * n > t) o[j * nx + i] = v.subarray(0, n).sort()[n >> 1]; } return o; }
 /** Le nubi per ogni colonna della griglia A. NaN dove il cielo è sereno o poco nuvoloso. base e cima: strato più basso, velature escluse; velo, veloB, veloC: nubi alte viste dal satellite, uN e vN il vento che le porta; tetto: cima dello strato più alto;
     fosc, foscB, foscC: nebbia che il satellite non vede. */
 export function cielo(A, S) {
@@ -56,8 +58,10 @@ export function cielo(A, S) {
   for (let k = 0; k < n; k++) { const i = k % nx, j = (k - i) / nx, h = g.hs[k]; c = colonna(S, g.lat0 + j * g.dlat, g.lon0 + i * g.dlon, c); nubi[k] = c.nubi ?? NaN; basse[k] = c.nubiBasse ?? NaN; if (!(c.nubi >= 50) && !(c.basseMod >= 50) && !(c.alte >= 40) && !(c.aer >= .5)) continue; let m = 0;
     for (let l = g.k0[k]; l < nz && g.zc[l] < 4300; l++) { const q = k * nz + l, z = g.zc[l]; if (z < h + 8) continue; const p = aQuota(c, z, 'p'), t = aQuota(c, z, 'T'), r = umida(t, aQuota(c, z, 'q'), p), w = Math.exp(-(((z - h) / SOTTO) ** 2)); Z[m] = z; P[m] = p; T[m] = t + w * (A.T[q] - t); R[m++] = w > .02 ? r + w * (umida(A.T[q], A.q[q], p) - r) : r; }
     for (let l = 0; l < c.z.length; l++) if (c.z[l] > 4300) { Z[m] = c.z[l]; P[m] = c.p[l]; T[m] = c.T[l]; R[m++] = umida(c.T[l], c.q[l], c.p[l]); }
-    const v = nuvole(Z, R, P, T, m, h, c), s = v.strati[0], a = v.strati[v.strati.length - 1]; nubi[k] = v.tot; basse[k] = v.basse; if (v.velo) { velo[k] = c.alte; [veloB[k], veloC[k]] = v.velo; uN[k] = aQuota(c, c.zAlte, 'u'); vN[k] = aQuota(c, c.zAlte, 'v'); } if (v.foschia) { fosc[k] = 1; [foscB[k], foscC[k]] = v.foschia; } if (a) tetto[k] = a[1]; if (s && s !== v.velo) { base[k] = s[0]; cima[k] = s[1]; } }
-  return { nubi, basse, base, cima, tetto, velo, veloB, veloC, uN, vN, fosc, foscB, foscC };
+    const v = nuvole(Z, R, P, T, m, h, c), s = v.strati[0], a = v.strati[v.strati.length - 1]; nubi[k] = v.tot; basse[k] = v.basse; if (v.velo) { velo[k] = c.alte; [veloB[k], veloC[k]] = v.velo; uN[k] = aQuota(c, c.zAlte, 'u'); vN[k] = aQuota(c, c.zAlte, 'v'); } if (v.foschia) { fosc[k] = 1; [foscB[k], foscC[k]] = v.foschia; } if (a) tetto[k] = a[1];
+    // dove le nubi alte vengono da oltre il bordo dell'immagine si passa piano dall'altezza del satellite a quella del modello
+    if (c.orlo < .98 && c.pAlte != null) { const cima_ = x => x.length ? x[x.length - 1][1] : NaN, sa = cima_(nuvole(Z, R, P, T, m, h, { ...c, pAlte: 1 }).strati), mo = cima_(nuvole(Z, R, P, T, m, h, { nubi: c.nubiMod, nubiBasse: c.basseMod }).strati); tetto[k] = Number.isFinite(sa) && Number.isFinite(mo) ? c.orlo * sa + (1 - c.orlo) * mo : c.orlo >= .5 ? sa : mo; } if (s && s !== v.velo) { base[k] = s[0]; cima[k] = s[1]; } }
+  return { nubi, basse, base, cima, tetto: mediana(tetto, nx, ny, 2), velo, veloB, veloC, uN, vN, fosc, foscB, foscC };
 }
 /** Tutti gli strati di nube, dal basso in alto: [[base, cima], ...]. */
 export const strati = (Z, R, P, n, h, tot, basse, T = Z) => nuvole(Z, R, P, T, n, h, { nubi: tot, nubiBasse: basse }).strati;
