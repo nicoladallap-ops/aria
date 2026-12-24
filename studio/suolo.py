@@ -1,5 +1,6 @@
 """Quanta della pioggia vista dal radar arriva al suolo: 18-20 e 24 dicembre 2026. Radar SRI, pluviometri dell'Alto Adige (18-24), ARPAV e Meteotrentino (oggi), umidita' della colonna da ICON-D2 archiviato."""
 import io, json, os, time, urllib.parse, urllib.request
+T0 = __import__("time").time()
 exec(open("studio/radar3.py").read().split("F = [(datetime")[0])
 os.makedirs("uscita/suolo", exist_ok=True); T0 = time.time()
 # tessere: quanto si puo' ingrandire il radar in dBZ
@@ -32,12 +33,14 @@ try:
         if o.get("P"): ST.append(dict(rete="av", cod=s["codice"], nome=s["nome"], lat=s["lat"], lon=s["lon"], z=s["quota"], ora=[[int(a.timestamp()), v] for a, v in o["P"].items()], T=[[int(a.timestamp()), v] for a, v in o.get("T", {}).items()], U=[[int(a.timestamp()), v] for a, v in o.get("UR", {}).items()]))
 except Exception as e: print("arpav", repr(e)[:200])
 print("stazioni", len(ST), flush=True)
+json.dump(ST, open("uscita/suolo/stazioni.json", "w"), separators=(",", ":")); rotti = 0
 LIV = [1000, 975, 950, 925, 900, 850, 800, 700, 600]; V = [f"{a}_{p}hPa" for a in ("temperature", "relative_humidity", "geopotential_height") for p in LIV]
 for s in ST:
+    if rotti > 2 or time.time() - T0 > 900: break
     q = dict(latitude=s["lat"], longitude=s["lon"], hourly=",".join(V), models="icon_d2", start_date="2026-12-18", end_date="2026-12-24", timeformat="unixtime", timezone="UTC")
-    for k in range(4):
+    for k in range(1):
         try: r = json.load(urllib.request.urlopen(urllib.request.Request("https://historical-forecast-api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(q, safe=","), headers={"User-Agent": "aria studio radar (non commerciale)"}), timeout=120))["hourly"]; break
-        except Exception as e: r = None; print("prof", s["nome"], repr(e)[:100], flush=True); time.sleep(20 * (k + 1))
+        except Exception as e: r = None; rotti += 1; print("prof", s["nome"], repr(e)[:100], round(time.time() - T0), flush=True); time.sleep(20)
     if r: s["prof"] = {k: [None if x is None else round(x, 1) for x in v] if k != "time" else v for k, v in r.items() if k in V or k == "time"}
     time.sleep(.6)
 print("profili", sum("prof" in s for s in ST), round(time.time() - T0), flush=True); json.dump(ST, open("uscita/suolo/stazioni.json", "w"), separators=(",", ":"))
