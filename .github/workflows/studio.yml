@@ -21,7 +21,7 @@ jobs:
             cache
           key: dati-v2-studio3
           restore-keys: dati-v2-
-      - run: bash studio/lancia16.sh
+      - run: bash studio/lancia17.sh
       - name: Tiene i risultati nel ramo studio-dati
         run: |
           [ -d uscita ] && [ -n "$(ls -A uscita)" ] || { echo "niente"; exit 0; }
