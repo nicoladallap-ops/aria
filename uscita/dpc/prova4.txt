@@ -1,9 +1,32 @@
 pluviometri 61
-Traceback (most recent call last):
-  File "/home/runner/work/aria/aria/studio/dpc4.py", line 32, in <module>
-    M = imm(p, t)
-        ^^^^^^^^^
-  File "/home/runner/work/aria/aria/studio/dpc4.py", line 14, in imm
-    q = np.asarray(Image.open(io.BytesIO(r.content)).convert("RGBA")); M[b * 256:b * 256 + 256, a * 256:a * 256 + 256] = np.where(q[:, :, 3] > 0, q[:, :, 0], -1)
-                                                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-OverflowError: Python integer -1 out of bounds for uint8
+SRT1 n 671 somiglianza 0.54 mm per unità (somme) 0.564
+   valore 1 5 n 280 mm mediani 0.7 rapporto 0.35
+   valore 5 10 n 38 mm mediani 2.9 rapporto 0.48
+   valore 10 20 n 5 mm mediani 3.1 rapporto 0.28
+   entro il doppio del vero 76 % su 148 | sotto 1300 m 74
+CUM3 n 671 somiglianza 0.99 mm per unità (somme) 0.758
+   valore 1 5 n 248 mm mediani 1.4 rapporto 0.7
+   valore 5 10 n 108 mm mediani 4.6 rapporto 0.77
+   valore 10 20 n 52 mm mediani 9.2 rapporto 0.77
+   valore 20 40 n 12 mm mediani 16.8 rapporto 0.8
+   entro il doppio del vero 99 % su 332 | sotto 1300 m 99
+CUM6 n 670 somiglianza 0.99 mm per unità (somme) 0.748
+   valore 1 5 n 197 mm mediani 1.5 rapporto 0.75
+   valore 5 10 n 122 mm mediani 4.4 rapporto 0.73
+   valore 10 20 n 97 mm mediani 10.5 rapporto 0.75
+   valore 20 40 n 67 mm mediani 18.5 rapporto 0.74
+   entro il doppio del vero 98 % su 398 | sotto 1300 m 98
+CUM12 n 668 somiglianza 0.99 mm per unità (somme) 0.746
+   valore 1 5 n 182 mm mediani 1.6 rapporto 0.82
+   valore 5 10 n 147 mm mediani 4.6 rapporto 0.77
+   valore 10 20 n 143 mm mediani 10.1 rapporto 0.72
+   valore 20 40 n 95 mm mediani 21.1 rapporto 0.73
+   valore 40 80 n 57 mm mediani 33.5 rapporto 0.74
+   entro il doppio del vero 100 % su 478 | sotto 1300 m 100
+CUM24 n 664 somiglianza 0.99 mm per unità (somme) 0.745
+   valore 1 5 n 96 mm mediani 2.3 rapporto 0.77
+   valore 5 10 n 120 mm mediani 5.2 rapporto 0.74
+   valore 10 20 n 171 mm mediani 10.1 rapporto 0.72
+   valore 20 40 n 127 mm mediani 19.7 rapporto 0.79
+   valore 40 80 n 132 mm mediani 40.6 rapporto 0.74
+   entro il doppio del vero 100 % su 500 | sotto 1300 m 100
