@@ -47,7 +47,7 @@ Controlli, tutti sul 22 e 23 dicembre 2026, cioè sugli stessi due giorni usati 
 | Aeroporti, 251 osservazioni, immagine vecchia di almeno 20 minuti: nube bassa o nebbia, sì o no | 85 % | 96 % |
 | Lo stesso, distinguendo nebbia, nube bassa e sereno | 61 % | 75 % |
 | Nubi alte al posto giusto dopo 2 ore (area in comune su area totale) | 39 % | 76 % (43 % lasciandole ferme) |
-| Notte del 23, muro di nubi fermo sul confine: caselle con nubi alte di troppo dopo un'ora | | 5 % (19 % portandole sempre con il vento) |
+| Nubi quasi ferme sul confine, su immagini mai usate per scegliere la regola (24 dicembre, 00:50-01:40): caselle con nubi alte di troppo dopo 40 minuti | | 5 % (19 % portandole sempre con il vento) |
 
 Quota: la banda di velature della sera del 23 viaggiava, secondo il moto, a 9300-10 000 m dalle 17:30 alle 20:20 (mediana dei riquadri, 18 immagini). Controprova: a quella quota la colonna è in media 1,4 °C più fredda della temperatura mediana della banda vista dal satellite, cioè circa 200 m. Casella per casella invece la temperatura non basta: va da −27 a −73 °C, più freddo di tutta la colonna (−62), e riquadro per riquadro darebbe quote da 7300 a 11 600 m. E portandola avanti con venti di altre quote la previsione a 3 ore peggiora: 66 % a 9000 m, 45 a 11 000. Per le nubi basse, cinque radiosondaggi: entro 50 m con il profilo del pallone, 60-160 m troppo bassa con quello del modello (tre casi), mentre la sola temperatura sbagliava di 250-850 m in quattro casi su cinque. Una velatura sottile davanti a una nube bassa la fa sembrare più fredda, mai più calda: perciò la nube può essere più fredda della colonna più di quanto possa essere più calda. La base, contro gli aeroporti, sbaglia di solito 110-140 m ed è quasi sempre troppo bassa.
 

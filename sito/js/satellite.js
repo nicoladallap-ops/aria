@@ -18,8 +18,8 @@ const PASSO = 12, larga = P => [Math.floor((P.W - 1) / PASSO) + 1, Math.floor((P
 const dalNodo = (f, nx, ny, X, Y) => { X = fra(X / PASSO, 0, nx - 1.001); Y = fra(Y / PASSO, 0, ny - 1.001); const i = X | 0, j = Y | 0, a = X - i, b = Y - j, k = j * nx + i; return (f[k] * (1 - a) + f[k + 1] * a) * (1 - b) + (f[k + nx] * (1 - a) + f[k + nx + 1] * a) * b; };
 /** Quante caselle ci sono da qui al bordo utile dell'immagine. A nord se ne perdono di più: il satellite guarda da sud, e una nube alta gli appare spostata di una decina di km. */
 const alBordo = (P, X, Y) => Math.min(X - 2, Y - 2, P.W - 3 - X, P.H - 10 - Y);
-/** Con le nubi alte ferme: quanto ci si fida del vento, da 0 (non arriva niente) a 1. Sotto un quarto di arrivi giusti niente, sopra la metà in pieno. */
-const FIDUCIA = [.25, .5];
+/** Quanto ci si fida del vento per far arrivare le nubi alte, da 0 (non arriva niente) a 1: con meno del 30 % di arrivi giusti nell'ultima ora niente, sopra il 60 in pieno. */
+const FIDUCIA = [.3, .6];
 /** Di notte, dopo tanti minuti di seguito in cui il satellite vede il suolo e nessuna nube bassa accanto, la nebbia che c'è solo nel modello non si tiene più. Prima sì: la nebbia appena nata è bassa e fredda come il suolo, e agli aeroporti il 22 e 23 dicembre 2026 c'era 21 volte su 23. */
 const SUOLO = [75, 105];
 
@@ -105,7 +105,8 @@ function correnti(S, P, z) { const [nx, ny] = larga(P), U = new Float32Array(nx 
 function coperta(P) { const { W, H, A } = P, a = new Float32Array(W * H), o = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, n = 0; for (let i = Math.max(0, x - 2); i <= Math.min(W - 1, x + 2); i++) { n++; if (A[y * W + i] > 0) s++; } a[y * W + x] = s / n; } for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, n = 0; for (let j = Math.max(0, y - 2); j <= Math.min(H - 1, y + 2); j++) { n++; s += a[j * W + x]; } o[y * W + x] = s / n; } return o; }
 /** Le nubi alte arrivano davvero dove le porterebbe il vento? Contro una catena di monti no: salendo si formano, scendendo si dissolvono, e il bordo resta dov'è anche con 100 km/h. Lo dice l'ultima ora di immagini: per ogni punto sereno dove il vento
     portava nubi si guarda se sono arrivate. F: immagini elaborate dalla più nuova; S: sfondo a quell'ora. Ritorna, sulla maglia larga, z (quota delle nubi alte attorno) e si (0-1, quanto fidarsi del vento). Dove non c'è niente da misurare vale il vento.
-    La notte del 23 dicembre 2026, con il muro di nubi sul confine: nubi di troppo un'ora dopo sul 5 % delle caselle invece che sul 19. Quel pomeriggio, con il fronte che passava davvero, le stesse di prima. */
+    Controllato su immagini mai usate per scegliere la regola, dalle 00:50 alle 01:40 del 24 dicembre 2026, con le nubi che cominciavano a scavalcare il confine: 40 minuti dopo, nubi di troppo sul 5 % delle caselle invece che sul 19.
+    Il pomeriggio prima, con il fronte che passava davvero, giuste quanto prima. */
 export function arrivi(F, S) {
   const P = F[0], { W, H } = P, [nx, ny] = larga(P), z = quotaAttorno(P), { U, V } = correnti(S, P, z), cop = new Map(), C = q => { if (!cop.has(q)) cop.set(q, coperta(q)); return cop.get(q); }, B = 4, bx = Math.ceil(W / B), by = Math.ceil(H / B), num = new Float32Array(bx * by), den = new Float32Array(bx * by); let coppie = 0;
   for (const b of F) { if (P.t - b.t > 31 * 6e4) continue; for (const a of F) {
