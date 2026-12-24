@@ -1,0 +1,14 @@
+VMI z 5 200 1278 ((256, 256, 4), [73, 1, 1, 2], 98)
+VMI z 6 200 3092 ((256, 256, 4), [73, 1, 1, 2], 95)
+VMI z 7 200 6856 ((256, 256, 4), [81, 1, 1, 2], 85)
+VMI z 8 403 263 None
+VMI z 9 403 263 None
+VMI z 10 403 263 None
+VMI z 11 403 263 None
+immagini 136 di 136 22
+bz 61
+stazioni 253
+prof Riva di Tures URLError(TimeoutError('_ssl.c:994: The handshake operation timed out')) 180
+prof Ora URLError(TimeoutError('_ssl.c:994: The handshake operation timed out')) 329
+prof Caldaro Pianizza di Sopra URLError(TimeoutError('_ssl.c:994: The handshake operation timed out')) 479
+profili 20 500
