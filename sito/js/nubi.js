@@ -41,12 +41,12 @@ export function nuvole(Z, R, P, T, n, h, c) {
   let tot = c.nubi ?? 0, basse = c.nubiBasse ?? 0, foschia = null, s = null, velo = null; const sat = c.pAlte > .3;
   if (c.pAlte != null && basse < 50 && h < 1000) { const f = c.notte && c.basseMod >= 50 && c.libero > .3 && c.credo >= .5 ? strato(Z, R, P, n, h, c.basseMod, c.basseMod) : null; if (f && f.base - h <= 60 && f.cima - h < 450) foschia = [f.base, Math.min(f.cima, f.base + SOTTILE)]; else if (c.aer >= .5) foschia = [h, h + SOTTILE]; }
   if (sat && c.alte >= 40 && c.zAlte > 0) velo = velatura(Z, P, T, n, c.zAlte);
-  // sotto le velature viste dal satellite conta solo quello che resta: nubi basse, o medie che il modello vede davvero
+  // sotto le velature viste dal satellite conta solo quello che resta: nubi basse, o medie che il modello vede davvero. Se il satellite aveva visto il suolo, uno strato saturo in basso è quello del modello e non torna da qui
   const media = velo ? (1 - (1 - (c.nubiMod ?? 0) / 100) / Math.max(.02, 1 - (c.basseMod ?? 0) / 100)) * 100 : tot; if (!s && (basse >= 50 || (!velo && tot >= 50))) s = strato(Z, R, P, n, h, tot, basse);
   if (s && !velo && basse < 50 && sat && s.base >= ALTE && c.alte < 30) s = null;
   if (s && Number.isFinite(c.tBasse) && s.base < ALTE) { const z = cimaDa(Z, T, R, n, h, c.tBasse); if (z != null) s = { base: s.base <= z - 60 ? s.base : Math.max(h, z - 250), cima: z }; }
   const out = s ? [[s.base, s.cima]] : []; if (!s && !velo) return { tot, basse, strati: out, velo, foschia }; let da = null; const fine = velo ? velo[0] - 200 : 1e9, su = s ? s.cima + 100 : h, vedo = !velo || media >= 50;
-  if (vedo) for (let i = 0; i < n; i++) { if (Z[i] <= su) continue; if (Z[i] < fine && !(sat && !velo && Z[i] >= ALTE) && R[i] >= soglia(P[i]) - (da == null ? 0 : .03)) da ??= Z[i]; else if (da != null) { if (Z[i] - da >= 100) out.push([da, Z[i]]); da = null; } }
+  if (vedo) for (let i = 0; i < n; i++) { if (Z[i] <= su || (!s && sat && basse < 50 && P[i] > 800)) continue; if (Z[i] < fine && !(sat && !velo && Z[i] >= ALTE) && R[i] >= soglia(P[i]) - (da == null ? 0 : .03)) da ??= Z[i]; else if (da != null) { if (Z[i] - da >= 100) out.push([da, Z[i]]); da = null; } }
   if (da != null) out.push([da, Z[n - 1]]); if (velo) out.push(velo); return { tot, basse, strati: out, velo, foschia };
 }
 /** Le nubi per ogni colonna della griglia A. NaN dove il cielo è sereno o poco nuvoloso. base e cima: strato più basso, velature escluse; velo, veloB, veloC: nubi alte viste dal satellite, uN e vN il vento che le porta; tetto: cima dello strato più alto;
