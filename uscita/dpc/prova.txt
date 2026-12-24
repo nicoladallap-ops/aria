@@ -1,0 +1,79 @@
+VMI [200, {"productType": "VMI", "time": 1797287700000, "period": "PT5M"}, "et\u00e0 14251 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;97bbce17&#46;1798142789&#4", "webp vmi 200 204 cors=*"]
+SRI [200, {"productType": "SRI", "time": 1797287400000, "period": "PT5M"}, "et\u00e0 14257 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;98bbce17&#46;1798142793&#4", "webp sri 200 72 cors=*"]
+SRT1 [200, {"productType": "SRT1", "time": 1797286800000, "period": "PT5M"}, "et\u00e0 14267 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;a6bbce17&#46;1798142797&#4", "webp srt1 200 42 cors=*"]
+IR_108 [200, {"productType": "IR_108", "time": 1797263100000, "period": "PT5M"}, "et\u00e0 14662 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;98bbce17&#46;1798142801&#4", "webp ir108 403 243 cors=*", "webp ir_108 200 7672 cors=*"]
+TEMP [200, {"productType": "TEMP", "time": 1797285600000, "period": "PT1H"}, "et\u00e0 14287 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;abbbce17&#46;1798142805&#4", "webp temp 200 12112 cors=*"]
+VIL [200, {"productType": "VIL", "time": 1797287400000, "period": "PT5M"}, "et\u00e0 14257 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;a6bbce17&#46;1798142808&#4", "webp vil 403 243 cors=*"]
+ETM [200, {"productType": "ETM", "time": 1797287400000, "period": "PT5M"}, "et\u00e0 14257 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;98bbce17&#46;1798142812&#4", "webp etm 403 243 cors=*"]
+POH [200, {"productType": "POH", "time": 1796930400000, "period": "PT5M"}, "et\u00e0 20207 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;87bbce17&#46;1798142816&#4", "webp poh 403 243 cors=*"]
+HRD [503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;92bbce17&#46;1798142821&#46;73af54f\n<P>https&#58;&#47;&#47;errors&#46;edgesu"]
+HRW [503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;92bbce17&#46;1798142826&#46;73b39a6\n<P>https&#58;&#47;&#47;errors&#46;edgesu"]
+HRT [503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;92bbce17&#46;1798142830&#46;73b886a\n<P>https&#58;&#47;&#47;errors&#46;edgesu"]
+LTG [503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;92bbce17&#46;1798142834&#46;73bd78e\n<P>https&#58;&#47;&#47;errors&#46;edgesu"]
+AMV [503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;92bbce17&#46;1798142839&#46;73c06dc\n<P>https&#58;&#47;&#47;errors&#46;edgesu"]
+WIND [503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;92bbce17&#46;1798142844&#46;73c607d\n<P>https&#58;&#47;&#47;errors&#46;edgesu"]
+SITES [200, {"productType": "SITES", "time": 1796073300000, "period": "PT5M"}, "et\u00e0 34492 min", "webp sites 403 263 cors=*"]
+CAPPI_1 [200, {"productType": "CAPPI_1", "time": 1796107200000, "period": "PT5M"}, "et\u00e0 33928 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;92bbce17&#46;1798142850&#4", "webp cappi_1 403 263 cors=*", "webp cappi1 403 263 cors=*"]
+CAPPI_2 [200, {"productType": "CAPPI_2", "time": 1797286800000, "period": "PT5M"}, "et\u00e0 14268 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;9bbbce17&#46;1798142853&#4", "webp cappi2 403 263 cors=*", "webp cappi_2 403 263 cors=*"]
+CAPPI_3 [200, {"productType": "CAPPI_3", "time": 1795852800000, "period": "PT5M"}, "et\u00e0 38168 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;a5bbce17&#46;1798142857&#4", "webp cappi_3 403 263 cors=*", "webp cappi3 403 263 cors=*"]
+CAPPI_4 [200, {"productType": "CAPPI_4", "time": 1795850400000, "period": "PT5M"}, "et\u00e0 38208 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;8ebbce17&#46;1798142861&#4", "webp cappi4 403 263 cors=*", "webp cappi_4 403 263 cors=*"]
+CAPPI_5 [200, {"productType": "CAPPI_5", "time": 1795851000000, "period": "PT5M"}, "et\u00e0 38198 min", 403, "CAPPI/CAPPI_5/28-11-2026-07-30.tif", "webp cappi5 403 263 cors=*", "webp cappi_5 403 263 cors=*"]
+CAPPI_6 [200, {"productType": "CAPPI_6", "time": 1797263400000, "period": "PT5M"}, "et\u00e0 14658 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;92bbce17&#46;1798142869&#4", "webp cappi_6 403 263 cors=*", "webp cappi6 403 263 cors=*"]
+CAPPI_7 [200, {"productType": "CAPPI_7", "time": 1797286800000, "period": "PT5M"}, "et\u00e0 14268 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;87bbce17&#46;1798142873&#4", "webp cappi_7 403 263 cors=*", "webp cappi7 403 263 cors=*"]
+CAPPI_8 [200, {"productType": "CAPPI_8", "time": 1796952000000, "period": "PT5M"}, "et\u00e0 19848 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;aebbce17&#46;1798142876&#4", "webp cappi_8 403 263 cors=*", "webp cappi8 403 263 cors=*"]
+CAPPI_9 [200, {"productType": "CAPPI_9", "time": 1797286800000, "period": "PT5M"}, "et\u00e0 14268 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;9cbbce17&#46;1798142880&#4", "webp cappi9 403 263 cors=*", "webp cappi_9 403 263 cors=*"]
+CAPPI_10 [200, {"productType": "CAPPI_10", "time": 1795848600000, "period": "PT5M"}, "et\u00e0 38238 min", 503, "<HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>\nAn error occurred while processing your request.<p>\nReference&#32;&#35;30&#46;8fbbce17&#46;1798142884&#4", "webp cappi_10 403 263 cors=*", "webp cappi10 403 263 cors=*"]
+indietro 1 giorni CAPPI_2 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;92bbce17&#46;1798142886&#4 0
+indietro 1 giorni POH 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;9cbbce17&#46;1798142887&#4 0
+indietro 2 giorni CAPPI_2 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;8ebbce17&#46;1798142889&#4 0
+indietro 2 giorni POH 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;aabbce17&#46;1798142891&#4 0
+indietro 4 giorni CAPPI_2 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;aabbce17&#46;1798142893&#4 0
+indietro 4 giorni POH 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;aebbce17&#46;1798142894&#4 0
+indietro 5 giorni CAPPI_2 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;8cbbce17&#46;1798142896&#4 0
+indietro 5 giorni POH 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;9bbbce17&#46;1798142898&#4 0
+indietro 6 giorni CAPPI_2 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;9cbbce17&#46;1798142899&#4 0
+indietro 6 giorni POH 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;8dbbce17&#46;1798142901&#4 0
+indietro 7 giorni CAPPI_2 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;aebbce17&#46;1798142903&#4 0
+indietro 7 giorni POH 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;9bbbce17&#46;1798142905&#4 0
+indietro 10 giorni CAPPI_2 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;9cbbce17&#46;1798142907&#4 0
+indietro 10 giorni POH 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;94bbce17&#46;1798142908&#4 0
+indietro 30 giorni CAPPI_2 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;8ebbce17&#46;1798142910&#4 0
+indietro 30 giorni POH 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;9abbce17&#46;1798142912&#4 0
+indietro 150 giorni CAPPI_2 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;9abbce17&#46;1798142914&#4 0
+indietro 150 giorni POH 503 <HTML><HEAD><TITLE>Error</TITLE></HEAD><BODY>
+An error occurred while processing your request.<p>
+Reference&#32;&#35;30&#46;98bbce17&#46;1798142915&#4 0
