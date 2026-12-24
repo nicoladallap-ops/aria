@@ -6,6 +6,7 @@ import { Motore, ZONA, prepara, correzioni, campi, ventoA10, ventoFine, rms } fr
 import { daMeteo4, daMeteotrentino, unisci } from '../sito/js/stazioni.js';
 import { impara, giudica, conNumero, rapporti, barometri } from '../sito/js/qualita.js';
 import { nubi } from './nubi.mjs';
+import { aeroporti } from './aeroporti.mjs';
 const D = new URL('../sito/dati/', import.meta.url).pathname, F = new URL('../sito/fissi/', import.meta.url).pathname, T0 = Date.now(), ab = f => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, chi = t => new Date(t).toISOString().replace(/\D/g, '').slice(0, 12);
 const FONTI = ['https://www.meteo4.com/stazioni/rete/MappaLeaflet/online_json.json', 'https://meteo4-proxy.paolo-pao71.workers.dev/'], ORE_ISTANTANEE = 5, FOLD = 5;
 fs.mkdirSync(D + 'stazioni', { recursive: true }); fs.mkdirSync(D + 'sfondo', { recursive: true });
@@ -34,6 +35,8 @@ if (g && quote && sfondi.length) try {
 // ---- nubi viste dal satellite: se non ci sono si va avanti con quelle del modello
 let viste = null; const CACHE = (process.env.ARIA_CACHE || new URL('../cache', import.meta.url).pathname).replace(/\/?$/, '/');
 if (quote && sfondi.length) try { const M = await Motore.crea(ab(F + 'terreno.bin'), JSON.parse(fs.readFileSync(F + 'luoghi.json'))); await M.quote(ab(D + 'sfondo/' + quote)); viste = await nubi({ M, prendi: k => ab(`${D}sfondo/${k}.bin`), sfondi, cache: CACHE, dati: D, adesso: T0 }); } catch (e) { console.log('nubi dal satellite non aggiornate:', e.stack || e); }
+// ---- nebbia e nubi viste da terra dagli aeroporti
+const scali = await aeroporti(jn(D + 'indice.json')?.aeroporti, T0);
 fs.writeFileSync(D + 'storico.json', JSON.stringify(storico)); if (qual) fs.writeFileSync(D + 'qualita.json', JSON.stringify(qual)); console.log('stazioni con dati esclusi:', JSON.stringify(esclusi));
 // ---- quota neve e precipitazioni: le stesse della mappa della neve (sei modelli pesati con i loro errori), ridotte a quello che serve qui
 const NEVE = 'https://nicoladallap-ops.github.io/neve-nord-italia/neve_dati.json'; let neve = null;
@@ -47,5 +50,5 @@ const fut = jn(D + 'futuro.json'), mix = fut && T0 - fut.creato < 9 * 36e5 && fs
 const ult = storico.filter(r => T0 - r.t < 24.5 * 36e5), m = (c, i) => +Math.sqrt(ult.reduce((s, r) => s + r[c][i] ** 2, 0) / ult.length).toFixed(3), verifica = ult.length ? { ore: Math.max(1, Math.round((T0 - ult[0].t) / 36e5)), giri: ult.length, ...Object.fromEntries(['T', 'q', 'V'].map(c => [c, { modello: m(c, 0), stazioni: m(c, 1), noi: m(c, 2) }])) } : null;
 // corsa del modello dentro ogni file: la pagina rilegge un'ora solo quando è cambiata, anche se resta aperta tutto il giorno
 const corse = {}; for (const k of sfondi) try { const b = zlib.gunzipSync(fs.readFileSync(`${D}sfondo/${k}.bin`)); corse[k] = JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0)).toString()).corsa.slice(5, 13).replace(/\D/g, ''); } catch (e) { console.log('corsa non letta:', k, String(e.message || e)); }
-const ist = fs.readdirSync(D + 'stazioni').filter(f => /^\d{12}\.json$/.test(f)).map(f => f.slice(0, 12)).sort(); fs.writeFileSync(D + 'indice.json', JSON.stringify({ aggiornato: new Date(T0).toISOString(), quote: 'sfondo/' + quote, sfondi, corse, istantanee: ist, verifica, esclusi, rapporti: rapporti(qual), barometri: fissi(), neve, futuro: mix?.creato || null, modelli: mix?.modelli || null, nubi: viste })); console.log('indice:', sfondi.length, 'ore di modello,', ist.length, 'istantanee', JSON.stringify(verifica));
+const ist = fs.readdirSync(D + 'stazioni').filter(f => /^\d{12}\.json$/.test(f)).map(f => f.slice(0, 12)).sort(); fs.writeFileSync(D + 'indice.json', JSON.stringify({ aggiornato: new Date(T0).toISOString(), quote: 'sfondo/' + quote, sfondi, corse, istantanee: ist, verifica, esclusi, rapporti: rapporti(qual), barometri: fissi(), neve, futuro: mix?.creato || null, modelli: mix?.modelli || null, nubi: viste, aeroporti: scali })); console.log('indice:', sfondi.length, 'ore di modello,', ist.length, 'istantanee', JSON.stringify(verifica));
 if (!sfondi.length || !quote) process.exit(1);

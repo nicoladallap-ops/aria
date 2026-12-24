@@ -36,7 +36,7 @@ export function colonna(S, lat, lon, c = { z: new Float64Array(S.L), T: new Floa
   for (let l = 0; l < L; l++) { let z = 0, T = 0, qq = 0, u = 0, v = 0, p = 0; for (let m = 0; m < 4; m++) { const o = q[m] * L + l, f = w[m]; z += f * S.z[o]; T += f * S.T[o]; qq += f * S.q[o]; u += f * S.u[o]; v += f * S.v[o]; p += f * Math.log(S.p[o]); } c.z[l] = z; c.T[l] = T; c.q[l] = qq; c.u[l] = u; c.v[l] = v; c.p[l] = Math.exp(p); }
   const M = S.lw.length; for (let m = 0; m < M; m++) { let v = 0; for (let h = 0; h < 4; h++) v += w[h] * S.w[q[h] * M + m]; c.w[m] = v; c.zw[m] = c.z[S.lw[m]]; }
   for (const n of ['hs', 't2', 'td2', 'u10', 'v10', 'nubi', 'nubiBasse']) if (S[n]) { let v = 0; for (let h = 0; h < 4; h++) v += w[h] * S[n][q[h]]; c[n] = v; }
-  c.pAlte = undefined; if (S.pAlte) { for (const n of ['alte', 'pAlte', 'libero', 'basseMod', 'nubiMod']) { let v = 0; for (let h = 0; h < 4; h++) v += w[h] * S[n][q[h]]; c[n] = v; } for (const n of ['zAlte', 'tBasse']) { let v = 0, s = 0; for (let h = 0; h < 4; h++) { const x = S[n][q[h]]; if (Number.isFinite(x)) { v += w[h] * x; s += w[h]; } } c[n] = s > .01 ? v / s : NaN; } c.notte = S.notte; }
+  c.pAlte = undefined; if (S.pAlte) { for (const n of ['alte', 'pAlte', 'libero', 'basseMod', 'nubiMod', 'credo', 'aer']) { let v = 0; for (let h = 0; h < 4; h++) v += w[h] * S[n][q[h]]; c[n] = v; } for (const n of ['zAlte', 'tBasse']) { let v = 0, s = 0; for (let h = 0; h < 4; h++) { const x = S[n][q[h]]; if (Number.isFinite(x)) { v += w[h] * x; s += w[h]; } } c[n] = s > .01 ? v / s : NaN; } c.notte = S.notte; }
   return c;
 }
 /** Valore a una quota sul mare. Sotto il suolo del modello: temperatura prolungata con la sua pendenza, il resto costante. */
