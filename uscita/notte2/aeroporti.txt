@@ -1,0 +1,11 @@
+aeroporti: 33 bollettini, 10 posti; con nebbia Verona Villafranca, Brescia Montichiari, Treviso, Ronchi dei Legionari, Venezia Tessera, Ghedi, Istrana
+{'id': 'LIPX', 'nome': 'Verona Villafranca', 'lat': 45.3957, 'lon': 10.8885, 'z': 73, 't': 1798069800000, 'vis': 100, 'nebbia': True, 'verticale': 30}
+{'id': 'LOWI', 'nome': 'Innsbruck', 'lat': 47.2602, 'lon': 11.344, 'z': 581, 't': 1798069800000, 'vis': 10000, 'nubi': [['FEW', 2134], ['BKN', 2438]]}
+{'id': 'LIPO', 'nome': 'Brescia Montichiari', 'lat': 45.4289, 'lon': 10.3306, 'z': 109, 't': 1798069800000, 'vis': 150, 'nebbia': True, 'verticale': 61}
+{'id': 'LIPE', 'nome': 'Bologna', 'lat': 44.5308, 'lon': 11.2969, 'z': 37, 't': 1798069800000, 'vis': 8000, 'nubi': [['BKN', 427]]}
+{'id': 'LIPH', 'nome': 'Treviso', 'lat': 45.6484, 'lon': 12.1944, 'z': 18, 't': 1798069800000, 'vis': 50, 'nebbia': True, 'verticale': 30}
+{'id': 'LIPQ', 'nome': 'Ronchi dei Legionari', 'lat': 45.8275, 'lon': 13.4722, 'z': 12, 't': 1798069800000, 'vis': 250, 'nebbia': True, 'verticale': 61}
+{'id': 'LIPZ', 'nome': 'Venezia Tessera', 'lat': 45.5053, 'lon': 12.3519, 'z': 2, 't': 1798069800000, 'vis': 200, 'nebbia': True, 'sereno': True}
+{'id': 'LIPI', 'nome': 'Rivolto', 'lat': 45.9787, 'lon': 13.0493, 'z': 51, 't': 1798070100000, 'vis': 10000, 'sereno': True}
+{'id': 'LIPL', 'nome': 'Ghedi', 'lat': 45.4322, 'lon': 10.2677, 'z': 102, 't': 1798070100000, 'vis': 800, 'nebbia': True, 'nubi': [['OVC', 30]]}
+{'id': 'LIPS', 'nome': 'Istrana', 'lat': 45.6849, 'lon': 12.0829, 'z': 42, 't': 1798070100000, 'vis': 0, 'nebbia': True, 'nubi': [['BKN', 30]]}
