@@ -39,7 +39,7 @@ export function velatura(Z, P, T, n, z) {
     C'è dove la vede un aeroporto vicino, o dove la mette il modello e il satellite non vede il suolo già da troppo tempo (credo, in satellite.js). */
 export function nuvole(Z, R, P, T, n, h, c) {
   let tot = c.nubi ?? 0, basse = c.nubiBasse ?? 0, foschia = null, s = null, velo = null; const sat = c.pAlte > .3;
-  if (c.pAlte != null && basse < 50 && c.notte && h < 1000) { const f = c.basseMod >= 50 && c.libero > .3 && c.credo >= .5 ? strato(Z, R, P, n, h, c.basseMod, c.basseMod) : null; if (f && f.base - h <= 60 && f.cima - h < 450) foschia = [f.base, Math.min(f.cima, f.base + SOTTILE)]; else if (c.aer >= .5) foschia = [h, h + SOTTILE]; }
+  if (c.pAlte != null && basse < 50 && h < 1000) { const f = c.notte && c.basseMod >= 50 && c.libero > .3 && c.credo >= .5 ? strato(Z, R, P, n, h, c.basseMod, c.basseMod) : null; if (f && f.base - h <= 60 && f.cima - h < 450) foschia = [f.base, Math.min(f.cima, f.base + SOTTILE)]; else if (c.aer >= .5) foschia = [h, h + SOTTILE]; }
   if (sat && c.alte >= 40 && c.zAlte > 0) velo = velatura(Z, P, T, n, c.zAlte);
   // sotto le velature viste dal satellite conta solo quello che resta: nubi basse, o medie che il modello vede davvero
   const media = velo ? (1 - (1 - (c.nubiMod ?? 0) / 100) / Math.max(.02, 1 - (c.basseMod ?? 0) / 100)) * 100 : tot; if (!s && (basse >= 50 || (!velo && tot >= 50))) s = strato(Z, R, P, n, h, tot, basse);
