@@ -11,8 +11,14 @@ export const inDbz = b => b * 60 / 255;
 export function componi(T, t) {
   const { w, h } = RIQUADRO, d = new Uint8Array(w * h); let max = 0, visti = 0;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X_ = x0 + i, Y_ = y0 + j, a = T[((X_ >> 8) - X[0]) * Y.length + (Y_ >> 8) - Y[0]]; if (!a) continue; const k = ((Y_ & 255) * 256 + (X_ & 255)) * 4; if (!a[k + 3]) continue; visti++; const v = d[j * w + i] = a[k]; if (v > max) max = v; }
-  return { t, d, max: inDbz(max), visti: visti / (w * h) };
+  return { t, d, f: sfuma(d, w, h), max: inDbz(max), visti: visti / (w * h) };
 }
+/** Il radar taglia tutto quello che sta sotto i 10 dBZ: il bordo degli echi deboli resta a gradini. Qui, attorno agli echi, si ricostruisce un pendio che scende sotto i 10: il contorno passa dove passerebbe senza il taglio. Dentro gli echi i valori non cambiano. S: 9,6 dBZ, appena sotto il taglio, F: 6 dBZ. */
+function sfuma(d, w, h) {
+  const o = Uint8Array.from(d), S = 41, F = 26;
+  for (let giro = 0; giro < 3; giro++) { const p = o.slice(); for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) { const k = j * w + i; if (d[k] > 24) continue; let s = 0; for (const [m, q] of VICINI) s += q * Math.min(56, Math.max(F, p[k + m[0] + m[1] * w])); o[k] = Math.min(S, s / 16); } } return o;
+}
+const VICINI = [[[0, 0], 4], [[1, 0], 2], [[-1, 0], 2], [[0, 1], 2], [[0, -1], 2], [[1, 1], 1], [[-1, 1], 1], [[1, -1], 1], [[-1, -1], 1]];
 export class Eco {
   constructor(prendi = tessera) { this.m = new Map(); this.prendi = prendi; }
   /** Immagine di un istante preciso, o null se non c'è. */

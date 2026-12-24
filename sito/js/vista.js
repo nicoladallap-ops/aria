@@ -131,6 +131,9 @@ export class Vista {
     this.eventi(); new ResizeObserver(() => this.misura()).observe(el); this.misura(); this.inquadra('3d', true); this.k.addEventListener('change', () => { this.mosso = true; }); this.tempo = performance.now(); r.setAnimationLoop(t => this.fotogramma(t));
   }
   su(nome, f) { this.ascolta[nome] = f; return this; }
+  /** Volo della camera in corso. Chi ne aspetta la fine va avvertito anche se un altro volo lo sostituisce, altrimenti il passaggio tra mappa e 3D resta a metà. */
+  get volo() { return this.volo_; }
+  set volo(v) { const p = this.volo_?.poi; this.volo_ = v; p?.(); }
   dillo(nome, x) { this.ascolta[nome]?.(x); }
   punto(lat, lon, z) { return new T.Vector3((lon - LON0) * KX, z / 1000, -(lat - LAT0) * KM_LAT); }
   terra(R, acqua) {
@@ -191,7 +194,7 @@ export class Vista {
   /** Il radar sta su un fondo scuro, come sui radar americani: mappa, rilievo e scie si adeguano. Le stazioni non hanno dBZ da mostrare e si tolgono. */
   notte() { const si = this.nome === 'dbz' && this.quale !== 'zone'; this.fondoU.uNotte.value = si ? 1 : 0; if (this.acceso.forza == null) this.matTerra.uniforms.uMix.value = this.forzaDi(false); this.el.classList.toggle('notte', si); const u = this.matScia?.uniforms; if (u) { u.uNeutro.value.set(si ? '#93a3ab' : INCHIOSTRO); u.uForza.value = (this.piana ? .55 : 1) * (si ? .45 : 1); } if (this.stazioniG) this.stazioniG.visible = this.acceso.stazioni && this.quale !== 'zone' && !si; }
   /** Immagine del radar in dBZ ({ d } nel riquadro di eco.js); null: nessun eco. */
-  eco(o) { const u = this.matTerra.uniforms, q = RIQUADRO; u.uEco.value?.dispose(); u.uEco.value = o ? this.velo(o.d, q.w, q.h) : this.velo(new Uint8Array(4), 2, 2); u.uREco.value = [q.x0, q.y0, q.lato]; this.mosso = true; }
+  eco(o) { const u = this.matTerra.uniforms, q = RIQUADRO; u.uEco.value?.dispose(); u.uEco.value = o ? this.velo(o.f, q.w, q.h) : this.velo(new Uint8Array(4), 2, 2); u.uREco.value = [q.x0, q.y0, q.lato]; this.mosso = true; }
   misurati(m) { if (m === this.misure) return; this.misure = m; if (this.nome === 'pr') this.scegliStazioni(); }
   strati(m) { const u = this.matTerra.uniforms, l = m.limite; this.limite = l; this.pioggia(m.pioggia); u.uLn.value?.dispose(); u.uLn.value = l ? this.velo(l.d, l.nx, l.ny, T.RGBAFormat) : this.velo(new Uint8Array(16), 2, 2, T.RGBAFormat); u.uRLn.value = l ? l.r : [0, 0, 1, 1]; this.mosso = true; }
   /** Scarto tra 2 m e primo livello del modello (°C) e quota del suo terreno. */
