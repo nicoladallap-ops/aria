@@ -72,7 +72,7 @@ export function quali(t, g = RETE) { const s = [0, 1].flatMap(a => [0, 1].map(b 
 /** Un'immagine come canali di numeri, righe da sud a nord. Se non è ancora pronta EUMETSAT risponde con un errore. */
 async function canali(strato, t, quanti) {
   const { W, H } = RETE, r = await fetch(indirizzo(strato, t), { signal: AbortSignal.timeout(20000) }); if (!r.ok || !(r.headers.get('content-type') || '').includes('png')) throw new Error('immagine non pronta');
-  const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), g = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, W, H).data, o = Array.from({ length: quanti }, () => new Uint8Array(W * H));
+  const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), g = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, W, H).data, o = Array.from({ length: quanti }, () => new Uint8Array(W * H)); let vuote = 0; for (let k = 3; k < d.length; k += 4) if (!d[k]) vuote++; if (vuote > .02 * W * H) throw new Error('immagine incompleta');
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = ((H - 1 - y) * W + x) * 4; for (let c = 0; c < quanti; c++) o[c][y * W + x] = d[k + c]; } return o;
 }
 /** La fotografia di un istante, da guardare. Solo nella pagina: su GitHub la scarica preparazione/satellite.py. */
