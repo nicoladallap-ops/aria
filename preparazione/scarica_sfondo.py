@@ -17,6 +17,7 @@ USCITA = Path(__file__).resolve().parent.parent / "sito" / "dati" / "sfondo"
 G = {"lon0": 10.32, "dlon": 0.03, "nx": 96, "lat0": 44.72, "dlat": 0.02, "ny": 122}      # griglia regolare, da sud a nord
 QUOTE = [10, 36, 76, 126, 185, 250, 322, 402, 490, 586, 688, 798, 915, 1040, 1170, 1310, 1600, 1900, 2250, 2650, 3100, 3700, 4400, 5200, 6100, 7100, 8100, 9200, 10400, 11800, 13400, 15200]
 PASSO_ALTO = 3                       # sopra i 4000 m bastano un punto ogni tre; fino a 15 km perché i temporali estivi arrivano lì
+NUBI_FINO = 13000                    # più in alto non si cercano nubi
 SUPERFICIE = ["T_2M", "TD_2M", "U_10M", "V_10M", "PS", "CLCT", "CLCL"]
 sess = requests.Session(); sess.headers["User-Agent"] = "aria-3d (uso personale, un giro all'ora)"
 sess.mount("https://", requests.adapters.HTTPAdapter(pool_connections=16, pool_maxsize=16))
@@ -128,25 +129,34 @@ def quote_livelli(modello, corsa, gr, cartella):
     return liv, z
 
 
+def fette(liv, z):
+    """Per la copertura nuvolosa si leggono tutti i livelli del modello, non uno ogni due o tre: uno strato sottile tra due livelli scelti andrebbe perso. Livello del modello -> livello scelto più vicino."""
+    fine = [k for k in range(len(liv)) if np.median(z[k]) <= NUBI_FINO]
+    return {j: min(fine, key=lambda k: abs(liv[k] - j)) for j in range(liv[fine[-1]], 66)}
+
+
 def una_ora(modello, corsa, passo, gr, liv, z):
     inizio = datetime.strptime(corsa, "%Y-%m-%dT%H").replace(tzinfo=timezone.utc); valida = inizio + timedelta(hours=passo)
     bassi = [k for k in range(len(liv)) if np.median(z[k]) - np.median(z[0]) < 4000]
     lavori = [(p, k, liv[k]) for p in ("T", "QV", "U", "V") for k in range(len(liv))] + [("W", k, liv[k]) for k in bassi[4::3] + [k for k in range(len(liv)) if k not in bassi][1::3]] + [(p, None, None) for p in SUPERFICIE]
+    fetta = fette(liv, z); lavori += [("CLC", ("clc", j), j) for j in fetta]
     def fai(l):
         p, k, lv = l
         try: return l, gr.porta(grib(prendi(url(modello, p, corsa, passo, lv))))
         except FileNotFoundError:
-            if k is None: return l, None
+            if k is None or p == "CLC": return l, None
             raise
     with ThreadPoolExecutor(14) as ex: ris = dict(ex.map(fai, lavori))
-    campi = []
+    campi, nubi = [], {}
     for (p, k, lv), v in ris.items():
         if v is None: continue
+        if p == "CLC": n = fetta[lv]; nubi[n] = np.maximum(nubi[n], v) if n in nubi else v; continue          # nella fetta conta il livello più coperto
         if p in ("T", "T_2M", "TD_2M"): v = v - 273.15
         elif p == "QV": v = 1000 * np.clip(v, 0, None)
         elif p == "PS": p, v = "PSR", v / 100 / (1 - 2.25577e-5 * gr.suolo) ** 5.25588
         if k is not None and k not in bassi: v = v[::PASSO_ALTO, ::PASSO_ALTO]
         campi.append((p, -1 if k is None else k, v, p == "W"))
+    campi += [("CLC", k, np.round(np.clip(v, 0, 100) / 4) * 4, False) for k, v in sorted(nubi.items())]          # copertura di ogni livello (%), a passi di 4: basta, e il file resta piccolo
     nome = USCITA / f"{valida:%Y%m%d%H}.bin"
     n = scrivi(nome, {"tipo": "sfondo", "modello": modello, "corsa": f"{inizio:%Y-%m-%dT%H:%MZ}", "valida": f"{valida:%Y-%m-%dT%H:%MZ}", "griglia": G, "passo_alto": PASSO_ALTO}, campi)
     print(f"  {nome.name}: {len(campi)} campi, {n // 1024} kB"); return nome
@@ -182,7 +192,7 @@ def lontane(adesso, gr, liv, z, cartella, ogni=3, fino=26):
 def principale(ore_avanti=4, ore_tenute=6):
     adesso = datetime.now(timezone.utc); cartella = Path(os.environ.get("ARIA_CACHE", USCITA.parent.parent.parent / "cache")); USCITA.mkdir(parents=True, exist_ok=True)
     # file scritti con un altro elenco di livelli o di campi: non si possono mescolare, si ricomincia
-    formato, segno_f = f"{len(QUOTE)} livelli, pressione ridotta", cartella / "formato.txt"
+    formato, segno_f = f"{len(QUOTE)} livelli, pressione ridotta, nubi per livello", cartella / "formato.txt"
     if not segno_f.exists() or segno_f.read_text() != formato:
         for f in [*USCITA.glob("*.bin"), *cartella.glob("quote_*.npz"), *cartella.glob("ultima_corsa.txt")]: f.unlink()
         cartella.mkdir(parents=True, exist_ok=True); segno_f.write_text(formato)
