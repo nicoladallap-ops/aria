@@ -87,7 +87,7 @@ function mostra() {
 }
 /** Pressione, nubi, zero termico e grandezze per i temporali: si calcolano dopo, così la mappa non aspetta. Restano insieme all'ora a cui valgono. */
 function temporali(e) {
-  if (e !== E) return; if (!e.mp) { e.mp = mappe(e.reg, e.S); Object.assign(e.mp.M, cielo(e.reg, e.S), { p: alMare(e.S, M.G, e.baro, e.rif, e.fP) }); }
+  if (e !== E) return; if (!e.mp) { const mp = mappe(e.reg, e.S); Object.assign(mp.M, cielo(e.reg, e.S), { p: alMare(e.S, M.G, e.baro, e.rif, e.fP) }); e.mp = mp; }
   manda({ tipo: 'temporali', ...e.mp, quando, satellite: e.S.sat || null });
 }
 /** Precipitazioni e quota neve all'ora mostrata: radar per adesso e per il passato, modelli per dopo. */

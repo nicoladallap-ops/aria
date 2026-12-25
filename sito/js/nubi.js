@@ -12,6 +12,7 @@ const soglia = p => p > 400 ? .956 : 1.03;
 /** Strato di nubi più basso che copre più di metà del cielo. Z, R, P: quota, umidità e pressione, dal basso in alto. h: suolo; tot e basse: cielo coperto (0-100).
     Ritorna { base, cima } in metri sul mare, o null se il cielo è sereno o poco nuvoloso. */
 export function strato(Z, R, P, n, h, tot, basse) {
+  tot = Math.max(tot, basse);          // per gli arrotondamenti il totale può uscire un soffio sotto le basse
   const taglia = (i, s) => i > 0 && R[i] !== R[i - 1] && (R[i] - s) * (R[i - 1] - s) <= 0 ? Z[i - 1] + (s - R[i - 1]) / (R[i] - R[i - 1]) * (Z[i] - Z[i - 1]) : Z[i]; let a = -1, s = 0;
   if (basse >= 50) { let m = -1; for (let i = 0; i < n && P[i] > 800; i++) if (m < 0 || R[i] > R[m]) m = i; if (m >= 0) { s = Math.min(1, R[m] - .004); for (a = 0; a < n && R[a] < s; a++); } }
   if (a < 0 && tot >= 50) { let m = -1; for (let i = 0; i < n; i++) if (P[i] <= 800) { const d = R[i] - soglia(P[i]); if (d >= 0) { m = i; break; } if (m < 0 || d > R[m] - soglia(P[m])) m = i; } if (m >= 0) { a = m; s = Math.min(soglia(P[m]), R[m]); } }
@@ -50,7 +51,7 @@ const fondoVelo = (Z, R, n, b, fondo) => { let k = 0; while (k < n - 1 && Z[k + 
     Le nubi si cercano una fascia alla volta (basse fino a 3000 m, medie fino a 5000, alte), ognuna con quello che ne sa: il satellite dove la vede, la sua memoria dove è coperta da nubi più alte, il modello dove non si è mai vista. Così la nebbia non sparisce quando sopra passano dei cumuli, e i cumuli non diventano nebbia.
     Ritorna quanto cielo è coperto (tot, basse), gli strati dal basso in alto [[base, cima, chi lo dice], ...] (chi: satellite, memoria = visto dal satellite prima che lo coprissero nubi più alte, aeroporto, modello), velo = strato delle nubi alte viste dal satellite, spesso (0-1) quanto copre alla vista, foschia = [base, cima] della nebbia che il satellite non vede: sta fuori dagli strati e dal cielo coperto. */
 export function nuvole(Z, R, P, T, n, h, c) {
-  const tot = c.nubi ?? 0, basse = c.nubiBasse ?? 0, sat = c.pAlte > .3, mod = delModello(c, h), out = [], medie = c.medie ?? 0; let foschia = null, velo = null;
+  const basse = c.nubiBasse ?? 0, tot = Math.max(c.nubi ?? 0, basse), sat = c.pAlte > .3, mod = delModello(c, h), out = [], medie = c.medie ?? 0; let foschia = null, velo = null;
   // con nebbia al suolo l'umidità è quasi sempre oltre il 90 %: 295 volte su 300 agli aeroporti, dal 22 al 25 dicembre 2026, e mai sotto l'85. Dove le stazioni misurano aria più secca la nebbia ricordata o del modello non c'è
   const secca = n > 0 && Z[0] - h < 80 && R[0] < .88, suolo = x => x && x[0] - h <= 60 && x[1] - h < 700, nebbiaMod = mod && !secca ? mod.find(suolo) : null, nota = c.aer >= .5 || (c.era >= .5 && !secca), chi = c.pBasse > .3 ? c.etaBasse > 14 ? 'memoria' : 'satellite' : 'modello', chiSuolo = c.aer >= .5 ? 'aeroporto' : c.era >= .5 ? 'memoria' : 'modello';          // nota: la nebbia vista da un aeroporto, o dal satellite prima che la coprisse una nube più alta
   if (sat && c.alte >= 40 && c.zAlte > 0) velo = velatura(Z, P, T, n, c.zAlte);
