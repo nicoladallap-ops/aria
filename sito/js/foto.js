@@ -24,17 +24,20 @@ export const SOTTO = { sereno: 0, bassa: 1, media: 2, ignoto: 3, acqua: 4, chiar
     Ricavato dagli aeroporti, 556 osservazioni sotto nubi alte dal 23 al 25 dicembre 2026, e controllato su 13 giorni mai usati, tra febbraio e agosto dello stesso anno: dove dice nube ha ragione 474 volte su 559, dove dice suolo 279 su 302. */
 export const sottoIlVelo = (vis, ir) => .036 * vis - .022 * ir - 1.854, SICURO = .85;
 /** Colonne del modello su una maglia di 5 x 5 punti, con la quota a cui si trova ogni temperatura. Per le nubi alte e medie: scendendo dal punto più freddo, la prima quota mite come la nube. Per le basse conta anche l'umidità: con un'inversione la stessa temperatura si trova a più quote, e la nube sta sotto il coperchio. */
+const maglie = new WeakMap();
 function maglia(S) {
-  const g = S.g, n = 5, C = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+  if (maglie.has(S)) return maglie.get(S); const g = S.g, n = 5, C = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const c = colonna(S, g.lat0 + g.dlat * (g.ny - 1) * j / (n - 1), g.lon0 + g.dlon * (g.nx - 1) * i / (n - 1)), L = c.z.length, R = Float64Array.from(c.T, (t, l) => umida(t, c.q[l], c.p[l])); let f = L - 1, acqua = 0; for (let l = 0; l < L; l++) { if (c.z[l] > 6000 && c.T[l] < c.T[f]) f = l; if (l) acqua += (c.q[l] + c.q[l - 1]) / 2 * (c.p[l - 1] - c.p[l]) / 98.0665; }
     const su = t => { if (t <= c.T[f]) return c.z[f]; for (let l = f; l > 0; l--) if (c.T[l - 1] >= t) return c.z[l - 1] + (c.T[l - 1] - t) / Math.max(1e-6, c.T[l - 1] - c.T[l]) * (c.z[l] - c.z[l - 1]); return c.z[0]; }, giu = t => cimaDa(c.z, c.T, R, L, c.z[0], t) ?? su(t), tav = q => Float32Array.from({ length: 256 }, (_, k) => q(gradi(k)));
-    C.push({ alte: tav(su), basse: tav(giu), t3: aQuota(c, 3000, 'T'), t5: aQuota(c, 5000, 'T'), suolo: c.hs, t2: c.t2, td2: c.td2, acqua }); }
-  return (lat, lon) => C[fra(Math.round((lat - g.lat0) / (g.dlat * (g.ny - 1)) * (n - 1)), 0, n - 1) * n + fra(Math.round((lon - g.lon0) / (g.dlon * (g.nx - 1)) * (n - 1)), 0, n - 1)];
+    C.push({ alte: tav(su), basse: tav(giu), t3: aQuota(c, 3000, 'T'), t5: aQuota(c, 5000, 'T'), suolo: c.hs, t2: c.t2, td2: c.td2, acqua, prof: Float32Array.from({ length: 61 }, (_, k) => aQuota(c, Math.max(c.z[0], 250 * k), 'T')) }); }
+  const qui = (lat, lon) => C[fra(Math.round((lat - g.lat0) / (g.dlat * (g.ny - 1)) * (n - 1)), 0, n - 1) * n + fra(Math.round((lon - g.lon0) / (g.dlon * (g.nx - 1)) * (n - 1)), 0, n - 1)]; maglie.set(S, qui); return qui;
 }
-/** Quello che del modello serve a tenere la storia. suolo(lat, lon): quota del terreno; mezza(lat, lon): cima (m) di una nube media che il modello mette lì, senza averne di basse; 0 se non c'è. Fuori dalla sua zona vale il punto più vicino. */
+/** Quello che del modello serve a tenere la storia. suolo(lat, lon): quota del terreno; mezza(lat, lon): cima (m) di una nube media che il modello mette lì, senza averne di basse; 0 se non c'è. Fuori dalla sua zona vale il punto più vicino.
+    opaca(lat, lon, z, t, sotto): quanto è spessa una nube alta che sta a z metri e nell'infrarosso sembra a t gradi, da 0 (non c'è) a 1 (non passa niente). Una velatura sottile lascia passare il calore di quello che ha sotto: più t somiglia a quello, più è sottile.
+    sotto: temperatura della nube bassa che ha sotto, se si conosce; altrimenti è il suolo, che al satellite sembra circa 4 °C più freddo dell'aria. */
 export function luogo(S) {
   const g = S.g, L = S.L, dove = (lat, lon) => fra(Math.round((lat - g.lat0) / g.dlat), 0, g.ny - 1) * g.nx + fra(Math.round((lon - g.lon0) / g.dlon), 0, g.nx - 1), piena = (k, l) => S.clc ? S.clc[k * L + l] >= 50 : umida(S.T[k * L + l], S.q[k * L + l], S.p[k * L + l]) > .97;
-  return { suolo: (lat, lon) => S.hs[dove(lat, lon)], mezza(lat, lon) { const k = dove(lat, lon); let cima = 0; for (let l = 0; l < L; l++) { const z = S.z[k * L + l]; if (z > 6500) break; if (!piena(k, l)) continue; if (z < MEDIA) return 0; cima = z; } return cima; } };
+  const col = maglia(S); return { suolo: (lat, lon) => S.hs[dove(lat, lon)], opaca(lat, lon, z, t, sotto) { const p = col(lat, lon).prof, i = fra(z / 250, 0, 59.99), k = i | 0, T = p[k] + (i - k) * (p[k + 1] - p[k]), s = Number.isFinite(sotto) ? sotto : S.t2[dove(lat, lon)] - 4; return fra((s - t) / Math.max(8, s - T), .04, 1); }, mezza(lat, lon) { const k = dove(lat, lon); let cima = 0; for (let l = 0; l < L; l++) { const z = S.z[k * L + l]; if (z > 6500) break; if (!piena(k, l)) continue; if (z < MEDIA) return 0; cima = z; } return cima; } };
 }
 /** Da che parte sta il sole: gradi da nord verso est. */
 export function versoSole(ms, lat, lon) { const p = Math.PI / 180, h = sole(ms, lat, lon) * p, n = (Date.UTC(new Date(ms).getUTCFullYear(), new Date(ms).getUTCMonth(), new Date(ms).getUTCDate()) - Date.UTC(new Date(ms).getUTCFullYear(), 0, 0)) / 864e5, de = 23.45 * Math.sin(2 * Math.PI * (284 + n) / 365) * p, a = Math.acos(fra((Math.sin(de) - Math.sin(lat * p) * Math.sin(h)) / (Math.cos(lat * p) * Math.cos(h)), -1, 1)) / p; return sole(ms + 6e5, lat, lon) > sole(ms, lat, lon) ? a : 360 - a; }

@@ -47,8 +47,9 @@ vec2 strati(vec2 r) { ivec2 M = textureSize(uPar, 0) - 1; vec2 q = r * vec2(M + 
   for (int k = 0; k < 4; k++) { float s = 0.; for (int j = 0; j < 4; j++) if (abs(t[j].x - t[k].x) < 500.) s += w[j]; if (w[k] > 0. && s > m) { m = s; c = t[k].x; } }
   vec2 v = vec2(0.); for (int k = 0; k < 4; k++) if (abs(t[k].x - c) < 500.) v += w[k] * vec2(t[k].x, 1.); return vec2(v.x / max(.001, v.y), 1.) * smoothstep(.40, .60, su); }
 // strati di nubi: ogni piano ha il suo colore, e dove ce n'è più d'uno i colori si alternano a strisce larghe uguali. a: quali piani ci sono; k: il k-esimo tra quelli
-vec3 colorePiano(float k, vec4 a) { float s = -1.; for (int i = 0; i < 4; i++) { s += a[i]; if (a[i] > .5 && s > k - .5) return uPiani[i]; } return uPiani[3]; }
-vec4 strisce(vec4 f, float q) { float m = max(max(f.x, f.y), max(f.z, f.w)); if (m < .3) return vec4(0.); vec4 a = step(min(.5, m - .001), f); float n = dot(a, vec4(1.)), p = q * n, w = max(1e-4, fwidth(q) * n), k = mod(floor(p), n), r = fract(p); vec3 c = n < 1.5 ? colorePiano(0., a) : mix(colorePiano(mod(k + n - 1., n), a), colorePiano(k, a), smoothstep(0., min(1., 1.4 * w), r)); return vec4(c, smoothstep(.34, .42, m)); }
+// una velatura sottile ha un valore più basso: resta il suo colore, ma tenue
+vec4 colorePiano(float k, vec4 a, vec4 f) { float s = -1.; for (int i = 0; i < 4; i++) { s += a[i]; if (a[i] > .5 && s > k - .5) return vec4(uPiani[i], mix(.22, 1., clamp((f[i] - .55) / .40, 0., 1.))); } return vec4(uPiani[3], 1.); }
+vec4 strisce(vec4 f, float q) { float m = max(max(f.x, f.y), max(f.z, f.w)); if (m < .3) return vec4(0.); vec4 a = step(min(.5, m - .001), f); float n = dot(a, vec4(1.)), p = q * n, w = max(1e-4, fwidth(q) * n), k = mod(floor(p), n), r = fract(p); vec4 c = n < 1.5 ? colorePiano(0., a, f) : mix(colorePiano(mod(k + n - 1., n), a, f), colorePiano(k, a, f), smoothstep(0., min(1., 1.4 * w), r)); return vec4(c.rgb, c.a * smoothstep(.34, .42, m)); }
 // dBZ in un punto. Tra i punti delle tessere si passa con una curva di Mitchell su sedici vicini: contorni lisci e nessun quadretto, senza abbassare i nuclei
 uniform sampler2D uEco; uniform vec3 uREco;
 vec4 mitchell(float f) { vec4 x = vec4(1. + f, f, 1. - f, 2. - f), a = ((7. * x - 12.) * x * x + 16. / 3.) / 6., b = (((-7. / 3. * x + 12.) * x - 20.) * x + 32. / 3.) / 6.; return vec4(b.x, a.y, a.z, b.w); }

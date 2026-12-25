@@ -2,7 +2,7 @@
 import { Rilievo, espandi, scarica } from './rilievo.js';
 import { Vista, leggero } from './vista.js';
 import { tavolozza, posto, SUOLO, COLONNE, PIANI } from './colori.js';
-import { piano } from './nubi.js';
+import { piano, APPENA } from './nubi.js';
 import { Sezione, Colonna, strada, prossime, minutiPioggia, odografa, FASCE, verso, num, ROSSO, VERDE } from './grafici.js';
 import { INFO, tastoInfo, chiudiInfo, conErrori } from './spiega.js';
 import { daDove, bulboUmido, pressioneStd, thetaEda } from './fisica.js';
@@ -158,11 +158,11 @@ const testa = (chi, t, ...altro) => el('figcaption', {}, el('h3', { textContent:
 /** Il cielo in poche parole: quanto è coperto e, dall'alto in basso come si vedrebbero sulla verticale, gli strati di nubi uno per uno, ognuno con il colore che ha sulla mappa degli strati. */
 function cielo(c, h, mm) {
   if (c?.nubi == null) return null; const n = c.nubi, S = c.strati, q = `, ${num(Math.round(n / 5) * 5, 0)}`, conSat = c.sat && c.sat.ore < 5, sat = conSat ? `%, satellite ${ora(c.sat.t)}` : '%, dal modello';
-  const che = n < 12 ? 'sereno' : n < 40 ? 'poco nuvoloso' : n < 62 ? 'in parte nuvoloso' : n < 88 ? 'molto nuvoloso' : 'coperto', out = [mm >= .1 && n < 88 ? riga('Cielo', '', 'nubi che precipitano') : riga('Cielo', sat, (S.length && piano(S[0][0], h) === 3 && !c.foschia && n >= 50 ? 'velato' : che) + q)], a = c.scalo, m = c.moto;
+  const che = n < 12 ? 'sereno' : n < 40 ? 'poco nuvoloso' : n < 62 ? 'in parte nuvoloso' : n < 88 ? 'molto nuvoloso' : 'coperto', out = [mm >= .1 && n < 88 ? riga('Cielo', '', 'nubi che precipitano') : riga('Cielo', sat, (c.velo && S.length === 1 && !c.foschia && c.spesso < .9 ? c.spesso >= APPENA ? 'velato' : n < 12 ? 'sereno' : 'quasi sereno' : che) + q)], a = c.scalo, m = c.moto;
   const tra = (x, y, p) => `${metri(Math.round(x / p) * p).slice(0, -2)}-${circa(y, p)}`, fonte_ = { modello: conSat ? ', dal modello' : '', memoria: ', viste prima che altre le coprissero', aeroporto: ", la vede l'aeroporto" }, NOMI = ['Nebbia', 'Nubi basse', 'Nubi medie', 'Nubi alte'];
   for (const s of [...S].reverse()) {
     const [b, t, chi] = s, p = piano(b, h), v = s === c.velo || (c.velo && b === c.velo[0]); let r;
-    if (v) r = riga(p === 3 ? 'Velature' : t - b > 3500 ? 'Nubi spesse' : NOMI[p], m ? `quota dal moto, verso ${verso((daDove(m.u, m.v) + 180) % 360)} a ${num(3.6 * Math.hypot(m.u, m.v), 0)} km/h` : 'quota stimata', tra(b, t, 100)); else if (!p) r = riga(t - h > 700 ? 'Nube al suolo' : NOMI[0], `spessa circa ${circa(Math.max(50, t - h), 50)}${chi === 'memoria' ? ', vista prima che la coprissero' : fonte_[chi] || ''}`, `${circa(h, h < 200 ? 10 : 50)} (suolo)`); else r = riga(t - b > 3500 ? 'Nubi spesse' : NOMI[p], `${b - h < 5000 ? `${circa(b - h, 50)} sopra il suolo` : ''}${fonte_[chi] || ''}`.replace(/^, /, ''), tra(b, t, p < 2 ? 50 : 100));
+    if (v) r = riga(c.spesso < APPENA ? 'Velature appena visibili' : c.spesso < .6 ? 'Velature sottili' : c.spesso < .9 ? 'Velature' : t - b > 3500 ? 'Nubi spesse' : NOMI[p], m ? `quota dal moto, verso ${verso((daDove(m.u, m.v) + 180) % 360)} a ${num(3.6 * Math.hypot(m.u, m.v), 0)} km/h` : 'quota stimata', tra(b, t, 100)); else if (!p) r = riga(t - h > 700 ? 'Nube al suolo' : NOMI[0], `spessa circa ${circa(Math.max(50, t - h), 50)}${chi === 'memoria' ? ', vista prima che la coprissero' : fonte_[chi] || ''}`, `${circa(h, h < 200 ? 10 : 50)} (suolo)`); else r = riga(t - b > 3500 ? 'Nubi spesse' : NOMI[p], `${b - h < 5000 ? `${circa(b - h, 50)} sopra il suolo` : ''}${fonte_[chi] || ''}`.replace(/^, /, ''), tra(b, t, p < 2 ? 50 : 100));
     r.className = 'piano p' + p; out.push(r);
   }
   if (c.foschia) { const r = riga(NOMI[0], a && (a.nebbia || a.banchi || a.vis < 3000) ? "sottile: il satellite non la vede, l'aeroporto sì" : 'probabile, sottile: di notte il satellite non la distingue', `${circa(h, h < 200 ? 10 : 50)} (suolo)`); r.className = 'piano p0'; out.push(r); }
