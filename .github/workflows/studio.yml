@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q -r preparazione/requirements.txt rasterio numba s3fs omfiles fsspec pyproj pillow h5py matplotlib 2>&1 | tail -2
-      - run: mkdir -p uscita/stagioni; python -u studio/sat6.py 2>&1 | tee uscita/stagioni/registro.txt
+      - run: mkdir -p uscita/oggi; python -u studio/sat7.py 2>&1 | tee uscita/oggi/registro.txt
       - name: Tiene i risultati nel ramo studio-dati
         run: |
           [ -d uscita ] && [ -n "$(ls -A uscita)" ] || { echo "niente"; exit 0; }
