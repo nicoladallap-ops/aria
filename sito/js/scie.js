@@ -2,7 +2,7 @@
 // Frecce: ferme, su una maglia regolare, più lunghe dove il vento è più forte.
 // I punti stanno nello spazio della scena (x verso est, y quota, z verso sud, in km); le distanze tra le linee si misurano in punti dello schermo, come se il terreno fosse piatto: così anche in 3D una linea dietro un monte non toglie il posto a quelle davanti.
 /** Secondi di coda di un tratto e ogni quanti secondi ne passa un altro sulla stessa linea. */
-export const CODA = 1.1; const RITMO = [1.9, 2.7], CALMA = .15, BORDO = 26, PIU_LUNGO = 1.5, ORA = () => performance.now();
+export const CODA = 1.1; const RITMO = [1.9, 2.7], CALMA = .3, BORDO = 26, PIU_LUNGO = 1.5, ORA = () => performance.now();
 const caso = (a, b) => a + Math.random() * (b - a);
 export class Scie {
   /** aria(x, z, y, o): vento in un punto; y null alla partenza. Scrive in o velocità verso est, nord e alto (m/s) e la quota a cui passa la linea (km); false dove non c'è. */
@@ -81,7 +81,7 @@ export class Scie {
     const s0 = passo / km; if (piana && !(Math.abs(Math.log(s0 / this.sF)) < .04)) this.sF = s0; const s = piana ? this.sF : 2 ** Math.floor(Math.log2(s0 / 2)), r = Math.min(this.r, piana ? 1e9 : this.r), i0 = Math.ceil((cx - r) / s), i1 = Math.floor((cx + r) / s), j0 = Math.ceil((cz - r) / s), j1 = Math.floor((cz + r) / s), zeri = k => k ? Math.min(6, 31 - Math.clz32(k & -k)) : 6;
     const seg = (a, b, w, l, e = 1) => { if (n >= this.posti) return; const x = n * 3, y = n * 4; aA[x] = a[0]; aA[x + 1] = a[1]; aA[x + 2] = a[2]; aB[x] = b[0]; aB[x + 1] = b[1]; aB[x + 2] = b[2]; aT[y] = aT[y + 1] = aT[y + 2] = aT[y + 3] = 0; aV[y] = -9; aV[y + 1] = 1e9; aV[y + 2] = w; aV[y + 3] = l; aE[n * 2] = aE[n * 2 + 1] = e; n++; };
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = i * s, z = j * s, q = this.dove(x, z); if (!q || !this.dentro(q[0], q[1])) continue; const k = this.fuoco / q[2]; if (!piana && (Math.hypot(x - cx, z - cz) > r || s * 2 ** Math.min(zeri(i), zeri(j)) * k < .84 * passo)) continue; if (!this.aria(x, z, null, o)) continue;
-      const V = Math.hypot(o[0], o[1]), w = o[2], y = o[3], f = Math.min(1, V / 14) ** .6, L = V < .3 ? 0 : 9 + 21 * f, l = 1 + .5 * f, vede = Math.min(1, .5 + .3 * V); this.lista.push([x, z, o[0], o[1], L]); if (!L) { const e = 1.1 / k; seg([x - e, y, z], [x + e, y, z], 0, 1.5, .6); continue; } const dx = o[0] / V, dz = -o[1] / V, a = L / 2 / k, quota = (p, r) => this.aria(p, r, null, o) ? o[3] : y, c = [x - dx * a, 0, z - dz * a], b = [x + dx * a, 0, z + dz * a]; c[1] = quota(c[0], c[2]); b[1] = quota(b[0], b[2]);
+      const V = Math.hypot(o[0], o[1]), w = o[2], y = o[3], f = Math.min(1, V / 14) ** .6, L = V < .4 ? 0 : 9 + 21 * f, l = 1 + .5 * f, vede = Math.min(1, .5 + .3 * V); this.lista.push([x, z, o[0], o[1], L]); if (!L) { const e = 1.1 / k; seg([x - e, y, z], [x + e, y, z], 0, 1.5, .6); continue; } const dx = o[0] / V, dz = -o[1] / V, a = L / 2 / k, quota = (p, r) => this.aria(p, r, null, o) ? o[3] : y, c = [x - dx * a, 0, z - dz * a], b = [x + dx * a, 0, z + dz * a]; c[1] = quota(c[0], c[2]); b[1] = quota(b[0], b[2]);
       seg(c, b, w, l, vede); const g = Math.min(.42 * L, 9) / k, su = (c[1] - b[1]) * g / (2 * a); for (const e of [.5, -.5]) seg([b[0] - (dx * .866 - dz * e) * g, b[1] + su, b[2] - (dz * .866 + dx * e) * g], b, w, l, vede); }
     this.n = n; this.spostata = false; this.ultimo = t; this.piena = true;
   }

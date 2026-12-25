@@ -72,6 +72,7 @@ function ventoFine(S, G, G0, perc, Y) {
   if (p > 1) for (const v of [F.du, F.dv]) { for (let j = 0; j < ny; j += 2) for (let i = 1; i < nx; i += 2) { const a = (j * nx + i - 1) * nz, b = i + 1 < nx ? a + 2 * nz : a, q = a + nz; for (let k = 0; k < nz; k++) v[q + k] = (v[a + k] + v[b + k]) / 2; } for (let j = 1; j < ny; j += 2) for (let i = 0; i < nx; i++) { const a = ((j - 1) * nx + i) * nz, b = j + 1 < ny ? a + 2 * nx * nz : a, q = a + nx * nz; for (let k = 0; k < nz; k++) v[q + k] = (v[a + k] + v[b + k]) / 2; } }
   return F;
 }
+const FORTE = 4;                       // m/s: con vento più forte di così una stazione ferma è riparata, non dice che è calma
 const TETTO = 60;                      // oltre questo costo, anche nell'aria stabile, impedire ogni salita peggiora il vento alle stazioni nascoste
 /** Campi 3D sulla griglia G: T, q, u, v, w, p, th (θ virtuale), conta (peso delle stazioni, 0-1). Indice (j*nx+i)*nz+k. */
 export function campi(S, G, C, flusso, { senzaFlusso = false, fine = null, fF = 1 } = {}) {
@@ -104,6 +105,19 @@ export function ritocca(A, G, st, giri = 2, L = 2) {
   const { nx, ny, nz } = G, kx = G.dlon * 77.4, ky = G.dlat * 111.2, ri = Math.ceil(2.4 * L / kx), rj = Math.ceil(2.4 * L / ky), v = st.filter(s => G.dentro(s.lat, s.lon, 1)).map(s => { const [x, y] = G.xy(s.lat, s.lon); return { s, x, y }; });
   for (let g = 0; g < giri; g++) { const su = new Float32Array(nx * ny), sv = new Float32Array(nx * ny), sw = new Float32Array(nx * ny), sz = new Float32Array(nx * ny); for (const { s, x, y } of v) { const w = ventoA10(A, G, s.lat, s.lon, s.z), f = s.fat || 1, a = (s.u * f - w[0]) / .72, b = (s.v * f - w[1]) / .72; for (let j = Math.max(0, Math.round(y) - rj); j <= Math.min(ny - 1, Math.round(y) + rj); j++) for (let i = Math.max(0, Math.round(x) - ri); i <= Math.min(nx - 1, Math.round(x) + ri); i++) { const d2 = (((i - x) * kx) ** 2 + ((j - y) * ky) ** 2) / (L * L), c = j * nx + i, p = Math.exp(-d2 / 2 - ((G.hs[c] - s.z) / 180) ** 2 / 2); if (p < .03) continue; su[c] += p * a; sv[c] += p * b; sw[c] += p; sz[c] += p * s.z; } }
     for (let c = 0; c < nx * ny; c++) { if (!sw[c]) continue; const t = 1 / Math.max(1, sw[c]), a = su[c] * t, b = sv[c] * t, h = Math.max(G.hs[c], sz[c] / sw[c]); for (let k = G.k0[c]; k < nz && G.zc[k] < h + 320; k++) { const q = c * nz + k, f = Math.exp(-((Math.max(0, G.zc[k] - h - 40) / 90) ** 2) / 2); A.u[q] += a * f; A.v[q] += b * f; } } }
+  return A;
+}
+/** Vento debole. Correggere u e v annulla il vento del modello dove una stazione è ferma, ma tra una stazione e l'altra ne resta un avanzo, con una direzione che nessuno misura: la sera del 25 dicembre 2026,
+    a ovest di Castel d'Azzano, 2 km/h da est con le stazioni attorno a zero o con vento da ovest. Qui velocità e direzione si leggono a parte: la prima non supera quella delle stazioni vicine, zeri compresi;
+    la seconda, in pianura, è quella degli anemometri che girano. Più il vento è forte meno conta. Nascondendo le stazioni l'errore altrove resta uguale. */
+export function quiete(A, G, st, L = 4) {
+  const { nx, ny, nz } = G, n = nx * ny, N = () => new Float32Array(n), kx = G.dlon * 77.4, ky = G.dlat * 111.2, ri = Math.ceil(2.6 * L / kx), rj = Math.ceil(2.6 * L / ky), P = N(), W = N(), V = N(), Z = N(), X = N(), Y = N(), Q = N();
+  for (const s of st) { const [x, y] = G.xy(s.lat, s.lon), v = Math.hypot(s.u, s.v), m = 1 / FORMA.V.molt(s); for (let j = Math.max(0, Math.round(y) - rj); j <= Math.min(ny - 1, Math.round(y) + rj); j++) for (let i = Math.max(0, Math.round(x) - ri); i <= Math.min(nx - 1, Math.round(x) + ri); i++) {
+    const c = j * nx + i, d2 = ((i - x) * kx) ** 2 + ((j - y) * ky) ** 2, g = m * Math.exp(-d2 / (2 * L * L) - ((G.hs[c] - s.z) / 150) ** 2 / 2); if (g < .03 * m) continue; const p = g / (d2 + .8); W[c] += g; P[c] += p; V[c] += p * v * (s.fat || 1); Z[c] += p * s.z; if (v > .27) { X[c] += p * s.u / v; Y[c] += p * s.v / v; Q[c] += p; } } }
+  const pi = Math.max(1, Math.round(2.5 / kx)), pj = Math.max(1, Math.round(2.5 / ky)), piatto = (x, y) => { let a = 1e9, b = -1e9; for (const j of [-pj, 0, pj]) for (const i of [-pi, 0, pi]) { const h = G.hs[Math.max(0, Math.min(ny - 1, y + j)) * nx + Math.max(0, Math.min(nx - 1, x + i))]; a = Math.min(a, h); b = Math.max(b, h); } return Math.exp(-(((b - a) / 120) ** 2)); };
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const c = y * nx + x; if (!P[c]) continue; const v = V[c] / P[c] / .72, sa = W[c] / (W[c] + .05), h = Math.max(G.hs[c], Z[c] / P[c]), D = Math.hypot(X[c], Y[c]), gira = D > 0 ? sa * piatto(x, y) * D / Q[c] * Math.exp(-((v / 2) ** 2)) : 0;
+    for (let k = G.k0[c]; k < nz && G.zc[k] < h + 320; k++) { const q = c * nz + k, f = Math.exp(-((Math.max(0, G.zc[k] - h - 40) / 90) ** 2) / 2), U = Math.hypot(A.u[q], A.v[q]); if (U < 1e-3) continue; const piano = Math.exp(-((U / FORTE) ** 2)), g = gira * f * piano; let a = A.u[q] / U, b = A.v[q] / U; if (g > .01) { a += g * (X[c] / D - a); b += g * (Y[c] / D - b); const m = Math.hypot(a, b) || 1; a /= m; b /= m; }
+      const w = U - f * sa * piano * Math.max(0, U - v); A.u[q] = a * w; A.v[q] = b * w; } }
   return A;
 }
 /** prima: il conto già fatto con le stesse stazioni e qualcuna in più. */
