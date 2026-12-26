@@ -43,8 +43,8 @@ export function delModello(c, h) {
 }
 /** Quanti metri di aria asciutta ci sono tra due quote. */
 function asciutta(Z, R, n, a, b) { let m = 0; for (let i = 1; i < n; i++) { if (Z[i] <= a || Z[i - 1] >= b) continue; if (R[i] < .93 && R[i - 1] < .93) m += Math.min(b, Z[i]) - Math.max(a, Z[i - 1]); } return m; }
-/** Base di una nube di cui si conosce la cima z: si scende finché l'aria è umida come nella nube, da 250 m a 2500 sotto la cima. */
-function scendi(Z, R, P, n, z, fondo) { let k = n - 1; while (k > 0 && Z[k] > z) k--; const via = Math.min(soglia(P[k]), Math.max(R[k], R[Math.max(0, k - 1)])) - .05; while (k > 0 && R[k - 1] >= via && z - Z[k - 1] < 2500) k--; return Math.max(fondo, Math.min(z - 250, Z[k])); }
+/** Base di una nube di cui si conosce la cima z: si scende finché l'aria è umida come nella nube, da 250 m a 2500 sotto la cima. Se lì l'aria della colonna è asciutta l'umidità non dice niente, e si dà uno spessore di 500 m. */
+function scendi(Z, R, P, n, z, fondo) { let k = n - 1; while (k > 0 && Z[k] > z) k--; if (Math.max(R[k], R[Math.max(0, k - 1)], R[Math.min(n - 1, k + 1)]) < .8) return Math.max(fondo, z - 500); const via = Math.min(soglia(P[k]), Math.max(R[k], R[Math.max(0, k - 1)])) - .05; while (k > 0 && R[k - 1] >= via && z - Z[k - 1] < 2500) k--; return Math.max(fondo, Math.min(z - 250, Z[k])); }
 /** Base di uno strato alto: il satellite non la vede e il moto dà solo la quota della cima. Si scende da b finché l'aria è quasi satura rispetto al ghiaccio, non sotto fondo. I soffitti scritti dagli aeroporti militari, dal 22 al 25 dicembre 2026, stanno a 5200-6100 m, dove comincia quell'aria umida. */
 const fondoVelo = (Z, R, n, b, fondo) => { let k = 0; while (k < n - 1 && Z[k + 1] <= b) k++; if (R[k] < .9) return b; while (k > 0 && R[k - 1] >= .9) k--; return Math.min(b, Math.max(fondo, k ? Z[k - 1] + (.9 - R[k - 1]) / (R[k] - R[k - 1]) * (Z[k] - Z[k - 1]) : Z[0])); };
 /** Tutto quello che si sa delle nubi sopra un punto. Z, R, P, T: quota, umidità, pressione, temperatura, dal basso in alto; h: suolo; c: colonna dello sfondo in quel punto.
