@@ -1,6 +1,6 @@
 // Processo a parte: legge i dati e fa i conti senza bloccare la pagina.
 import { Motore } from './motore.js';
-import { daMeteo4, ricorda, unisci } from './stazioni.js';
+import { daMeteo4, ricorda, unisci, pulisci, seme, daMinuto } from './stazioni.js';
 import { scale, trame, mezzo } from './trame.js';
 import { ZONA } from './motore.js';
 import { scarica } from './rilievo.js';
@@ -78,11 +78,15 @@ function moto(p) {
   const l = salvato ? null : indice?.nubi?.riquadri; if (!l?.length || !E?.S.sat || E.t - l[l.length - 1][0] > 2 * 36e5) return null; let s = null; const v = p ? l.map(q => [q, Math.hypot((q[1] - p.lat) * 111.2, (q[2] - p.lon) * 77.4)]).filter(x => x[1] < 70).sort((a, b) => a[1] - b[1]).slice(0, 4).map(x => x[0]) : l; if (!v.length) return null;
   const med = i => { const a = v.map(q => q[i]).sort((x, y) => x - y); return a[a.length >> 1]; }; s = { z: med(3), da: med(4), a: med(5), u: med(6), v: med(7), temp: med(8), T: med(9), n: v.length }; const c = colonna(E.S, med(1), med(2)); s.cima = velatura(c.z, c.p, c.T, c.z.length, s.z)[1]; return s;
 }
+/** La temperatura com'è stata letta: per la mappa quella vecchia di mezz'ora si porta a adesso, sull'icona va la misura. */
+const misurata = s => s.T == null ? null : s.mis ?? s.T;
+/** Tutto quello che la stazione ha misurato, e che cosa non si usa. */
+function lettura_(s, g) { if (!g) return null; const e = M.esclusi[s.id] || {}, no = {}; if (s.T == null && g.T != null) no.T = e.T || `segna ${g.T.toFixed(1).replace('.', ',')} °C, il sensore non risponde`; if (s.UR == null && g.UR != null) no.UR = e.UR || s.senzaUR || `segna ${Math.round(g.UR)} %, non credibile`; if (g.W != null && (!s.vento || s.fermo || s.guasto) && (e.vento || s.fermo || s.guasto)) no.W = e.vento || s.fermo || s.guasto; return { t: g.t, T: g.T, UR: g.UR, PR: g.PR > 700 ? g.PR : null, W: g.W, G: g.G, gr: g.gr, P: g.P, R: g.R, HS: g.HS ?? null, uff: g.uff, no }; }
 /** Manda alla pagina l'istante scelto (adesso, un'ora passata o una delle prossime). */
 function mostra() {
   scala = { suolo: scale(E.reg) }; for (const q of livelli) scala[q] = scale(E.reg, q);
-  const st = E.st.map(s => ({ id: s.id, nome: s.nome, lat: s.lat, lon: s.lon, z: s.z, T: s.T, UR: s.UR != null ? s.letta ?? s.UR : null, W: s.fermo || s.guasto ? null : s.W, G: s.G, gr: s.gr, q: s.q, u: s.u, v: s.v, vento: s.vento, uff: s.uff, th: s.T != null && s.p ? virtuale(theta(s.T, s.p), s.q ?? 0) - 273.15 : null, scarto: s.scarto, P: s.P }));
-  mandaCampi('regione', E.reg, { t: E.t, t0: E0.t, quando, viva: E0.viva, corsa: E.S.corsa, modello: E.S.modello, stazioni: st, esclusi: esclusi(), errori: M.errori(E0), accese: E.F, cambi: quando ? [] : M.cambi(E0, E0.storia), modelli: indice?.modelli || null, miscela: !!mm?.copre(E.t), pelle: pelleModello(E.S), satellite: E.S.sat || null, aeroporti: quando > 0 ? [] : scali(E.t), provaNubi: salvato ? null : indice?.nubi?.prova || null, moto: moto() });
+  const lette = new Map((E.grezze || []).map(s => [s.id, s])), segni = E.st.length ? M.segni(E, quando ? null : E0.storia || []) : {}, st = E.st.map(s => ({ id: s.id, nome: s.nome, lat: s.lat, lon: s.lon, z: s.z, letta: lettura_(s, lette.get(s.id)), segni: segni[s.id], T: misurata(s), UR: s.UR != null ? s.letta ?? s.UR : null, W: s.fermo || s.guasto ? null : s.W, G: s.G, gr: s.gr, q: s.q, u: s.u, v: s.v, vento: s.vento, uff: s.uff, th: s.T != null && s.p ? virtuale(theta(s.T, s.p), s.q ?? 0) - 273.15 : null, scarto: s.scarto, P: s.P }));
+  mandaCampi('regione', E.reg, { t: E.t, t0: E0.t, quando, viva: E0.viva, corsa: E.S.corsa, modello: E.S.modello, stazioni: st, esclusi: esclusi(), errori: M.errori(E0), accese: E.F, modelli: indice?.modelli || null, miscela: !!mm?.copre(E.t), pelle: pelleModello(E.S), satellite: E.S.sat || null, aeroporti: quando > 0 ? [] : scali(E.t), provaNubi: salvato ? null : indice?.nubi?.prova || null, moto: moto() });
   if (finestra) dettaglio(finestra); strati(E); const e = E; accoda(() => temporali(e));
 }
 /** Pressione, nubi, zero termico e grandezze per i temporali: si calcolano dopo, così la mappa non aspetta. Restano insieme all'ora a cui valgono. */
@@ -130,8 +134,13 @@ async function leggiMiscela() { const k = indice.futuro; if (!k || (mm && mmDa =
 let lettura = null;          // l'ultima lettura delle stazioni: serve a rifare il conto quando arriva un'immagine nuova
 /** Rifà il conto di adesso con le stesse stazioni e le nubi appena arrivate. */
 async function rifai() { if (!lettura || salvato) return; const { g, t, viva } = lettura, S = await conNubi(await M.sfondo(t, byteSfondo, indice.sfondi), t); if (S) { await calcola(S, g, t, viva, memoria); ore(); stato(viva ? 'In diretta' : 'Diretta non raggiungibile: uso l\'ultima lettura salvata', viva ? 'vivo' : 'avviso'); } }
+/** I cambi improvvisi si vedono confrontando con mezz'ora fa. Chi ha appena aperto la pagina non ha ancora una memoria sua: la prima lettura vecchia viene da GitHub. */
+async function semina(t) {
+  const k = seme(indice.istantanee, memoria, t); if (!k) return;
+  try { memoria.push(ricorda(pulisci((await (await scarica(new URL(`stazioni/${k}.json`, DATI), 6000, 'default', 1)).json()).st, daMinuto(k), M.R, null, M.esclusi), daMinuto(k))); memoria.sort((a, b) => a.t - b.t); } catch (e) { /* si aspetta la prossima lettura */ }
+}
 async function aggiorna() {
-  salvato = null; const mio = ++giro; stato('Leggo le stazioni in diretta'); try { await leggiIndice(); await leggiQuote(); } catch (e) { if (!indice || !quote) throw e; } const nuove = leggiNuove(indice.nubi?.tempi?.length ? 6000 : 12000); await Promise.all([leggiNeve(), leggiMiscela()]).catch(() => { /* restano quelle di prima */ }); const { g, t, viva } = await stazioni(); await nuove; if (mio !== giro) return; lettura = { g, t, viva };
+  salvato = null; const mio = ++giro; stato('Leggo le stazioni in diretta'); try { await leggiIndice(); await leggiQuote(); } catch (e) { if (!indice || !quote) throw e; } const nuove = leggiNuove(indice.nubi?.tempi?.length ? 6000 : 12000); await Promise.all([leggiNeve(), leggiMiscela(), semina(adesso())]).catch(() => { /* restano quelle di prima */ }); const { g, t, viva } = await stazioni(); await nuove; if (mio !== giro) return; lettura = { g, t, viva };
   const S = await conNubi(await M.sfondo(t, byteSfondo, indice.sfondi), t); if (!S) { stato('Il modello su GitHub è fermo da troppe ore: non posso ricostruire l\'aria.', 'errore'); return; }
   await calcola(S, g, t, viva, memoria); if (viva) { memoria.push(ricorda(E.st, t)); let u = null; memoria = memoria.sort((a, b) => b.t - a.t).filter(x => { const e = (t - x.t) / 6e4; if (e > 185 || (u != null && u - x.t < (e <= 62 ? 24e4 : 168e4))) return false; u = x.t; return true; }).reverse(); manda({ tipo: 'memoria', memoria }); }
   ore(); stato(viva ? 'In diretta' : 'Diretta non raggiungibile: uso l\'ultima lettura salvata', viva ? 'vivo' : 'avviso'); accoda(passato);
@@ -156,7 +165,7 @@ function passato() {
   return una(0);
 }
 function dettaglio(f) { finestra = f; if (!E) return; const A = M.dettaglio(E, f.lat, f.lon); mandaCampi('dettaglio', A); }
-function punto(p) { ultimoPunto = p; const r = M.punto(E, E === E0 ? serie : [...serie, { t: E0.t, reg: E0.reg }, ...[...futuri.values()].filter(f => f !== E)], p.lat, p.lon, p.quota); r.L = r.L.map(l => ({ z: l.z, T: l.T, td: l.td, Tm: l.Tm, u: l.u, v: l.v, ur: l.ur, conta: l.conta, q: l.q, p: l.p, qm: l.qm })); if (r.stazione) r.stazione = (({ nome, d, T, UR, W, gr, vento, P }) => ({ nome, d, T, UR, W, gr, vento, P }))(r.stazione); r.neve = neve?.quota(E.t, p.lat, p.lon) ?? null; r.fascia = neve?.fascia(E.t, p.lat, p.lon) ?? 150; r.mm = E.pioggia && E.pioggia.tipo !== 'modelli' ? radar.mm(E.pioggia, p.lat, p.lon) : neve?.mm(E.t, p.lat, p.lon) ?? null; r.alto = E.alto && E.pioggia === E.radar ? radar.mm(E.alto, p.lat, p.lon) : null; r.dopo = dopo(p);
+function punto(p) { ultimoPunto = p; const r = M.punto(E, E === E0 ? serie : [...serie, { t: E0.t, reg: E0.reg }, ...[...futuri.values()].filter(f => f !== E)], p.lat, p.lon, p.quota); r.L = r.L.map(l => ({ z: l.z, T: l.T, td: l.td, Tm: l.Tm, u: l.u, v: l.v, ur: l.ur, conta: l.conta, q: l.q, p: l.p, qm: l.qm })); if (r.stazione) r.stazione = (({ nome, d, T, UR, W, gr, vento, P }) => ({ nome, d, T, UR, W, gr, vento, P }))({ ...r.stazione, T: misurata(r.stazione) }); r.neve = neve?.quota(E.t, p.lat, p.lon) ?? null; r.fascia = neve?.fascia(E.t, p.lat, p.lon) ?? 150; r.mm = E.pioggia && E.pioggia.tipo !== 'modelli' ? radar.mm(E.pioggia, p.lat, p.lon) : neve?.mm(E.t, p.lat, p.lon) ?? null; r.alto = E.alto && E.pioggia === E.radar ? radar.mm(E.alto, p.lat, p.lon) : null; r.dopo = dopo(p);
   for (const l of r.L) { const g = .72 + .28 * Math.min(1, (l.z - r.h - 10) / 60); if (g >= 1) break; l.u *= g; l.v *= g; }
   if (E !== E0 && quando > 0 && r.quota == null) { const f = dueMetri(p); if (f && mm.copre(E.t)) { const v = r.fatti.valori, T = f(E.t), d = T - v.T; for (const l of r.L) { const g = d * Math.exp((r.h + 10 - l.z) / 45); if (Math.abs(g) < .02) break; l.ur = Math.min(100, l.ur * saturo(l.T) / saturo(l.T + g)); l.T += g; l.td = Math.min(l.td, l.T); } v.ur = Math.min(100, v.ur * saturo(v.T) / saturo(T)); v.T = T; v.td = Math.min(v.td, T); v.th += d; } }          // lo stesso numero del grafico
   for (const l of r.L) l.q = vapore(l.td, 100, l.p); const cm = colonna(E.S, p.lat, p.lon); r.temporali = inUnPunto(r.L, r.h, cm); r.cielo = cieloQui(r.L, r.h, cm); if (r.cielo && E.S.sat) { r.cielo.sat = E.S.sat; if (r.cielo.velo) r.cielo.moto = moto(p); } if (r.cielo) r.cielo.scalo = (quando > 0 ? [] : scali(E.t)).map(a => ({ ...a, km: Math.hypot((a.lat - p.lat) * 111.2, (a.lon - p.lon) * 77.4) })).filter(a => a.km < 15 && Math.abs(a.z - r.h) < 150).sort((a, b) => a.km - b.km)[0] || null; r.inversione = inversione(r.L.map(l => l.z), r.L.map(l => l.T), r.L.length); r.pressione = barometro(p, r.quota == null ? r.h : r.z);

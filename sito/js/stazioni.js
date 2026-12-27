@@ -48,7 +48,7 @@ export function pulisci(grezze, adesso, R, pres, esclusi = {}) {
   for (const g of grezze) {
     const s = togli({ ...g }, esclusi[g.id]); s.eta = adesso != null && s.t != null ? (adesso - s.t) / 6e4 : 0; if (s.eta > 85 || s.eta < -25) continue;
     if (s.T != null && (s.T < -40 || s.T > 46)) s.T = null; if (s.T === 0 && !s.UR && !(s.UR == null && /^T\d/.test(s.id))) s.T = null;          // in Meteo4 due zeri vogliono dire che i dati mancano, ma quelle di Meteotrentino, senza igrometro, a 0,0 ci arrivano davvero
-    if (s.UR != null && (s.UR < 4 || s.UR > 101)) s.UR = null; if (s.UR > 100) s.UR = 100; s.letta = s.UR; if (s.UR > TETTO) s.UR = TETTO;
+    if (s.UR != null && (s.UR < 4 || s.UR > 101)) s.UR = null; if (s.UR > 100) s.UR = 100; s.letta = s.UR; s.mis = s.T; if (s.UR > TETTO) s.UR = TETTO;
     if (s.W != null && (s.W < 0 || s.W > 230)) s.W = null; if (s.G != null && (s.G < 0 || s.G > 260 || (s.W != null && s.G < s.W * .8))) s.G = null;
     s.hd = R ? R.h(s.lat, s.lon) : s.z; if (Math.abs(s.hd - s.z) > 260) { s.scarto = `quota ${Math.round(s.z)} m, rilievo ${Math.round(s.hd)} m`; }
     s.conca = CONCHE.test(s.nome);
@@ -59,6 +59,10 @@ export function pulisci(grezze, adesso, R, pres, esclusi = {}) {
   }
   return st;
 }
-/** Lettura compatta da ricordare: { t, st: { id: [T, UR, PR, W, G, gradi, minuto della misura] } } */
-export const ricorda = (st, t) => ({ t, st: Object.fromEntries(st.filter(s => s.T != null).map(s => [s.id, [s.T, s.UR, s.PR, s.W, s.G, s.gr, s.t ? Math.round(s.t / 6e4) : null]])) });
+/** Lettura compatta da ricordare, con i valori misurati (mis, letta) e non quelli portati a adesso: { t, st: { id: [T, UR, PR, W, G, gradi, minuto della misura] } } */
+export const ricorda = (st, t) => ({ t, st: Object.fromEntries(st.filter(s => s.T != null).map(s => [s.id, [s.mis ?? s.T, s.UR != null && s.letta != null ? Math.min(TETTO, s.letta) : s.UR, s.PR, s.W, s.G, s.gr, s.t ? Math.round(s.t / 6e4) : null]])) });
+/** Il momento di un file di GitHub, dal suo nome (aaaammgghhmm). */
+export const daMinuto = k => Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), +k.slice(8, 10), +k.slice(10, 12));
+/** Quale lettura salvata serve per vedere i cambi: quella più vicina a 25 minuti fa, tra 10 e 45; nessuna se la memoria ne ha già una. */
+export function seme(nomi, memoria, t) { const eta = x => (t - x) / 6e4, va = e => e >= 10 && e <= 45; if (!nomi || memoria.some(m => va(eta(m.t)))) return null; let b = null; for (const k of nomi) { const e = eta(daMinuto(k)); if (va(e) && (!b || Math.abs(e - 25) < Math.abs(b.e - 25))) b = { k, e }; } return b?.k ?? null; }
 export { mediana };

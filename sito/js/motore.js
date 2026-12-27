@@ -7,7 +7,8 @@ import { Percorsi, nelModello, pelle, pelleQ } from './analisi.js';
 import { Flusso } from './flusso.js';
 import { prepara, correzioni, campi, ventoA10, ventoFine, ritocca, quiete, accese } from './ricostruisci.js';
 import { Tempo, segui, sondaggio, taglio, sonda, fondo, sporge } from './dinamica.js';
-import { Luoghi, fattiPunto, fattiSezione, cambi, dist } from './fatti.js';
+import { Luoghi, fattiPunto, fattiSezione, cambi, insolite, dist } from './fatti.js';
+import { raccogli } from './segni.js';
 import { umidita, vapore, theta, virtuale } from './fisica.js';
 import { scaleSezione } from './trame.js';
 import { RIENTRO } from './miscela.js';
@@ -82,7 +83,8 @@ export class Motore {
   errori(E) { const { T, q, V } = E.sis, so = this.soloStazioni(E), uff = V.st.map((s, i) => i).filter(i => V.st[i].uff), I = uff.length > 60 ? uff : V.st.map((s, i) => i), f = Y => ({ n: Y.n, modello: rms(Y.st.map((s, i) => Y === T ? s.T - s.Tm : s.q - s.qm)), noi: rms([...Y.r[0].loo]) }); return { P: E.baro.length > 20 ? { n: E.baro.length, stazioni: null, modello: rms(E.baro.map(b => b.e)), noi: rms(E.baro.map(b => b.e - corregge(E.baro, b.lat, b.lon, b.z, b))) } : null, T: { ...f(T), stazioni: so.T }, q: { ...f(q), stazioni: so.q }, V: { n: I.length, stazioni: so.V, modello: 3.6 * rms(I.map(i => Math.hypot(V.st[i].u - V.st[i].um, V.st[i].v - V.st[i].vm))), noi: 3.6 * rms(I.map(i => Math.hypot(V.r[0].loo[i], V.r[1].loo[i]) / (V.st[i].fat || 1))), calma: 3.6 * rms(I.map(i => Math.hypot(V.st[i].u, V.st[i].v))) } }; }
   /** Calcolo fine (500 m) in una finestra di 64 km attorno a un punto. */
   dettaglio(E, lat, lon) { const f = FINESTRA, G = new Griglia({ ...f, lon0: Math.max(REGIONE.lon0, Math.min(REGIONE.lon0 + (REGIONE.nx - 1) * REGIONE.dlon - 127 * f.dlon, lon - 63.5 * f.dlon)), lat0: Math.max(REGIONE.lat0, Math.min(REGIONE.lat0 + (REGIONE.ny - 1) * REGIONE.dlat - 127 * f.dlat, lat - 63.5 * f.dlat)) }, this.R, 4); E.det = campi(E.S, G, E.C, new Flusso(G), { fine: ventoFine(E.S, G, this.G, this.perc, E.sis.V), fF: E.fV ?? 1 }); if (!E.futuro) { ritocca(E.det, G, E.sis.V.st); if (this.quiete !== false) quiete(E.det, G, E.sis.V.st); if (this.ritocco !== false) this.ritoccaT(E, E.det, G); } else if (E.rit) this.applicaT(E.det, G, this.portaT(E.rit, G)); return E.det; }
-  cambi(E, storia) { return cambi(E.st, storia || [], E.t); }
+  /** Segni sulle stazioni: più calde e più fredde a pari quota, e (storia: solo per adesso) cambi improvvisi. */
+  segni(E, storia) { return raccogli(insolite(E.st), storia ? cambi(E.st, storia, E.t) : [], s => { let m = 0; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; m += this.R.h(s.lat + 1.5 * Math.sin(a) / 111.2, s.lon + 1.5 * Math.cos(a) / 77.4) / 12; } return { conca: this.raccoglie(s) || s.zf < -1.5, pendio: s.z - m > 60 }; }); }
   sondaggio(E, lat, lon) { const A = E.det && E.det.G.dentro(lat, lon, 1) ? E.det : E.reg; const c = colonna(E.S, lat, lon); return sondaggio(A, this.R, lat, lon, c, aQuota, fondo(E.F, this.R, lat, lon, c.hs) + pelle(c, this.R.h(lat, lon)), pelleQ(c, this.R.h(lat, lon))); }
   /** quota: metri sul mare, oppure null per l'aria appena sopra il suolo. */
   punto(E, serie, lat, lon, quota = null) {

@@ -31,13 +31,21 @@ export function fattiSezione(S, luoghi, sond) {
   const cp = []; for (let i = 6; i < nx - 6; i += 3) if (H[i] <= Math.min(...H.slice(Math.max(0, i - 18), i + 19)) + 15 && !cp.some(o => i - o.i < nx * .12)) { const c = coperchi(sond(i))[0]; if (c && c.salto > 1.8) cp.push({ i, da: c.da, a: c.a, salto: c.salto }); }
   return { creste: fc, coperchi: cp.sort((a, b) => b.salto - a.salto).slice(0, 4) };
 }
+/** Più calde e più fredde a parità di quota: ogni stazione contro la mediana di quelle entro 60 km e a quota simile, riportate alla sua altezza (6,5 °C per km). Le vicine pesano di più. Di ogni zona resta la più estrema. */
+export function insolite(st, soglia = 3.5) {
+  const V = st.filter(s => !s.scarto && s.T != null), out = [], medP = l => { l.sort((a, b) => a[0] - b[0]); const tot = l.reduce((a, x) => a + x[1], 0); let k = 0; for (const [x, p] of l) { k += p; if (k >= tot / 2) return x; } return 0; };
+  for (const s of V) { let l = [], pari = 150; for (; pari <= 300; pari += 75) { l = []; for (const a of V) { if (a === s || Math.abs(a.z - s.z) > pari) continue; const d = dist(a.lat, a.lon, s.lat, s.lon); if (d <= 60) l.push([a.T + .0065 * (a.z - s.z), 1 / (1 + (d / 25) ** 2), a]); } if (l.length >= 8) break; } if (l.length < 6) continue;
+    const m = medP(l.map(x => [x[0], x[1]])), sigma = 1.48 * medP(l.map(x => [Math.abs(x[0] - m), x[1]])), d = s.T - m; if (Math.abs(d) < Math.max(soglia, 2.5 * sigma)) continue; const ur = l.filter(x => x[2].UR != null).map(x => x[2].UR); out.push({ s, tipo: d > 0 ? 'calda' : 'fredda', d, attesa: m, n: l.length, da: Math.min(...l.map(x => x[2].z)), a: Math.max(...l.map(x => x[2].z)), ur: ur.length >= 3 ? mediana(ur) : null }); }
+  out.sort((a, b) => Math.abs(b.d) - Math.abs(a.d)); const tieni = []; for (const x of out) { const z = tieni.find(y => y.tipo === x.tipo && dist(x.s.lat, x.s.lon, y.s.lat, y.s.lon) < 12 && Math.abs(x.s.z - y.s.z) < 400); if (z) z.altre.push(x.s.nome); else { x.altre = []; tieni.push(x); } }
+  return tieni;
+}
 /** Cambi improvvisi: ogni stazione confrontata con sé stessa 8-40 minuti prima (ora della misura, non della lettura), togliendo quello che succede dappertutto. */
 export function cambi(st, storia, adesso) {
   const v = []; for (const s of st) { if (s.scarto || s.T == null) continue; const t = (s.t || adesso) / 6e4; let p = null, min = 0; for (const h of storia) { const q = h.st[s.id]; if (!q || q[0] == null) continue; const m = t - (q[6] || h.t / 6e4); if (m >= 8 && m <= 40 && (!p || Math.abs(m - 20) < Math.abs(min - 20))) { p = q; min = Math.round(m); } } if (!p) continue;
-    const dT = s.T - p[0], q0 = p[1] && s.p ? vapore(p[0], p[1], s.p) : null, dq = q0 != null && s.q != null ? s.q - q0 : null, Tk = s.T + 273.15 + .00325 * s.z, dP = p[2] > 800 && s.PR > 800 ? s.PR - p[2] + s.PR * 9.80665 * s.z / (287.05 * Tk * Tk) * dT : null; v.push({ s, p, min, dT, dq, dP }); }   // la pressione è ridotta al mare: si toglie la parte che dipende solo dalla temperatura
+    const dT = (s.mis ?? s.T) - p[0], q0 = p[1] && s.p ? vapore(p[0], p[1], s.p) : null, dq = q0 != null && s.q != null ? s.q - q0 : null, Tk = s.T + 273.15 + .00325 * s.z, dP = p[2] > 800 && s.PR > 800 ? s.PR - p[2] + s.PR * 9.80665 * s.z / (287.05 * Tk * Tk) * dT : null; v.push({ s, p, min, dT, dq, dP }); }   // la pressione è ridotta al mare: si toglie la parte che dipende solo dalla temperatura
   const mT = mediana(v.map(x => x.dT)) || 0, mP = mediana(v.map(x => x.dP)) || 0, out = [];
   for (const { s, p, min, dT, dq, dP } of v) { const eq = s.q != null && s.UR ? Math.max(.15, s.q * 2 / s.UR) : null, raf = s.G ?? s.W, forte = raf != null && raf >= 25 && raf >= 1.6 * Math.max(6, p[4] ?? p[3] ?? 0), a = dT - mT; let w = 0;
-    if (a <= -2 && (forte || dP - mP >= .6)) w = 3; else if (a >= 1.5 && dq != null && dq <= -Math.max(.5, 2 * eq)) w = forte ? 3 : 2; else if (dq != null && Math.abs(dq) >= Math.max(.8, 3 * eq)) w = 1; if (w) out.push({ nome: s.nome, lat: s.lat, lon: s.lon, z: s.z, min, dT, dq, raffica: forte ? raf : null, peso: w }); }
+    const fronte = a <= -2 && (forte || dP - mP >= .6); if (fronte) w = 3; else if (a >= 1.5 && dq != null && dq <= -Math.max(.5, 2 * eq)) w = forte ? 3 : 2; else if (Math.abs(a) >= 2) w = 2; else if (dq != null && Math.abs(dq) >= Math.max(.8, 3 * eq)) w = 1; if (w) out.push({ id: s.id, fronte, nome: s.nome, lat: s.lat, lon: s.lon, z: s.z, min, dT, dq, altrove: mT, raffica: forte ? raf : null, peso: w }); }
   return out.sort((a, b) => b.peso - a.peso || Math.abs(b.dT) - Math.abs(a.dT)).slice(0, 12);
 }
 export { mediana, sonda };

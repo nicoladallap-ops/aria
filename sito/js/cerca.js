@@ -4,7 +4,7 @@ const TIPI = { c: 'cima', v: 'valico', a: 'zona' };
 export const piano = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 /** Elenco in cui cercare. luoghi: { n, la, lo, z, t }, t = abitanti oppure tipo; stazioni: quelle della mappa. */
 export function elenco(luoghi, stazioni = []) {
-  return [...luoghi.map(p => ({ n: p.n, lat: p.la, lon: p.lo, z: p.z, che: typeof p.t === 'number' ? 'paese' : TIPI[p.t] || '', peso: typeof p.t === 'number' ? Math.log10(Math.max(10, p.t)) : 3 })), ...stazioni.map(s => ({ n: s.nome, lat: s.lat, lon: s.lon, z: s.z, che: 'stazione', peso: 0 }))].map(p => ({ ...p, k: piano(p.n) }));
+  return [...luoghi.map(p => ({ n: p.n, lat: p.la, lon: p.lo, z: p.z, che: typeof p.t === 'number' ? 'paese' : TIPI[p.t] || '', peso: typeof p.t === 'number' ? Math.log10(Math.max(10, p.t)) : 3 })), ...stazioni.map(s => ({ id: s.id, n: s.nome, lat: s.lat, lon: s.lon, z: s.z, che: 'stazione', peso: 0 }))].map(p => ({ ...p, k: piano(p.n) }));
 }
 /** I primi posti il cui nome contiene tutte le parole scritte: prima chi comincia così, poi i più grandi. */
 export function trova(l, testo, quanti = 8) {
