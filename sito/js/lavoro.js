@@ -1,6 +1,6 @@
 // Processo a parte: legge i dati e fa i conti senza bloccare la pagina.
 import { Motore } from './motore.js';
-import { daMeteo4, ricorda, unisci, pulisci, seme, daMinuto } from './stazioni.js';
+import { daMeteo4, ricorda, unisci, pulisci, seme, daMinuto, conPrima } from './stazioni.js';
 import { scale, trame, mezzo } from './trame.js';
 import { ZONA } from './motore.js';
 import { scarica } from './rilievo.js';
@@ -32,8 +32,10 @@ async function leggiQuote() { if (quote === indice.quote) return; await M.quote(
 /** Stazioni di Meteotrentino che Meteo4 non ha: le raccoglie GitHub ogni quarto d'ora. */
 async function trentine() { try { return (await (await scarica(new URL(`trentino.json?${Math.floor(Date.now() / 6e4)}`, DATI), 15000, 'no-store')).json()).st; } catch (e) { return []; } }
 /** Stazioni in diretta; se la diretta non risponde, l'ultima lettura salvata su GitHub. */
+let ultime = null; const copia = async k => (await scarica(new URL(`stazioni/${k}.json`, DATI), 15000, 'default', 1)).json();
 async function stazioni() {
-  try { const j = await (await scarica(DIRETTA, 25000, 'no-store', 1)).json(), g = daMeteo4(j, ZONA); if (g.length > 40) return { g: g.concat(unisci(g, await trentine())), t: adesso(), viva: true }; } catch (e) { /* si prova con la copia */ }
+  const prima = ultime ?? copia(indice.istantanee.at(-1)).then(o => o.st).catch(() => null);
+  try { const j = await (await scarica(DIRETTA, 25000, 'no-store', 1)).json(), g = daMeteo4(j, ZONA); if (g.length > 40) { ultime = conPrima(g.concat(unisci(g, await trentine())), await prima, adesso()); return { g: ultime, t: adesso(), viva: true }; } } catch (e) { /* si prova con la copia */ }
   const k = indice.istantanee[indice.istantanee.length - 1]; if (!k) throw new Error('nessuna stazione'); const g = await (await scarica(new URL(`stazioni/${k}.json`, DATI))).json(); return { g: g.st, t: g.t, viva: false };
 }
 /** Aeroporti che hanno guardato il cielo entro 80 minuti da t. */

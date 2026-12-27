@@ -33,15 +33,15 @@ export function fattiSezione(S, luoghi, sond) {
 }
 /** Media pesata della metà centrale dei valori. Con il föhn in una valle sì e in una no i valori fanno due gruppi, e la mediana salterebbe dall'uno all'altro. */
 const mezzo = l => { l.sort((a, b) => a[0] - b[0]); const tot = l.reduce((a, x) => a + x[1], 0), da = tot * .25, a = tot * .75; let k = 0, r = 0; for (const [x, p] of l) { r += x * Math.max(0, Math.min(a, k + p) - Math.max(da, k)); k += p; } return r / (a - da); };
-/** Le più calde e le più fredde a parità di quota: ogni stazione contro la media (della metà centrale) di quelle entro 60 km e a quota simile, riportate alla sua altezza (6,5 °C per km). Le vicine pesano di più, e un gruppo fitto (Verona ne ha una sessantina) conta come un posto solo.
+/** Le più calde e le più fredde a parità di quota: una stazione ha il segno se entro 45 km nessuna, riportata alla sua altezza, è più estrema, e se stacca le altre di almeno soglia gradi. Il distacco è dalla media (della metà centrale) di quelle entro 60 km e a quota simile, riportate alla sua altezza (6,5 °C per km). Le vicine pesano di più, e un gruppo fitto (Verona ne ha una sessantina) conta come un posto solo.
     Fino al 27 dicembre 2026 lo scarto doveva superare anche la dispersione tra le altre: con il föhn, che rompe in una valle e nell'altra no, toglieva proprio le più estreme (Padergnone, Santa Massenza, Gargazzone). */
-export function insolite(st, soglia = 4) {
+export function insolite(st, soglia = 3, zona = 45) {
   const V = st.filter(s => !s.scarto && s.T != null), out = [], km = (a, b) => dist(a.lat, a.lon, b.lat, b.lon), a_ = (a, s) => a.T + .0065 * (a.z - s.z);
   for (const s of V) {
     let l = [], pari = 150; for (; ; pari += 75) { l = V.filter(a => a !== s && Math.abs(a.z - s.z) <= pari && km(a, s) <= 60); if (l.length >= 8 || pari >= 300) break; } if (l.length < 6) continue;
-    const w = l.map(a => 1 / (1 + (km(a, s) / 25) ** 2)); if (Math.abs(s.T - mezzo(l.map((a, i) => [a_(a, s), w[i]]))) < soglia - 1.5) continue;          // il conto con i gruppi è lungo: si fa solo per chi ci può arrivare
-    l.forEach((a, i) => { w[i] /= l.reduce((n, b) => n + (km(a, b) < 6), 0); }); const m = mezzo(l.map((a, i) => [a_(a, s), w[i]])), d = s.T - m; if (Math.abs(d) < soglia) continue;
-    out.push({ s, tipo: d > 0 ? 'calda' : 'fredda', d });
+    const piu = v => l.some(a => km(a, s) < zona && (a_(a, s) - s.T) * v > 0), prima = { calda: !piu(1), fredda: !piu(-1) }; if (!prima.calda && !prima.fredda) continue;
+    const w = l.map(a => 1 / (1 + (km(a, s) / 25) ** 2));
+    l.forEach((a, i) => { w[i] /= l.reduce((n, b) => n + (km(a, b) < 6), 0); }); const m = mezzo(l.map((a, i) => [a_(a, s), w[i]])), d = s.T - m, tipo = d > 0 ? 'calda' : 'fredda'; if (Math.abs(d) >= soglia && prima[tipo]) out.push({ s, tipo, d });
   }
   out.sort((a, b) => Math.abs(b.d) - Math.abs(a.d)); const tieni = [], zone = { calda: 0, fredda: 0 };          // in ogni zona resta solo la più estrema
   for (const x of out) { if (tieni.some(y => y.tipo === x.tipo && km(x.s, y.s) < 12 && Math.abs(x.s.z - y.s.z) < 400) || ++zone[x.tipo] > 8) continue; tieni.push(x); }

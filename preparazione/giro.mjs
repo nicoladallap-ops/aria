@@ -3,7 +3,7 @@
 import fs from 'fs';
 import zlib from 'zlib';
 import { Motore, ZONA, prepara, correzioni, campi, ventoA10, ventoFine, rms } from '../sito/js/motore.js';
-import { daMeteo4, daMeteotrentino, unisci } from '../sito/js/stazioni.js';
+import { daMeteo4, daMeteotrentino, unisci, conPrima } from '../sito/js/stazioni.js';
 import { impara, giudica, conNumero, rapporti, barometri } from '../sito/js/qualita.js';
 import { nubi } from './nubi.mjs';
 import { aeroporti } from './aeroporti.mjs';
@@ -16,8 +16,8 @@ const TRENTINO = 'https://www.meteotrentino.it/wp-content/uploads/jsonfiles/mapp
 async function trentino() { for (let k = 0; k < 2; k++) try { const r = await fetch(TRENTINO, { signal: AbortSignal.timeout(30000), headers: { 'user-agent': 'aria-3d (github.com/nicoladallap-ops/aria, un giro ogni quarto d\'ora)' } }); if (!r.ok) throw new Error(r.status); return daMeteotrentino(await r.json(), ZONA).filter(s => T0 - s.t < 90 * 6e4); } catch (e) { console.log('Meteotrentino:', String(e.message || e)); } const v = ultime(); if (v.length) console.log('Meteotrentino: non risponde, restano le', v.length, 'letture del giro prima'); return v; }
 /** Se il sito non risponde, le letture del giro prima finché non sono troppo vecchie: senza, sessanta stazioni sparirebbero fino al giro dopo. */
 function ultime() { try { return JSON.parse(fs.readFileSync(D + 'trentino.json')).st.filter(s => T0 - s.t < 90 * 6e4); } catch (e) { return []; } }
-const g = await leggi(); if (g) { const mt = await trentino(), piu = unisci(g, mt); g.push(...piu); fs.writeFileSync(D + 'trentino.json', JSON.stringify({ t: T0, st: piu })); console.log('Meteotrentino:', mt.length, 'stazioni,', piu.length, 'non erano in Meteo4'); }
-if (g) { fs.writeFileSync(`${D}stazioni/${chi(T0)}.json`, JSON.stringify({ t: T0, st: g })); console.log('istantanea:', g.length, 'stazioni'); }
+let g = await leggi(); if (g) { const mt = await trentino(), piu = unisci(g, mt); g.push(...piu); fs.writeFileSync(D + 'trentino.json', JSON.stringify({ t: T0, st: piu })); console.log('Meteotrentino:', mt.length, 'stazioni,', piu.length, 'non erano in Meteo4'); }
+if (g) { const u = fs.readdirSync(D + 'stazioni').filter(f => /^\d{12}\.json$/.test(f)).sort().at(-1), n = g.length; try { if (u) g = conPrima(g, JSON.parse(fs.readFileSync(D + 'stazioni/' + u)).st, T0); } catch (e) { /* si va avanti con quelle di adesso */ } if (g.length > n) console.log('mancavano per un giro:', g.length - n); fs.writeFileSync(`${D}stazioni/${chi(T0)}.json`, JSON.stringify({ t: T0, st: g })); console.log('istantanea:', g.length, 'stazioni'); }
 for (const f of fs.readdirSync(D + 'stazioni')) { const k = f.slice(0, 12), t = Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), +k.slice(8, 10), +k.slice(10, 12)); if (T0 - t > ORE_ISTANTANEE * 36e5) fs.unlinkSync(D + 'stazioni/' + f); }
 const sfondi = fs.readdirSync(D + 'sfondo').filter(f => /^\d{10}\.bin$/.test(f)).map(f => f.slice(0, 10)).sort(), q = fs.readdirSync(D + 'sfondo').filter(f => f.startsWith('quote_')).sort(); const quote = q.find(f => f.includes('ruc')) || q[0];
 // ---- controllo qualità: quello che si è imparato sulle stazioni, più le esclusioni scritte a mano in esclusioni.json

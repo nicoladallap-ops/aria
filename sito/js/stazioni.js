@@ -34,6 +34,11 @@ export function unisci(a, altre) {
   for (const x of altre || []) { const k = chiave(x.nome), g = u.find(({ s, k: c }) => { const d = km(s, x); return (d < .25 && Math.abs(s.z - x.z) < 60) || (d < 4 && c === k); }); if (!g) nuove.push(x); else if (x.HS != null) g.s.HS = x.HS; }
   return nuove;
 }
+/** Una stazione che in questa lettura manca, o è arrivata senza temperatura, tiene quella di prima finché non ha più di un'ora: la rete ogni tanto ne perde qualcuna per pochi minuti (Mezzana, la sera del 27 dicembre 2026). */
+export function conPrima(g, prima, adesso) {
+  const qui = new Map(g.map(s => [s.id, s])), buone = (prima || []).filter(s => s.T != null && s.t && adesso - s.t < 60 * 6e4 && qui.get(s.id)?.T == null), via = new Set(buone.map(s => s.id));
+  return buone.length ? [...g.filter(s => !via.has(s.id)), ...buone] : g;
+}
 /** Ora locale italiana → millisecondi, senza dipendere dal fuso di chi guarda. */
 export function oraRoma(a, me, g, h, mi) {
   const utc = Date.UTC(a, me - 1, g, h, mi), ult = m => { const d = new Date(Date.UTC(a, m + 1, 0)); return Date.UTC(a, m, d.getUTCDate() - d.getUTCDay(), 1); };
