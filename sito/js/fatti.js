@@ -35,7 +35,7 @@ export function fattiSezione(S, luoghi, sond) {
 const mezzo = l => { l.sort((a, b) => a[0] - b[0]); const tot = l.reduce((a, x) => a + x[1], 0), da = tot * .25, a = tot * .75; let k = 0, r = 0; for (const [x, p] of l) { r += x * Math.max(0, Math.min(a, k + p) - Math.max(da, k)); k += p; } return r / (a - da); };
 /** Le più calde e le più fredde a parità di quota. Una stazione è la più calda della sua zona se entro 25 km nessuna, alla stessa quota (al massimo 150 m più in basso) o più in alto, segna di più; la più fredda se nessuna, alla stessa quota o più in basso, segna di meno. Si confrontano i numeri che si leggono sulla mappa, così l'ordine è quello che si vede.
     Deve anche staccarsi di almeno soglia gradi dalla media delle altre: entro 80 km, riportate alla sua altezza con 6,5 °C per km, con più peso a quelle vicine e a quota simile. Il riferimento è largo apposta: stazioni vicine hanno quasi lo stesso, e una più calda non resta senza segno per colpa dei suoi dintorni (Crespano e Valdobbiadene, 28 dicembre 2026). Un gruppo fitto conta come un posto solo: Verona ha una sessantina di stazioni. */
-export function insolite(st, soglia = 2, zona = 25) {
+export function insolite(st, soglia = 1.5, zona = 25) {
   const V = st.filter(s => !s.scarto && s.T != null), n = V.length, D = new Float32Array(n * n), T = V.map(s => s.mis ?? s.T), out = []; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) D[i * n + j] = D[j * n + i] = dist(V[i].lat, V[i].lon, V[j].lat, V[j].lon);
   const fitto = V.map((a, i) => V.reduce((k, b, j) => k + (D[i * n + j] < 6 && Math.abs(a.z - b.z) < 150), 0));
   V.forEach((s, i) => {
