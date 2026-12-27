@@ -31,12 +31,22 @@ export function fattiSezione(S, luoghi, sond) {
   const cp = []; for (let i = 6; i < nx - 6; i += 3) if (H[i] <= Math.min(...H.slice(Math.max(0, i - 18), i + 19)) + 15 && !cp.some(o => i - o.i < nx * .12)) { const c = coperchi(sond(i))[0]; if (c && c.salto > 1.8) cp.push({ i, da: c.da, a: c.a, salto: c.salto }); }
   return { creste: fc, coperchi: cp.sort((a, b) => b.salto - a.salto).slice(0, 4) };
 }
-/** Più calde e più fredde a parità di quota: ogni stazione contro la mediana di quelle entro 60 km e a quota simile, riportate alla sua altezza (6,5 °C per km). Le vicine pesano di più. Di ogni zona resta la più estrema. */
-export function insolite(st, soglia = 3.5) {
-  const V = st.filter(s => !s.scarto && s.T != null), out = [], medP = l => { l.sort((a, b) => a[0] - b[0]); const tot = l.reduce((a, x) => a + x[1], 0); let k = 0; for (const [x, p] of l) { k += p; if (k >= tot / 2) return x; } return 0; };
-  for (const s of V) { let l = [], pari = 150; for (; pari <= 300; pari += 75) { l = []; for (const a of V) { if (a === s || Math.abs(a.z - s.z) > pari) continue; const d = dist(a.lat, a.lon, s.lat, s.lon); if (d <= 60) l.push([a.T + .0065 * (a.z - s.z), 1 / (1 + (d / 25) ** 2), a]); } if (l.length >= 8) break; } if (l.length < 6) continue;
-    const m = medP(l.map(x => [x[0], x[1]])), sigma = 1.48 * medP(l.map(x => [Math.abs(x[0] - m), x[1]])), d = s.T - m; if (Math.abs(d) < Math.max(soglia, 2.5 * sigma)) continue; const ur = l.filter(x => x[2].UR != null).map(x => x[2].UR); out.push({ s, tipo: d > 0 ? 'calda' : 'fredda', d, attesa: m, n: l.length, da: Math.min(...l.map(x => x[2].z)), a: Math.max(...l.map(x => x[2].z)), ur: ur.length >= 3 ? mediana(ur) : null }); }
-  out.sort((a, b) => Math.abs(b.d) - Math.abs(a.d)); const tieni = []; for (const x of out) { const z = tieni.find(y => y.tipo === x.tipo && dist(x.s.lat, x.s.lon, y.s.lat, y.s.lon) < 12 && Math.abs(x.s.z - y.s.z) < 400); if (z) z.altre.push(x.s.nome); else { x.altre = []; tieni.push(x); } }
+const medP = l => { l.sort((a, b) => a[0] - b[0]); const tot = l.reduce((a, x) => a + x[1], 0); let k = 0; for (const [x, p] of l) { k += p; if (k >= tot / 2) return x; } return null; };
+/** Media pesata della metà centrale dei valori. Con il föhn in una valle sì e in una no i valori fanno due gruppi, e la mediana salterebbe dall'uno all'altro. */
+const mezzo = l => { l.sort((a, b) => a[0] - b[0]); const tot = l.reduce((a, x) => a + x[1], 0), da = tot * .25, a = tot * .75; let k = 0, r = 0; for (const [x, p] of l) { r += x * Math.max(0, Math.min(a, k + p) - Math.max(da, k)); k += p; } return r / (a - da); };
+/** Le più calde e le più fredde a parità di quota: ogni stazione contro la media (della metà centrale) di quelle entro 60 km e a quota simile, riportate alla sua altezza (6,5 °C per km). Le vicine pesano di più, e un gruppo fitto (Verona ne ha una sessantina) conta come un posto solo.
+    Fino al 27 dicembre 2026 lo scarto doveva superare anche la dispersione tra le altre: con il föhn, che rompe in una valle e nell'altra no, toglieva proprio le più estreme (Padergnone, Santa Massenza, Gargazzone). */
+export function insolite(st, soglia = 4) {
+  const V = st.filter(s => !s.scarto && s.T != null), out = [], km = (a, b) => dist(a.lat, a.lon, b.lat, b.lon), a_ = (a, s) => a.T + .0065 * (a.z - s.z);
+  for (const s of V) {
+    let l = [], pari = 150; for (; ; pari += 75) { l = V.filter(a => a !== s && Math.abs(a.z - s.z) <= pari && km(a, s) <= 60); if (l.length >= 8 || pari >= 300) break; } if (l.length < 6) continue;
+    const w = l.map(a => 1 / (1 + (km(a, s) / 25) ** 2)); if (Math.abs(s.T - mezzo(l.map((a, i) => [a_(a, s), w[i]]))) < soglia - 1.5) continue;          // il conto con i gruppi è lungo: si fa solo per chi ci può arrivare
+    l.forEach((a, i) => { w[i] /= l.reduce((n, b) => n + (km(a, b) < 6), 0); }); const m = mezzo(l.map((a, i) => [a_(a, s), w[i]])), d = s.T - m; if (Math.abs(d) < soglia) continue;
+    const di = k => { const x = l.map((a, i) => [a[k], w[i]]).filter(y => y[0] != null); return x.length >= 3 ? medP(x) : null; }, attorno = V.filter(a => a !== s && Math.abs(a.z - s.z) <= 200).map(a => ({ s: a, km: km(a, s), d: a_(a, s) - m })).filter(a => a.km < 20).sort((a, b) => a.km - b.km), c = attorno.find(a => (s.T - m - a.d) * Math.sign(d) >= Math.max(3.5, .7 * Math.abs(d)));
+    out.push({ s, tipo: d > 0 ? 'calda' : 'fredda', d, n: l.length, pari, ur: di('UR'), vento: di('W'), come: attorno.filter(a => a.d * Math.sign(d) >= .6 * Math.abs(d)).slice(0, 3).map(({ s: a, km }) => ({ nome: a.nome, km, T: a.T, UR: a.UR, W: a.W })), contro: c ? { nome: c.s.nome, km: c.km, T: c.s.mis ?? c.s.T, UR: c.s.UR, W: c.s.W } : null });
+  }
+  out.sort((a, b) => Math.abs(b.d) - Math.abs(a.d)); const tieni = [], zone = { calda: 0, fredda: 0 };          // di ogni zona resta la più estrema, e la seconda se le sta alla pari
+  for (const x of out) { const z = tieni.find(y => y.tipo === x.tipo && km(x.s, y.s) < 12 && Math.abs(x.s.z - y.s.z) < 400); if (z ? z.pari_ || Math.abs(x.d) < .8 * Math.abs(z.d) : ++zone[x.tipo] > 8) continue; if (z) z.pari_ = true; tieni.push(x); }
   return tieni;
 }
 /** Cambi improvvisi: ogni stazione confrontata con sé stessa 8-40 minuti prima (ora della misura, non della lettura), togliendo quello che succede dappertutto. */
