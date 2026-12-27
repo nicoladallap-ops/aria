@@ -287,26 +287,28 @@ function traccia(linea) { strumento(false); const m = [0, 1].map(k => (linea[0][
 /** Il calcolo fine segue lo sguardo: si rifà solo se ci si sposta davvero. */
 function chiediDettaglio(q) { if (det && Math.abs(q.lat - det.lat) < .13 && Math.abs(q.lon - det.lon) < .19) return; det = { lat: q.lat, lon: q.lon }; W.postMessage({ fai: 'dettaglio', ...det }); }
 function strumento(si) { const b = $('#traccia'); b.setAttribute('aria-pressed', si); b.textContent = si ? 'Annulla' : 'Sezione'; V.strumento(si ? 'sezione' : 'guarda'); aiuto(si ? 'Trascina da A a B' : ''); }
-/** Linea del tempo della sezione scelta, a scatti di un'ora. */
-const vicina_ = h => qui().reduce((a, b) => Math.abs(b - h) < Math.abs(a - h) ? b : a, 0), oraDi = h => new Date((dati?.t0 ?? Date.now()) + h * 36e5);
+/** Linea del tempo della sezione scelta: indietro a scatti di un quarto d'ora, avanti di un'ora. tempi: l'istante di ogni scatto passato. */
+let tempi = {};
+const vicina_ = h => qui().reduce((a, b) => Math.abs(b - h) < Math.abs(a - h) ? b : a, 0), oraDi = h => new Date(tempi[h] ?? (dati?.t0 ?? Date.now()) + h * 36e5), fa = h => { const m = Math.round(((dati?.t0 ?? Date.now()) - oraDi(h)) / 6e4); return `−${m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}` : `${m} min`}`; };
 function tempo(h = quando) {
-  const [da, a] = TRATTO[corso]; $('#ore').min = da; $('#ore').max = a; $('#ore').value = h; $('#adesso').setAttribute('aria-pressed', h === 0); $('#quando').replaceChildren(el('b', { textContent: h ? oraDi(h).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' }) : ora(dati?.t ?? Date.now()) }), el('span', { textContent: h ? `${h > 0 ? '+' : '−'}${Math.abs(h)} h` : 'adesso' }));
+  const [da, a] = TRATTO[corso]; $('#ore').min = da; $('#ore').max = a; $('#ore').step = da < 0 ? .25 : 1; $('#ore').value = h; $('#adesso').setAttribute('aria-pressed', h === 0); $('#quando').replaceChildren(el('b', { textContent: h ? oraDi(h).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' }) : ora(dati?.t ?? Date.now()) }), el('span', { textContent: h > 0 ? `+${h} h` : h ? fa(h) : 'adesso' }));
   const l = qui(), da0 = Math.min(...l), a0 = Math.max(...l), p = x => (x - da) / (a - da) * 100; $('#linea').style.setProperty('--da', p(da0) + '%'); $('#linea').style.setProperty('--a', p(a0) + '%'); $('#linea').style.setProperty('--ora', p(0) + '%'); tastiRadar();
-  const t = []; for (let k = da; k <= a; k++) { const d = oraDi(k), x = p(k - d.getUTCMinutes() / 60), o = +d.toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/Rome' }) % 24; if (x >= 0 && (corso === 'diretta' || o % 6 === 0)) { const s = el('span', { textContent: o ? String(o) : d.toLocaleDateString('it-IT', { weekday: 'short', timeZone: 'Europe/Rome' }) }); s.style.left = x + '%'; t.push(s); } } $('#tacche').replaceChildren(...t);
+  const t = [], tacca = (d, x) => { const o = +d.toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/Rome' }) % 24; if (x < 0 || (da === 0 && o % 6)) return; const s = el('span', { textContent: o ? String(o) : d.toLocaleDateString('it-IT', { weekday: 'short', timeZone: 'Europe/Rome' }) }); s.style.left = x + '%'; t.push(s); };
+  if (da < 0) { for (const k of l) if (tempi[k] % 36e5 === 0) tacca(oraDi(k), p(k)); } else for (let k = da; k <= a; k++) { const d = oraDi(k); tacca(d, p(k - d.getUTCMinutes() / 60)); } $('#tacche').replaceChildren(...t);
 }
 /** Le ore scorrono da sole: ognuna resta finché la successiva non è pronta. Toccare il tempo le ferma. */
 let scorre = null;
 function scorri(si) { clearTimeout(scorre?.t); scorre = si ? { t: null } : null; const b = $('#scorri'), t = si ? 'Ferma le ore' : 'Fai scorrere le ore'; b.setAttribute('aria-pressed', si); b.setAttribute('aria-label', t); b.title = t; if (si) { if (qui().some(h => h > quando)) passa(0); else vaiA(qui()[0]); } }
-function passa(ms = 700) { if (!scorre) return; clearTimeout(scorre.t); scorre.t = setTimeout(() => { const h = qui().find(h => h > quando); if (h == null) scorri(false); else vaiA(h); }, ms); }
+function passa(ms = corso === 'diretta' ? 350 : 700) { if (!scorre) return; clearTimeout(scorre.t); scorre.t = setTimeout(() => { const h = qui().find(h => h > quando); if (h == null) scorri(false); else vaiA(h); }, ms); }
 let attesaOra = null; function vaiA(h) { h = vicina_(h); if (h !== quando) $('#scheda').classList.add('attesa'); quando = h; tempo(); clearTimeout(attesaOra); attesaOra = setTimeout(() => W.postMessage({ fai: 'vai', h }), 160); }
 function aggiorna() { clearTimeout(timer); timer = setTimeout(aggiorna, 5 * 60e3); if (!document.hidden && !fermo) W.postMessage({ fai: 'aggiorna' }); }
 
 const RICEVI = {
   stato(m) { $('#testa').classList.toggle('lavoro', m.come === 'lavoro' && !!dati); if (!dati) { if (m.testo) velo(m.testo); } else if (m.come === 'errore') { $('#stato').className = 'errore'; $('#stato').textContent = m.testo; } else if (m.come !== 'lavoro') stato(); },
-  ore(m) { possibili = m.ore; tempo(); }, manca(m) { scorri(false); $('#scheda').classList.remove('attesa'); if (m.quando === quando) { quando = 0; tempo(); } },
+  ore(m) { possibili = m.ore; tempi = m.tempi || {}; tempo(); }, manca(m) { scorri(false); $('#scheda').classList.remove('attesa'); if (m.quando === quando) { quando = 0; tempo(); } },
   campi(m) {
     V.campi(m.quale, m.trame, m.vento); if (m.quale === 'regione') {
-      dati = m; V.accese(m.accese); V.pelle(m.pelle); if (attesaOra == null || quando === (m.quando || 0)) quando = m.quando || 0; tempo(); V.stazioni(m.stazioni); V.aeroporti(m.aeroporti.map(a => ({ lat: a.lat, lon: a.lon, z: a.z, nome: a.nome, ...daTerra(a) }))); misure = m.stazioni.length ? new Map(m.stazioni.map(s => [s.id, s])) : diAdesso; if (!m.quando) diAdesso = misure; velo(''); colora(); stato(); if (!$('#dati').hidden) disegnaDati(); if (!det) chiediDettaglio(V.centro()); if (partenza.length) partenza.splice(0).forEach(f => f()); else if (daSalutare) primaVolta(); daSalutare = false;
+      dati = m; V.accese(m.accese); V.pelle(m.pelle); if (attesaOra == null || quando === (m.quando || 0) || quando === m.era) quando = m.quando || 0; tempo(); V.stazioni(m.stazioni); V.aeroporti(m.aeroporti.map(a => ({ lat: a.lat, lon: a.lon, z: a.z, nome: a.nome, ...daTerra(a) }))); misure = m.stazioni.length ? new Map(m.stazioni.map(s => [s.id, s])) : diAdesso; if (!m.quando) diAdesso = misure; velo(''); colora(); stato(); if (!$('#dati').hidden) disegnaDati(); if (!det) chiediDettaglio(V.centro()); if (partenza.length) partenza.splice(0).forEach(f => f()); else if (daSalutare) primaVolta(); daSalutare = false;
     }
     if (P) chiediPunto({ lat: P.lat, lon: P.lon, quota: P.quota }); if (S && !S.nuova) chiediSezione(S.linea);
   },

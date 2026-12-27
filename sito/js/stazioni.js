@@ -70,4 +70,11 @@ export const ricorda = (st, t) => ({ t, st: Object.fromEntries(st.filter(s => s.
 export const daMinuto = k => Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), +k.slice(8, 10), +k.slice(10, 12));
 /** Quali letture salvate servono per vedere i cambi dell'ora prima di t: la più vicina a 25 minuti prima (tra 10 e 40) e a 50 (tra 40 e 65); non quelle che la memoria ha già. */
 export function semi(nomi, memoria, t) { const eta = x => (t - x) / 6e4, out = []; for (const [da, m, a] of [[10, 25, 40], [40, 50, 65]]) { const va = e => e >= da && e < a; if (memoria.some(x => va(eta(x.t)))) continue; const b = (nomi || []).filter(k => va(eta(daMinuto(k)))).sort((x, y) => Math.abs(eta(daMinuto(x)) - m) - Math.abs(eta(daMinuto(y)) - m))[0]; if (b) out.push(b); } return out; }
+/** Che cosa misuravano le stazioni all'istante t: di ognuna la lettura più vicina tra quelle delle fotografie { t, st }. Sono sempre letture vere, con la loro ora: una di dopo vale solo se è entro 20 minuti, e pesa un po' di più. */
+export function vicineA(foto, t) {
+  const scelte = new Map(); for (const f of foto) for (const s of f.st) { if (!s.t) continue; const d = (s.t - t) / 6e4; if (d > 20 || d < -80) continue; const costo = (d > 0 ? 1.5 * d : -d) + (s.T == null ? 25 : 0), o = scelte.get(s.id); if (!o || costo < o.costo) scelte.set(s.id, { s, costo }); }
+  const l = [...scelte.values()].map(o => o.s), sue = l.filter(s => !/^T\d/.test(s.id)); return sue.concat(unisci(sue, l.filter(s => /^T\d/.test(s.id))));          // la stessa stazione può arrivare da una rete e poi dall'altra
+}
+/** I quarti d'ora dell'orologio prima di t0, fino a ore indietro: [{ h, t }], con h il posto sul cursore (−0,25, −0,5, ...). Il primo è almeno 5 minuti fa. */
+export const quarti = (t0, ore) => { const q = 9e5, fine = Math.floor((t0 - 3e5) / q) * q; return Array.from({ length: ore * 4 }, (_, i) => ({ h: -(i + 1) / 4, t: fine - i * q })); };
 export { mediana };
