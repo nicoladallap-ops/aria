@@ -31,7 +31,6 @@ export function fattiSezione(S, luoghi, sond) {
   const cp = []; for (let i = 6; i < nx - 6; i += 3) if (H[i] <= Math.min(...H.slice(Math.max(0, i - 18), i + 19)) + 15 && !cp.some(o => i - o.i < nx * .12)) { const c = coperchi(sond(i))[0]; if (c && c.salto > 1.8) cp.push({ i, da: c.da, a: c.a, salto: c.salto }); }
   return { creste: fc, coperchi: cp.sort((a, b) => b.salto - a.salto).slice(0, 4) };
 }
-const medP = l => { l.sort((a, b) => a[0] - b[0]); const tot = l.reduce((a, x) => a + x[1], 0); let k = 0; for (const [x, p] of l) { k += p; if (k >= tot / 2) return x; } return null; };
 /** Media pesata della metà centrale dei valori. Con il föhn in una valle sì e in una no i valori fanno due gruppi, e la mediana salterebbe dall'uno all'altro. */
 const mezzo = l => { l.sort((a, b) => a[0] - b[0]); const tot = l.reduce((a, x) => a + x[1], 0), da = tot * .25, a = tot * .75; let k = 0, r = 0; for (const [x, p] of l) { r += x * Math.max(0, Math.min(a, k + p) - Math.max(da, k)); k += p; } return r / (a - da); };
 /** Le più calde e le più fredde a parità di quota: ogni stazione contro la media (della metà centrale) di quelle entro 60 km e a quota simile, riportate alla sua altezza (6,5 °C per km). Le vicine pesano di più, e un gruppo fitto (Verona ne ha una sessantina) conta come un posto solo.
@@ -42,11 +41,10 @@ export function insolite(st, soglia = 4) {
     let l = [], pari = 150; for (; ; pari += 75) { l = V.filter(a => a !== s && Math.abs(a.z - s.z) <= pari && km(a, s) <= 60); if (l.length >= 8 || pari >= 300) break; } if (l.length < 6) continue;
     const w = l.map(a => 1 / (1 + (km(a, s) / 25) ** 2)); if (Math.abs(s.T - mezzo(l.map((a, i) => [a_(a, s), w[i]]))) < soglia - 1.5) continue;          // il conto con i gruppi è lungo: si fa solo per chi ci può arrivare
     l.forEach((a, i) => { w[i] /= l.reduce((n, b) => n + (km(a, b) < 6), 0); }); const m = mezzo(l.map((a, i) => [a_(a, s), w[i]])), d = s.T - m; if (Math.abs(d) < soglia) continue;
-    const di = k => { const x = l.map((a, i) => [a[k], w[i]]).filter(y => y[0] != null); return x.length >= 3 ? medP(x) : null; }, attorno = V.filter(a => a !== s && Math.abs(a.z - s.z) <= 200).map(a => ({ s: a, km: km(a, s), d: a_(a, s) - m })).filter(a => a.km < 20).sort((a, b) => a.km - b.km), c = attorno.find(a => (s.T - m - a.d) * Math.sign(d) >= Math.max(3.5, .7 * Math.abs(d)));
-    out.push({ s, tipo: d > 0 ? 'calda' : 'fredda', d, n: l.length, pari, ur: di('UR'), vento: di('W'), come: attorno.filter(a => a.d * Math.sign(d) >= .6 * Math.abs(d)).slice(0, 3).map(({ s: a, km }) => ({ nome: a.nome, km, T: a.T, UR: a.UR, W: a.W })), contro: c ? { nome: c.s.nome, km: c.km, T: c.s.mis ?? c.s.T, UR: c.s.UR, W: c.s.W } : null });
+    out.push({ s, tipo: d > 0 ? 'calda' : 'fredda', d });
   }
-  out.sort((a, b) => Math.abs(b.d) - Math.abs(a.d)); const tieni = [], zone = { calda: 0, fredda: 0 };          // di ogni zona resta la più estrema, e la seconda se le sta alla pari
-  for (const x of out) { const z = tieni.find(y => y.tipo === x.tipo && km(x.s, y.s) < 12 && Math.abs(x.s.z - y.s.z) < 400); if (z ? z.pari_ || Math.abs(x.d) < .8 * Math.abs(z.d) : ++zone[x.tipo] > 8) continue; if (z) z.pari_ = true; tieni.push(x); }
+  out.sort((a, b) => Math.abs(b.d) - Math.abs(a.d)); const tieni = [], zone = { calda: 0, fredda: 0 };          // in ogni zona resta solo la più estrema
+  for (const x of out) { if (tieni.some(y => y.tipo === x.tipo && km(x.s, y.s) < 12 && Math.abs(x.s.z - y.s.z) < 400) || ++zone[x.tipo] > 8) continue; tieni.push(x); }
   return tieni;
 }
 /** Cambi improvvisi: ogni stazione confrontata con sé stessa 8-40 minuti prima (ora della misura, non della lettura), togliendo quello che succede dappertutto. */
@@ -55,7 +53,7 @@ export function cambi(st, storia, adesso) {
     const dT = (s.mis ?? s.T) - p[0], q0 = p[1] && s.p ? vapore(p[0], p[1], s.p) : null, dq = q0 != null && s.q != null ? s.q - q0 : null, Tk = s.T + 273.15 + .00325 * s.z, dP = p[2] > 800 && s.PR > 800 ? s.PR - p[2] + s.PR * 9.80665 * s.z / (287.05 * Tk * Tk) * dT : null; v.push({ s, p, min, dT, dq, dP }); }   // la pressione è ridotta al mare: si toglie la parte che dipende solo dalla temperatura
   const mT = mediana(v.map(x => x.dT)) || 0, mP = mediana(v.map(x => x.dP)) || 0, out = [];
   for (const { s, p, min, dT, dq, dP } of v) { const eq = s.q != null && s.UR ? Math.max(.15, s.q * 2 / s.UR) : null, raf = s.G ?? s.W, forte = raf != null && raf >= 25 && raf >= 1.6 * Math.max(6, p[4] ?? p[3] ?? 0), a = dT - mT; let w = 0;
-    const fronte = a <= -2 && (forte || dP - mP >= .6); if (fronte) w = 3; else if (a >= 1.5 && dq != null && dq <= -Math.max(.5, 2 * eq)) w = forte ? 3 : 2; else if (Math.abs(a) >= 2) w = 2; else if (dq != null && Math.abs(dq) >= Math.max(.8, 3 * eq)) w = 1; if (w) out.push({ id: s.id, fronte, nome: s.nome, lat: s.lat, lon: s.lon, z: s.z, min, dT, dq, altrove: mT, raffica: forte ? raf : null, peso: w }); }
+    const fronte = a <= -2 && (forte || dP - mP >= .6); if (fronte) w = 3; else if (a >= 1.5 && dq != null && dq <= -Math.max(.5, 2 * eq)) w = forte ? 3 : 2; else if (Math.abs(a) >= 2) w = 2; else if (dq != null && Math.abs(dq) >= Math.max(.8, 3 * eq)) w = 1; if (w) out.push({ id: s.id, fronte, nome: s.nome, lat: s.lat, lon: s.lon, z: s.z, min, dT, dq, raffica: forte ? raf : null, peso: w }); }
   return out.sort((a, b) => b.peso - a.peso || Math.abs(b.dT) - Math.abs(a.dT)).slice(0, 12);
 }
 export { mediana, sonda };

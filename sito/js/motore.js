@@ -84,7 +84,7 @@ export class Motore {
   /** Calcolo fine (500 m) in una finestra di 64 km attorno a un punto. */
   dettaglio(E, lat, lon) { const f = FINESTRA, G = new Griglia({ ...f, lon0: Math.max(REGIONE.lon0, Math.min(REGIONE.lon0 + (REGIONE.nx - 1) * REGIONE.dlon - 127 * f.dlon, lon - 63.5 * f.dlon)), lat0: Math.max(REGIONE.lat0, Math.min(REGIONE.lat0 + (REGIONE.ny - 1) * REGIONE.dlat - 127 * f.dlat, lat - 63.5 * f.dlat)) }, this.R, 4); E.det = campi(E.S, G, E.C, new Flusso(G), { fine: ventoFine(E.S, G, this.G, this.perc, E.sis.V), fF: E.fV ?? 1 }); if (!E.futuro) { ritocca(E.det, G, E.sis.V.st); if (this.quiete !== false) quiete(E.det, G, E.sis.V.st); if (this.ritocco !== false) this.ritoccaT(E, E.det, G); } else if (E.rit) this.applicaT(E.det, G, this.portaT(E.rit, G)); return E.det; }
   /** Segni sulle stazioni: più calde e più fredde a pari quota, e (storia: solo per adesso) cambi improvvisi. */
-  segni(E, storia) { return raccogli(insolite(E.st), storia ? cambi(E.st, storia, E.t) : [], s => { let m = 0; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; m += this.R.h(s.lat + 1.5 * Math.sin(a) / 111.2, s.lon + 1.5 * Math.cos(a) / 77.4) / 12; } return { dolina: s.conca, conca: this.raccoglie(s) || s.zf < -1.5, pendio: s.z - m > 60 }; }); }
+  segni(E, storia) { return raccogli(insolite(E.st), storia ? cambi(E.st, storia, E.t) : []); }
   sondaggio(E, lat, lon) { const A = E.det && E.det.G.dentro(lat, lon, 1) ? E.det : E.reg; const c = colonna(E.S, lat, lon); return sondaggio(A, this.R, lat, lon, c, aQuota, fondo(E.F, this.R, lat, lon, c.hs) + pelle(c, this.R.h(lat, lon)), pelleQ(c, this.R.h(lat, lon))); }
   /** quota: metri sul mare, oppure null per l'aria appena sopra il suolo. */
   punto(E, serie, lat, lon, quota = null) {
