@@ -33,19 +33,17 @@ export function fattiSezione(S, luoghi, sond) {
 }
 /** Media pesata della metà centrale dei valori. Con il föhn in una valle sì e in una no i valori fanno due gruppi, e la mediana salterebbe dall'uno all'altro. */
 const mezzo = l => { l.sort((a, b) => a[0] - b[0]); const tot = l.reduce((a, x) => a + x[1], 0), da = tot * .25, a = tot * .75; let k = 0, r = 0; for (const [x, p] of l) { r += x * Math.max(0, Math.min(a, k + p) - Math.max(da, k)); k += p; } return r / (a - da); };
-/** Quanto una stazione spicca da quelle attorno, riportate alla sua altezza (6,5 °C per km): media del distacco dai dintorni larghi (60 km) e da quelli stretti (40 km, dove contano soprattutto le prime decine). Le vicine pesano di più e un gruppo fitto conta come un posto solo (Verona ha una sessantina di stazioni). null se le altre sono poche. */
-function spicco(s, V, km) {
-  const a_ = a => a.T + .0065 * (a.z - s.z), uno = (scala, fino, minimo) => { let l; for (let pari = 150; ; pari += 75) { l = V.filter(a => a !== s && Math.abs(a.z - s.z) <= pari && km(a, s) <= fino); if (l.length >= minimo + 2 || pari >= 300) break; } if (l.length < minimo) return null; return s.T - mezzo(l.map(a => [a_(a), 1 / (1 + (km(a, s) / scala) ** 2) / l.reduce((n, b) => n + (km(a, b) < 5), 0)])); };
-  const largo = uno(25, 60, 6); if (largo == null || Math.abs(largo) < 1.2) return null; const stretto = uno(12, 40, 4); return stretto == null ? largo : (largo + stretto) / 2;
-}
-/** Le più calde e le più fredde a parità di quota: chi spicca di almeno soglia gradi. Entro 15 km resta solo la più estrema, e sono al massimo dodici per tipo.
-    La sera del 27 dicembre 2026, con il föhn in alcune valli e non in altre, hanno il segno Santa Massenza, Merano, Bolzano, Galzignano, Brendola e Chioggia, e non Malcesine, che è come le vicine. */
-export function insolite(st, soglia = 2.8) {
-  const V = st.filter(s => !s.scarto && s.T != null), out = [], noti = new Map(V.map((s, i) => [s, i])), n = V.length, D = new Float32Array(n * n).fill(-1), km = (a, b) => { const i = noti.get(a), j = noti.get(b), k = i < j ? i * n + j : j * n + i; return D[k] >= 0 ? D[k] : D[k] = dist(a.lat, a.lon, b.lat, b.lon); };
-  for (const s of V) { const d = spicco(s, V, km); if (d != null && Math.abs(d) >= soglia) out.push({ s, tipo: d > 0 ? 'calda' : 'fredda', d }); }
-  out.sort((a, b) => Math.abs(b.d) - Math.abs(a.d)); const tieni = [], quanti = { calda: 0, fredda: 0 };
-  for (const x of out) { if (tieni.some(y => y.tipo === x.tipo && km(x.s, y.s) < 15 && Math.abs(x.s.z - y.s.z) < 400) || ++quanti[x.tipo] > 12) continue; tieni.push(x); }
-  return tieni;
+/** Le più calde e le più fredde a parità di quota. Una stazione è la più calda della sua zona se entro 25 km nessuna, alla stessa quota (al massimo 150 m più in basso) o più in alto, segna di più; la più fredda se nessuna, alla stessa quota o più in basso, segna di meno. Si confrontano i numeri che si leggono sulla mappa, così l'ordine è quello che si vede.
+    Deve anche staccarsi di almeno soglia gradi dalla media delle altre: entro 80 km, riportate alla sua altezza con 6,5 °C per km, con più peso a quelle vicine e a quota simile. Il riferimento è largo apposta: stazioni vicine hanno quasi lo stesso, e una più calda non resta senza segno per colpa dei suoi dintorni (Crespano e Valdobbiadene, 28 dicembre 2026). Un gruppo fitto conta come un posto solo: Verona ha una sessantina di stazioni. */
+export function insolite(st, soglia = 2, zona = 25) {
+  const V = st.filter(s => !s.scarto && s.T != null), n = V.length, D = new Float32Array(n * n), T = V.map(s => s.mis ?? s.T), out = []; for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) D[i * n + j] = D[j * n + i] = dist(V[i].lat, V[i].lon, V[j].lat, V[j].lon);
+  const fitto = V.map((a, i) => V.reduce((k, b, j) => k + (D[i * n + j] < 6 && Math.abs(a.z - b.z) < 150), 0));
+  V.forEach((s, i) => {
+    const prima = v => !V.some((y, j) => { const su = (y.z - s.z) * v, piu = (T[j] - T[i]) * v; return j !== i && D[i * n + j] < zona && su >= -150 && (piu > 0 || (piu === 0 && (su > 0 || (su === 0 && j < i)))); }), calda = prima(1), fredda = prima(-1); if (!calda && !fredda) return;
+    const l = []; V.forEach((a, j) => { const q = (a.z - s.z) / 200, k = D[i * n + j]; if (j !== i && k <= 80 && Math.abs(q) <= 2) l.push([a.T + .0065 * (a.z - s.z), Math.exp(-q * q) / (1 + (k / 40) ** 2) / fitto[j]]); }); if (l.length < 6) return;
+    const d = s.T - mezzo(l); if (Math.abs(d) >= soglia && (d > 0 ? calda : fredda)) out.push({ s, tipo: d > 0 ? 'calda' : 'fredda', d });
+  });
+  return out.sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
 }
 /** Cambi improvvisi dell'ultima ora: ogni stazione confrontata con sé stessa 8-60 minuti prima (ora della misura, non della lettura), togliendo quello che intanto succede dappertutto. Vale il salto più grande, che così resta sulla mappa per un'ora: almeno 1,8 °C se in meno di 35 minuti, 2,2 °C se in più tempo. */
 export function cambi(st, storia, adesso) {
