@@ -1,4 +1,4 @@
-"""Letture delle stazioni e sfondo del modello del 27 dicembre 2026, com'erano pubblicati: per rivedere il confronto a pari quota."""
+"""Secondo giro. Letture delle stazioni e sfondo del modello del 27 dicembre 2026, com'erano pubblicati: per rivedere il confronto a pari quota."""
 import json, os, urllib.request as u
 B = 'https://nicoladallap-ops.github.io/aria/dati/'; O = 'uscita/sera27/'
 def prendi(p):
