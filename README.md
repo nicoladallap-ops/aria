@@ -142,6 +142,8 @@ Meteo4 si legge in diretta, Meteotrentino a ogni giro di GitHub, un file solo pe
 
 ## Controllo qualità delle stazioni
 
+**Troppo diverse dalle vicine.** Una temperatura oltre 5 °C diversa da quella attesa (o quattro volte l'errore tipico) non si toglie: conta poco per i dintorni, ma la stazione resta e la mappa la segue per un paio di km, alla stessa altezza. Quasi sempre è vera: il 27 dicembre 2026 Gargazzone era a 3,2 °C e 100 % con il föhn già arrivato a Merano (11,6). Si toglie solo oltre i 12 °C. Nascondendo le stazioni, 5649 letture dal 22 al 24 dicembre, l'errore altrove resta 1,35 °C.
+
 **A mano**: nel file [`esclusioni.json`](esclusioni.json) si scrive il nome della stazione e cosa non usare. Si modifica direttamente su GitHub (matita in alto a destra) e vale dopo pochi minuti.
 
 ```json

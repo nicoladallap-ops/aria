@@ -47,7 +47,7 @@ export function pulisci(grezze, adesso, R, pres, esclusi = {}) {
   const st = [];
   for (const g of grezze) {
     const s = togli({ ...g }, esclusi[g.id]); s.eta = adesso != null && s.t != null ? (adesso - s.t) / 6e4 : 0; if (s.eta > 85 || s.eta < -25) continue;
-    if (s.T != null && (s.T < -40 || s.T > 46)) s.T = null; if (s.T === 0 && !s.UR) s.T = null;
+    if (s.T != null && (s.T < -40 || s.T > 46)) s.T = null; if (s.T === 0 && !s.UR && !(s.UR == null && /^T\d/.test(s.id))) s.T = null;          // in Meteo4 due zeri vogliono dire che i dati mancano, ma quelle di Meteotrentino, senza igrometro, a 0,0 ci arrivano davvero
     if (s.UR != null && (s.UR < 4 || s.UR > 101)) s.UR = null; if (s.UR > 100) s.UR = 100; s.letta = s.UR; if (s.UR > TETTO) s.UR = TETTO;
     if (s.W != null && (s.W < 0 || s.W > 230)) s.W = null; if (s.G != null && (s.G < 0 || s.G > 260 || (s.W != null && s.G < s.W * .8))) s.G = null;
     s.hd = R ? R.h(s.lat, s.lon) : s.z; if (Math.abs(s.hd - s.z) > 260) { s.scarto = `quota ${Math.round(s.z)} m, rilievo ${Math.round(s.hd)} m`; }

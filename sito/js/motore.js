@@ -15,6 +15,8 @@ import { scarto, buoni, riferimento, corregge } from './pressione.js';
 import { nelTaglio } from './nubi.js';
 export const REGIONE = { lon0: 10.36, lat0: 44.78, nx: 107, ny: 130, dlon: .026, dlat: .018 }, ZONA = { lat: [44.79, 47.09], lon: [10.37, 13.1] }, FINESTRA = { nx: 128, ny: 128, dlon: .0065, dlat: .0045 };
 const rms = a => a.length ? Math.sqrt(a.reduce((s, x) => s + x * x, 0) / a.length) : null;
+/** Gradi di differenza dalle vicine oltre i quali una temperatura è un errore. */
+const IMPOSSIBILE = 12;
 export class Motore {
   static async crea(terreno, meta, fredde = null) { const m = new Motore(); m.R = new Rilievo(await espandi(terreno), meta.terreno); if (fredde) m.R.conFredde(await espandi(fredde)); m.luoghi = new Luoghi(meta.luoghi); m.G = new Griglia(REGIONE, m.R, 10); m.perc = new Percorsi(m.G); m.fl = new Flusso(m.G); m.file = new Map(); m.esclusi = {}; m.rapporti = {}; m.fissi = {}; return m; }
   async quote(buf) { this.Q = quote(await leggiFile(buf)); }
@@ -36,16 +38,18 @@ export class Motore {
     // anemometro di una cima fermo a zero sotto zero e nell'aria umida, mentre il modello ha vento: con ogni probabilità è ghiacciato
     if (this.ghiaccio !== false) for (const s of st) if (s.vento && s.W < .5 && !(s.G >= 1) && s.T < 0 && s.UR >= 85 && this.esposta(s)) { nelModello(S, s); if (Math.hypot(s.um, s.vm) >= 1.1) { s.vento = false; s.u = s.v = undefined; s.fermo = `0 invece di ${(3.6 * Math.hypot(s.um, s.vm)).toFixed(0)} km/h, a ${s.T.toFixed(0).replace('-', '−')} °C`; } }
     for (const s of st) { s.fat = fattore(s, this.rapporti); nelModello(S, s); s.zf = sporge(this.R.fredda(s.lat, s.lon), s.hd - s.hm); } if (this.misura !== false) misura(st); let sis = prepara(st, S, this.perc);
-    // le stazioni che non tornano con tutte le altre si tolgono e si rifà il conto; le conche fredde invece restano, valgono solo per il loro posto
-    let via = 0; for (const [Y, che, min] of [[sis.T, 'T', 5], [sis.q, 'q', 1.9]]) { const e = Y.r[0].loo, d = Y.r[0].dg, m = rms([...e]) || 1; Y.st.forEach((s, i) => { if (Math.abs(e[i]) > Math.max(min, 4 * m)) { via++; if (e[i] < 0 && this.raccoglie(s)) { s.locale = true; return; } const m_ = `${e[i] > 0 ? '+' : '−'}${Math.abs(e[i]).toFixed(1).replace('.', ',')} ${che === 'T' ? '°C' : 'g/kg'} rispetto alle vicine`; if (che === 'T') s.scarto = m_; else { s.q = s.UR = null; s.senzaUR = m_; } } }); }
+    // le stazioni che non tornano con tutte le altre contano poco per i dintorni, e si rifà il conto. Si tolgono solo se la differenza è impossibile: quasi sempre è vera, aria fredda ferma nel fondovalle o föhn arrivato fin lì.
+    // Il 27 dicembre 2026 Gargazzone (3,2 °C, 100 %) veniva tolta perché Merano era già nel föhn a 11,6; tra il 23 e il 24 le quindici tolte erano quasi tutte così. I sensori bloccati li trova la loro storia (qualita.js).
+    // Una conca chiusa vale solo per il suo posto; le altre (isolata) anche per un paio di km attorno, alla stessa altezza
+    let via = 0; for (const [Y, che, min] of [[sis.T, 'T', 5], [sis.q, 'q', 1.9]]) { const e = Y.r[0].loo, d = Y.r[0].dg, m = rms([...e]) || 1; Y.st.forEach((s, i) => { if (Math.abs(e[i]) > Math.max(min, 4 * m)) { via++; if (e[i] < 0 && this.raccoglie(s)) { s.locale = true; return; } const m_ = `${e[i] > 0 ? '+' : '−'}${Math.abs(e[i]).toFixed(1).replace('.', ',')} ${che === 'T' ? '°C' : 'g/kg'} rispetto alle vicine`; if (che === 'T') { if (Math.abs(e[i]) > IMPOSSIBILE) s.scarto = m_; else s.locale = s.isolata = true; } else { s.q = s.UR = null; s.senzaUR = m_; } } }); }
     if (via) sis = prepara(st, S, this.perc, sis); for (const k of ['T', 'q', 'V']) sis[k].K = null; const C = correzioni(S, this.G, this.perc, sis), fine = ventoFine(S, this.G, this.G, this.perc, sis.V), reg = ritocca(campi(S, this.G, C, this.fl, { fine }), this.G, sis.V.st); if (this.quiete !== false) quiete(reg, this.G, sis.V.st); const E = { t, S, st, sis, C, fine, reg, grezze, F: this.accensione(sis.T), baro: buoni(S, st, this.fissi), rif: riferimento(S) }; if (this.ritocco !== false) E.rit = this.ritoccaT(E, reg, this.G); return E;
   }
   /** Come per il vento: vicino al suolo, entro un paio di km e a quota simile, la mappa passa per la temperatura e il vapore letti dalle stazioni. Le conche isolate no: valgono solo per il loro posto. */
   ritoccaT(E, A, G, L = 1.8) {
     const { nx, ny, nz } = G, kx = G.dlon * 77.4, ky = G.dlat * 111.2, ri = Math.ceil(2.3 * L / kx), rj = Math.ceil(2.3 * L / ky), n = nx * ny, taglia = (x, m) => Math.max(-m, Math.min(m, x)); let c;
     const sT = new Float32Array(n), wT = new Float32Array(n), sq = new Float32Array(n), wq = new Float32Array(n), q0 = new Set(E.sis.q.st);
-    for (const s of E.sis.T.st) { if (s.locale || !G.dentro(s.lat, s.lon, 1)) continue; const h = this.R.h(s.lat, s.lon), o = sonda(A, s.lat, s.lon, h + 10), [x, y] = G.xy(s.lat, s.lon); c = colonna(E.S, s.lat, s.lon, c);
-      const dT = .85 * taglia(s.T + .0065 * (s.z - h) - o.T - pelle(c, h) - fondo(E.F, this.R, s.lat, s.lon, c.hs), 3.5), dq = q0.has(s) && s.q != null ? .85 * taglia(s.q - Math.min(o.q + pelleQ(c, h), vapore(s.T, 100, s.p)), 1.2) : null;
+    for (const s of E.sis.T.st) { if ((s.locale && !s.isolata) || !G.dentro(s.lat, s.lon, 1)) continue; const h = this.R.h(s.lat, s.lon), o = sonda(A, s.lat, s.lon, h + 10), [x, y] = G.xy(s.lat, s.lon); c = colonna(E.S, s.lat, s.lon, c);
+      const dT = .85 * taglia(s.T + .0065 * (s.z - h) - o.T - pelle(c, h) - fondo(E.F, this.R, s.lat, s.lon, c.hs), s.isolata ? 8 : 3.5), dq = q0.has(s) && s.q != null ? .85 * taglia(s.q - Math.min(o.q + pelleQ(c, h), vapore(s.T, 100, s.p)), 1.2) : null;
       for (let j = Math.max(0, Math.round(y) - rj); j <= Math.min(ny - 1, Math.round(y) + rj); j++) for (let i = Math.max(0, Math.round(x) - ri); i <= Math.min(nx - 1, Math.round(x) + ri); i++) { const k = j * nx + i, p = Math.exp(-(((i - x) * kx) ** 2 + ((j - y) * ky) ** 2) / (2 * L * L) - ((G.hs[k] - s.z) / 150) ** 2 / 2); if (p < .03) continue; sT[k] += p * dT; wT[k] += p; if (dq != null) { sq[k] += p * dq; wq[k] += p; } } }
     for (let i = 0; i < n; i++) { sT[i] /= Math.max(1, wT[i]); sq[i] /= Math.max(1, wq[i]); } return this.applicaT(A, G, { T: sT, q: sq });
   }
