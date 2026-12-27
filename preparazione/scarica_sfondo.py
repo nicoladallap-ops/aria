@@ -189,7 +189,7 @@ def lontane(adesso, gr, liv, z, cartella, ogni=3, fino=26):
     segno.write_text(adesso.isoformat()); print(f"  24 ore: {n} scadenze dalla corsa {c} in {time.time() - t0:.0f} s")
 
 
-def principale(ore_avanti=4, ore_tenute=6):
+def principale(ore_avanti=4, ore_tenute=12):
     adesso = datetime.now(timezone.utc); cartella = Path(os.environ.get("ARIA_CACHE", USCITA.parent.parent.parent / "cache")); USCITA.mkdir(parents=True, exist_ok=True)
     # file scritti con un altro elenco di livelli o di campi: non si possono mescolare, si ricomincia
     formato, segno_f = f"{len(QUOTE)} livelli, pressione ridotta, nubi per livello", cartella / "formato.txt"

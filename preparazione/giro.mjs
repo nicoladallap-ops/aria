@@ -8,7 +8,7 @@ import { impara, giudica, conNumero, rapporti, barometri } from '../sito/js/qual
 import { nubi } from './nubi.mjs';
 import { aeroporti } from './aeroporti.mjs';
 const D = new URL('../sito/dati/', import.meta.url).pathname, F = new URL('../sito/fissi/', import.meta.url).pathname, T0 = Date.now(), ab = f => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, chi = t => new Date(t).toISOString().replace(/\D/g, '').slice(0, 12);
-const FONTI = ['https://www.meteo4.com/stazioni/rete/MappaLeaflet/online_json.json', 'https://meteo4-proxy.paolo-pao71.workers.dev/'], ORE_ISTANTANEE = 7, FOLD = 5;
+const FONTI = ['https://www.meteo4.com/stazioni/rete/MappaLeaflet/online_json.json', 'https://meteo4-proxy.paolo-pao71.workers.dev/'], ORE_ISTANTANEE = 13, FOLD = 5;
 fs.mkdirSync(D + 'stazioni', { recursive: true }); fs.mkdirSync(D + 'sfondo', { recursive: true });
 async function leggi() { for (const u of FONTI) for (let k = 0; k < 2; k++) try { const r = await fetch(u, { signal: AbortSignal.timeout(40000), headers: { 'user-agent': 'aria-3d (un giro ogni quarto d\'ora)' } }); if (!r.ok) throw new Error(r.status); const g = daMeteo4(await r.json(), ZONA); if (g.length > 40) return g; } catch (e) { console.log('stazioni:', u, String(e.message || e)); } return null; }
 /** Le stazioni di Meteotrentino che in Meteo4 non ci sono: dati aperti (CC BY 4.0), un solo file con tutte, letto una volta a giro. */

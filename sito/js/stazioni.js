@@ -68,6 +68,6 @@ export function pulisci(grezze, adesso, R, pres, esclusi = {}) {
 export const ricorda = (st, t) => ({ t, st: Object.fromEntries(st.filter(s => s.T != null).map(s => [s.id, [s.mis ?? s.T, s.UR != null && s.letta != null ? Math.min(TETTO, s.letta) : s.UR, s.PR, s.W, s.G, s.gr, s.t ? Math.round(s.t / 6e4) : null]])) });
 /** Il momento di un file di GitHub, dal suo nome (aaaammgghhmm). */
 export const daMinuto = k => Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), +k.slice(8, 10), +k.slice(10, 12));
-/** Quale lettura salvata serve per vedere i cambi: quella più vicina a 25 minuti fa, tra 10 e 45; nessuna se la memoria ne ha già una. */
-export function seme(nomi, memoria, t) { const eta = x => (t - x) / 6e4, va = e => e >= 10 && e <= 45; if (!nomi || memoria.some(m => va(eta(m.t)))) return null; let b = null; for (const k of nomi) { const e = eta(daMinuto(k)); if (va(e) && (!b || Math.abs(e - 25) < Math.abs(b.e - 25))) b = { k, e }; } return b?.k ?? null; }
+/** Quali letture salvate servono per vedere i cambi dell'ora prima di t: la più vicina a 25 minuti prima (tra 10 e 40) e a 50 (tra 40 e 65); non quelle che la memoria ha già. */
+export function semi(nomi, memoria, t) { const eta = x => (t - x) / 6e4, out = []; for (const [da, m, a] of [[10, 25, 40], [40, 50, 65]]) { const va = e => e >= da && e < a; if (memoria.some(x => va(eta(x.t)))) continue; const b = (nomi || []).filter(k => va(eta(daMinuto(k)))).sort((x, y) => Math.abs(eta(daMinuto(x)) - m) - Math.abs(eta(daMinuto(y)) - m))[0]; if (b) out.push(b); } return out; }
 export { mediana };

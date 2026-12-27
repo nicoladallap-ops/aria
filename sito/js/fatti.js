@@ -1,5 +1,5 @@
 // I numeri che servono per capire cosa fa l'aria in un punto o lungo una sezione. Solo valori: le parole le mette chi guarda.
-import { mediana, vapore } from './fisica.js';
+import { mediana } from './fisica.js';
 import { sonda, coperchi, bolla, spintaPer, richardson } from './dinamica.js';
 import { KM_LAT, kmLon } from './rilievo.js';
 export const dist = (a, b, c, d) => Math.hypot((a - c) * KM_LAT, (b - d) * kmLon(a));
@@ -33,27 +33,24 @@ export function fattiSezione(S, luoghi, sond) {
 }
 /** Media pesata della metà centrale dei valori. Con il föhn in una valle sì e in una no i valori fanno due gruppi, e la mediana salterebbe dall'uno all'altro. */
 const mezzo = l => { l.sort((a, b) => a[0] - b[0]); const tot = l.reduce((a, x) => a + x[1], 0), da = tot * .25, a = tot * .75; let k = 0, r = 0; for (const [x, p] of l) { r += x * Math.max(0, Math.min(a, k + p) - Math.max(da, k)); k += p; } return r / (a - da); };
-/** Le più calde e le più fredde a parità di quota: una stazione ha il segno se entro 45 km nessuna, riportata alla sua altezza, è più estrema, e se stacca le altre di almeno soglia gradi. Il distacco è dalla media (della metà centrale) di quelle entro 60 km e a quota simile, riportate alla sua altezza (6,5 °C per km). Le vicine pesano di più, e un gruppo fitto (Verona ne ha una sessantina) conta come un posto solo.
-    Fino al 27 dicembre 2026 lo scarto doveva superare anche la dispersione tra le altre: con il föhn, che rompe in una valle e nell'altra no, toglieva proprio le più estreme (Padergnone, Santa Massenza, Gargazzone). */
-export function insolite(st, soglia = 3, zona = 45) {
-  const V = st.filter(s => !s.scarto && s.T != null), out = [], km = (a, b) => dist(a.lat, a.lon, b.lat, b.lon), a_ = (a, s) => a.T + .0065 * (a.z - s.z);
-  for (const s of V) {
-    let l = [], pari = 150; for (; ; pari += 75) { l = V.filter(a => a !== s && Math.abs(a.z - s.z) <= pari && km(a, s) <= 60); if (l.length >= 8 || pari >= 300) break; } if (l.length < 6) continue;
-    const piu = v => l.some(a => km(a, s) < zona && (a_(a, s) - s.T) * v > 0), prima = { calda: !piu(1), fredda: !piu(-1) }; if (!prima.calda && !prima.fredda) continue;
-    const w = l.map(a => 1 / (1 + (km(a, s) / 25) ** 2));
-    l.forEach((a, i) => { w[i] /= l.reduce((n, b) => n + (km(a, b) < 6), 0); }); const m = mezzo(l.map((a, i) => [a_(a, s), w[i]])), d = s.T - m, tipo = d > 0 ? 'calda' : 'fredda'; if (Math.abs(d) >= soglia && prima[tipo]) out.push({ s, tipo, d });
-  }
-  out.sort((a, b) => Math.abs(b.d) - Math.abs(a.d)); const tieni = [], zone = { calda: 0, fredda: 0 };          // in ogni zona resta solo la più estrema
-  for (const x of out) { if (tieni.some(y => y.tipo === x.tipo && km(x.s, y.s) < 12 && Math.abs(x.s.z - y.s.z) < 400) || ++zone[x.tipo] > 8) continue; tieni.push(x); }
+/** Quanto una stazione spicca da quelle attorno, riportate alla sua altezza (6,5 °C per km): media del distacco dai dintorni larghi (60 km) e da quelli stretti (40 km, dove contano soprattutto le prime decine). Le vicine pesano di più e un gruppo fitto conta come un posto solo (Verona ha una sessantina di stazioni). null se le altre sono poche. */
+function spicco(s, V, km) {
+  const a_ = a => a.T + .0065 * (a.z - s.z), uno = (scala, fino, minimo) => { let l; for (let pari = 150; ; pari += 75) { l = V.filter(a => a !== s && Math.abs(a.z - s.z) <= pari && km(a, s) <= fino); if (l.length >= minimo + 2 || pari >= 300) break; } if (l.length < minimo) return null; return s.T - mezzo(l.map(a => [a_(a), 1 / (1 + (km(a, s) / scala) ** 2) / l.reduce((n, b) => n + (km(a, b) < 5), 0)])); };
+  const largo = uno(25, 60, 6); if (largo == null || Math.abs(largo) < 1.2) return null; const stretto = uno(12, 40, 4); return stretto == null ? largo : (largo + stretto) / 2;
+}
+/** Le più calde e le più fredde a parità di quota: chi spicca di almeno soglia gradi. Entro 15 km resta solo la più estrema, e sono al massimo dodici per tipo.
+    La sera del 27 dicembre 2026, con il föhn in alcune valli e non in altre, hanno il segno Santa Massenza, Merano, Bolzano, Galzignano, Brendola e Chioggia, e non Malcesine, che è come le vicine. */
+export function insolite(st, soglia = 2.8) {
+  const V = st.filter(s => !s.scarto && s.T != null), out = [], noti = new Map(V.map((s, i) => [s, i])), n = V.length, D = new Float32Array(n * n).fill(-1), km = (a, b) => { const i = noti.get(a), j = noti.get(b), k = i < j ? i * n + j : j * n + i; return D[k] >= 0 ? D[k] : D[k] = dist(a.lat, a.lon, b.lat, b.lon); };
+  for (const s of V) { const d = spicco(s, V, km); if (d != null && Math.abs(d) >= soglia) out.push({ s, tipo: d > 0 ? 'calda' : 'fredda', d }); }
+  out.sort((a, b) => Math.abs(b.d) - Math.abs(a.d)); const tieni = [], quanti = { calda: 0, fredda: 0 };
+  for (const x of out) { if (tieni.some(y => y.tipo === x.tipo && km(x.s, y.s) < 15 && Math.abs(x.s.z - y.s.z) < 400) || ++quanti[x.tipo] > 12) continue; tieni.push(x); }
   return tieni;
 }
-/** Cambi improvvisi: ogni stazione confrontata con sé stessa 8-40 minuti prima (ora della misura, non della lettura), togliendo quello che succede dappertutto. */
+/** Cambi improvvisi dell'ultima ora: ogni stazione confrontata con sé stessa 8-60 minuti prima (ora della misura, non della lettura), togliendo quello che intanto succede dappertutto. Vale il salto più grande, che così resta sulla mappa per un'ora: almeno 1,8 °C se in meno di 35 minuti, 2,2 °C se in più tempo. */
 export function cambi(st, storia, adesso) {
-  const v = []; for (const s of st) { if (s.scarto || s.T == null) continue; const t = (s.t || adesso) / 6e4; let p = null, min = 0; for (const h of storia) { const q = h.st[s.id]; if (!q || q[0] == null) continue; const m = t - (q[6] || h.t / 6e4); if (m >= 8 && m <= 40 && (!p || Math.abs(m - 20) < Math.abs(min - 20))) { p = q; min = Math.round(m); } } if (!p) continue;
-    const dT = (s.mis ?? s.T) - p[0], q0 = p[1] && s.p ? vapore(p[0], p[1], s.p) : null, dq = q0 != null && s.q != null ? s.q - q0 : null, Tk = s.T + 273.15 + .00325 * s.z, dP = p[2] > 800 && s.PR > 800 ? s.PR - p[2] + s.PR * 9.80665 * s.z / (287.05 * Tk * Tk) * dT : null; v.push({ s, p, min, dT, dq, dP }); }   // la pressione è ridotta al mare: si toglie la parte che dipende solo dalla temperatura
-  const mT = mediana(v.map(x => x.dT)) || 0, mP = mediana(v.map(x => x.dP)) || 0, out = [];
-  for (const { s, p, min, dT, dq, dP } of v) { const eq = s.q != null && s.UR ? Math.max(.15, s.q * 2 / s.UR) : null, raf = s.G ?? s.W, forte = raf != null && raf >= 25 && raf >= 1.6 * Math.max(6, p[4] ?? p[3] ?? 0), a = dT - mT; let w = 0;
-    const fronte = a <= -2 && (forte || dP - mP >= .6); if (fronte) w = 3; else if (a >= 1.5 && dq != null && dq <= -Math.max(.5, 2 * eq)) w = forte ? 3 : 2; else if (Math.abs(a) >= 2) w = 2; else if (dq != null && Math.abs(dq) >= Math.max(.8, 3 * eq)) w = 1; if (w) out.push({ id: s.id, fronte, nome: s.nome, lat: s.lat, lon: s.lon, z: s.z, min, dT, dq, raffica: forte ? raf : null, peso: w }); }
-  return out.sort((a, b) => b.peso - a.peso || Math.abs(b.dT) - Math.abs(a.dT)).slice(0, 12);
+  const v = [], fascia = m => m < 22 ? 0 : m < 35 ? 1 : 2, tutti = [[], [], []]; for (const s of st) { if (s.scarto || s.T == null) continue; const t = (s.t || adesso) / 6e4, visti = new Set(); for (const h of storia) { const q = h.st[s.id]; if (!q || q[0] == null) continue; const min = Math.round(t - (q[6] || h.t / 6e4)); if (min < 8 || min > 60 || visti.has(min)) continue; visti.add(min); const dT = (s.mis ?? s.T) - q[0]; v.push({ s, min, dT }); tutti[fascia(min)].push(dT); } }
+  const comune = tutti.map(l => l.length > 7 ? mediana(l) : 0), out = new Map(); for (const { s, min, dT } of v) { const a = dT - comune[fascia(min)], o = out.get(s.id); if (Math.min(Math.abs(a), Math.abs(dT)) >= (min < 35 ? 1.8 : 2.2) && a * dT > 0 && (!o || Math.abs(a) > Math.abs(o.a))) out.set(s.id, { id: s.id, nome: s.nome, lat: s.lat, lon: s.lon, z: s.z, min, dT, a }); }
+  return [...out.values()].sort((x, y) => Math.abs(y.a) - Math.abs(x.a));
 }
 export { mediana, sonda };
