@@ -1,0 +1,714 @@
+{
+ "ora": "2026-12-28T17:45:44.179489+00:00",
+ "lombardia": {
+  "licenza": {
+   "name": "Creative Commons 1.0 Universal (Public Domain Dedication)",
+   "logoUrl": "images/licenses/ccZero.png",
+   "termsLink": "http://creativecommons.org/publicdomain/zero/1.0/legalcode"
+  },
+  "licenseId": "CC0_10",
+  "licenza_anagrafica": "CC0_10",
+  "aggiornato": "2026-12-28T17:45:42+00:00",
+  "descrizione": "Dati rilevati da sensori in campo nel mese in corso.Il posizionamento dei sensori è disponibile qui: https://www.dati.lombardia.it/d/nf78-nj6b. NB: l’orario del dato è \"ora solare\" e si riferisce alle osservazioni ottenute fino all’orario indicato.",
+  "cadenza": {
+   "Dettagli": {
+    "Direzione": "ARPA - Regione Lombardia"
+   },
+   "Frequenza di aggiornamento": {
+    "Data ultima modifica": "22/06/2023 13:18",
+    "Frequenza": "6 ore"
+   }
+  },
+  "ultimi": [
+   [
+    "2026-12-28T18:20",
+    11
+   ],
+   [
+    "2026-12-28T18:15",
+    1
+   ],
+   [
+    "2026-12-28T18:10",
+    171
+   ],
+   [
+    "2026-12-28T18:09",
+    1
+   ],
+   [
+    "2026-12-28T18:08",
+    1
+   ],
+   [
+    "2026-12-28T18:07",
+    1
+   ],
+   [
+    "2026-12-28T18:06",
+    1
+   ],
+   [
+    "2026-12-28T18:05",
+    2
+   ],
+   [
+    "2026-12-28T18:04",
+    1
+   ],
+   [
+    "2026-12-28T18:03",
+    1
+   ],
+   [
+    "2026-12-28T18:02",
+    1
+   ],
+   [
+    "2026-12-28T18:01",
+    1
+   ],
+   [
+    "2026-12-28T18:00",
+    223
+   ],
+   [
+    "2026-12-28T17:59",
+    1
+   ]
+  ],
+  "sensori": {
+   "Velocità Vento": 132,
+   "Temperatura": 244,
+   "Direzione Vento": 132,
+   "Livello Idrometrico": 80,
+   "Altezza Neve": 50,
+   "Umidità Relativa": 175,
+   "Portata fiume": 35,
+   "Precipitazione": 254,
+   "Radiazione Globale": 98
+  },
+  "secondi": 3.0
+ },
+ "emilia": {
+  "MB": 9.0,
+  "modificato": "Mon, 28 Dec 2026 17:40:50 GMT",
+  "stazioni": 574,
+  "reti": {
+   "agrmet": 774,
+   "rmap": 92,
+   "urbane": 118,
+   "cro": 123,
+   "simnpr": 5256,
+   "boa": 72,
+   "simnbo": 4241,
+   "icirfe": 169,
+   "locali": 221,
+   "marefe": 188,
+   "spdsra": 1729
+  },
+  "variabili": {
+   "B13011": 7355,
+   "B13215": 6372,
+   "B12101": 4926,
+   "B13003": 3927,
+   "B11002": 978,
+   "B11001": 973,
+   "B11041": 537,
+   "B11043": 514,
+   "B10004": 375,
+   "B14198": 293,
+   "B11211": 270,
+   "B11212": 270,
+   "B11213": 270,
+   "B11214": 270
+  },
+  "ritardo_min": {
+   "meta": 16,
+   "piu_fresco": 16,
+   "tre_quarti": 31
+  },
+  "con_temperatura": 210,
+  "con_umidita": 167,
+  "con_vento": 46,
+  "secondi": 2.2
+ },
+ "friuli": {
+  "https://dev.meteo.fvg.it/": {
+   "n": 61373,
+   "mod": null,
+   "testo": " dev.meteo.fvg - Osservatorio meteorologico regionale del FVG xml previsioni ita eng deu slo fur bollettino emesso il 28-12-2026 bollettino emesso il 27-12-2026 bollettino emesso il 26-12-2026 n.d. n.d. n.d. n.d. dati località Adegliacco ultimi dati - settimana Alesso ultimi dati - settimana Alnicco ultimi dati - settimana Andreis ultimi dati - settimana Arba ultimi dati - settimana Ariis - ETPI FVG ultimi dati - settimana Arzenutto ultimi dati - settimana Aviano ultimi dati - settimana Baldass ultimi dati - settimana Barcis ultimi dati - settimana Basaldella di Vivaro ultimi dati - settimana Bevorchians ultimi dati - settimana Bicinicco ultimi dati - settimana Bivacco Bianchi ultimi dati - settimana Boa Paloma ultimi dati - settimana Brugnera ultimi dati - settimana Buttrio ultimi dati - settimana Ca' Selva Invaso ultimi dati - settimana Ca' Zul Invaso ultimi dati - settimana Camino ult",
+   "licenza": [
+    "057 Palmanova (UD) - tel. +39 0432 926831 www.meteo.fvg.it - contatti - informazioni sul sito - note legali - sviluppatori - links Questo sito è pubblicato con licenza Creative Commons Attribuzione 4.0 Internazionale ",
+    "anova (UD) - tel. +39 0432 926831 www.meteo.fvg.it - contatti - informazioni sul sito - note legali - sviluppatori - links Questo sito è pubblicato con licenza Creative Commons Attribuzione 4.0 Internazionale "
+   ],
+   "link": [
+    "https://creativecommons.org/licenses/by/4.0/deed.it",
+    "xml/anagrafica/anagrafe-OSMER.xlsx",
+    "xml/previsioni/PW20261226.xml",
+    "xml/previsioni/PW20261227-de.xml",
+    "xml/previsioni/PW20261227-en.xml",
+    "xml/previsioni/PW20261227-fur.xml",
+    "xml/previsioni/PW20261227-sl.xml",
+    "xml/previsioni/PW20261227.xml",
+    "xml/previsioni/PW20261228-de.xml",
+    "xml/previsioni/PW20261228-en.xml",
+    "xml/previsioni/PW20261228-fur.xml",
+    "xml/previsioni/PW20261228-sl.xml",
+    "xml/previsioni/PW20261228.xml",
+    "xml/stazioni/101.xml",
+    "xml/stazioni/101_week.xml",
+    "xml/stazioni/102.xml",
+    "xml/stazioni/102_week.xml",
+    "xml/stazioni/103.xml",
+    "xml/stazioni/103_week.xml",
+    "xml/stazioni/104.xml",
+    "xml/stazioni/104_week.xml",
+    "xml/stazioni/105.xml",
+    "xml/stazioni/105_week.xml",
+    "xml/stazioni/107.xml",
+    "xml/stazioni/107_week.xml",
+    "xml/stazioni/109.xml",
+    "xml/stazioni/109_week.xml",
+    "xml/stazioni/112.xml",
+    "xml/stazioni/112_week.xml",
+    "xml/stazioni/113.xml",
+    "xml/stazioni/113_week.xml",
+    "xml/stazioni/114.xml",
+    "xml/stazioni/114_week.xml",
+    "xml/stazioni/115.xml",
+    "xml/stazioni/115_week.xml",
+    "xml/stazioni/117.xml",
+    "xml/stazioni/117_week.xml",
+    "xml/stazioni/136.xml",
+    "xml/stazioni/136_week.xml",
+    "xml/stazioni/178200.xml"
+   ]
+  },
+  "https://dev.meteo.fvg.it/xml/stazioni/": "<HTTPError 403: 'Forbidden'>",
+  "https://dev.meteo.fvg.it/xml/stazioni/UDI.xml": {
+   "n": 4006,
+   "mod": "Mon, 28 Dec 2026 17:38:17 GMT",
+   "testo": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <!--L'utilizzo dei dati e delle informazioni qui disponibili è soggetto alle condizioni e limitazioni descritte nelle note legali, che l'utente implicitamente accetta (https://www.meteo.fvg.it/note-legali.php)--> <!--Dati rilasciati con licenza Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0) - https://creativecommons.org/licenses/by/4.0/deed.it - Fonte: ARPA FVG - https://www.meteo.fvg.it/--> <data id=\"meteo.fvg_osservazioni_xml\"> <language>italiano</language> <credit>meteo.fvg</credit> <credit_url>https://www.meteo.fvg.it</credit_url> <credit_mail>support@meteo.fvg.it</credit_mail> <suggested_pickup>30 minuti dopo l'ora</suggested_pickup> <suggested_pickup_period>60</suggested_pickup_period> <last_update>28/12/2026 17:38:17 UTC</last_update> <meteo_data> <observation_time>28/12/2026 17.00 UTC</observation_time> <observation_date>28/12/",
+   "licenza": [
+    "condizioni e limitazioni descritte nelle note legali, che l'utente implicitamente accetta (https://www.meteo.fvg.it/note-legali.php)--> <!--Dati rilasciati con licenza Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0) - https://creativecommons.org/licenses/by/4.0/deed.it - Fonte: ARPA FVG - https://www.meteo.fvg.it/--> <data id=\"meteo.fvg_osservazioni_xml\"> <language>italiano</language> <credit>meteo.fvg</credi",
+    "ni e limitazioni descritte nelle note legali, che l'utente implicitamente accetta (https://www.meteo.fvg.it/note-legali.php)--> <!--Dati rilasciati con licenza Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0) - https://creativecommons.org/licenses/by/4.0/deed.it - Fonte: ARPA FVG - https://www.meteo.fvg.it/--> <data id=\"meteo.fvg_osservazioni_xml\"> <language>italiano</language> <credit>meteo.fvg</credit> <credit_",
+    "te accetta (https://www.meteo.fvg.it/note-legali.php)--> <!--Dati rilasciati con licenza Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0) - https://creativecommons.org/licenses/by/4.0/deed.it - Fonte: ARPA FVG - https://www.meteo.fvg.it/--> <data id=\"meteo.fvg_osservazioni_xml\"> <language>italiano</language> <credit>meteo.fvg</credit> <credit_url>https://www.meteo.fvg.it</credit_url> <credit_mail>support@meteo.fv",
+    "www.meteo.fvg.it/note-legali.php)--> <!--Dati rilasciati con licenza Creative Commons Attribuzione 4.0 Internazionale (CC BY 4.0) - https://creativecommons.org/licenses/by/4.0/deed.it - Fonte: ARPA FVG - https://www.meteo.fvg.it/--> <data id=\"meteo.fvg_osservazioni_xml\"> <language>italiano</language> <credit>meteo.fvg</credit> <credit_url>https://www.meteo.fvg.it</credit_url> <credit_mail>support@meteo.fvg.it</credit_mail"
+   ],
+   "link": []
+  },
+  "https://www.meteo.fvg.it/": {
+   "n": 315,
+   "mod": "Mon, 05 Aug 2024 10:08:20 GMT",
+   "testo": " Arpa FVG - Osservatorio meteorologico regionale del Friuli Venezia Giulia ",
+   "licenza": [],
+   "link": []
+  },
+  "https://www.meteo.fvg.it/dati-xml.php": "<HTTPError 404: 'Not Found'>",
+  "https://www.osmer.fvg.it/": {
+   "n": 315,
+   "mod": "Mon, 05 Aug 2024 10:08:20 GMT",
+   "testo": " Arpa FVG - Osservatorio meteorologico regionale del Friuli Venezia Giulia ",
+   "licenza": [],
+   "link": []
+  },
+  "secondi": 5.3
+ },
+ "meteohub": {
+  "datasets": [
+   [
+    "ICON_2I_SURFACE_PRESSURE_LEVELS",
+    "ICON-2I | surface and pressure levels",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "ICON_2I_MODEL_LEVELS",
+    "ICON-2I | model levels",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "ICON_2I_EPS",
+    "ICON-2I-EPS (ensemble)",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "ICON_2I_RUC",
+    "ICON-2I-RUC (Rapid Update Cycle)",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "ICON_2I_ASSIM_SURFACE_PRESSURE_LEVELS",
+    "ICON-2I-ASSIM (analysis) | surface and pressure levels",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "ICON_2I_ASSIM_MODEL_LEVELS",
+    "ICON-2I-ASSIM (analysis) | model levels",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "WRF",
+    "WRF",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "MOLOCH_AIM",
+    "MOLOCH-AIM",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "SEASONAL",
+    "Seasonal Forecast | 0.1° downscaling",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "SUBSEASONAL",
+    "Sub-Seasonal Forecast | 0.4° weekly probabilities",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "BOLAM",
+    "BOLAM-ISAC",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "MOLOCH",
+    "MOLOCH-ISAC",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "WRF_DA_ITA",
+    "WRF_DA_ITA",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "WRF_OL",
+    "WRF_OL",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "dpcn-basilicata",
+    "dpcn-basilicata",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "dpcn-bolzanoboze",
+    "dpcn-bolzanoboze",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "dpcn-calabria",
+    "dpcn-calabria",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "dpcn-campania",
+    "dpcn-campania",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "dpcn-lazio",
+    "dpcn-lazio",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "dpcn-liguria",
+    "dpcn-liguria",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "dpcn-lombardia",
+    "dpcn-lombardia",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "dpcn-marche",
+    "dpcn-marche",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "dpcn-molise",
+    "dpcn-molise",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "dpcn-piemonte",
+    "dpcn-piemonte",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "dpcn-puglia",
+    "dpcn-puglia",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "dpcn-sardegna",
+    "dpcn-sardegna",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "dpcn-sicilia",
+    "dpcn-sicilia",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "dpcn-umbria",
+    "dpcn-umbria",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "dpcn-veneto",
+    "dpcn-veneto",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "agrmet",
+    "agrmet-emiliaromagna",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "boa",
+    "boa-emiliaromagna",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "claster",
+    "claster-emiliaromagna",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "locali",
+    "locali-emiliaromagna",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "marefe",
+    "marefe-emiliaromagna",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "simnbo",
+    "simnbo-emiliaromagna",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "simnpr",
+    "simnpr-emiliaromagna",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "spdsra",
+    "spdsra-emiliaromagna",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "urbane",
+    "urbane-emiliaromagna",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "open-trentino",
+    "open-trentino",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "mnw",
+    "meteonetwork",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "arpafvg",
+    "ARPAFVG-Friuli Venezia Giulia",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "sir-toscana",
+    "SIR-toscana",
+    "OBS",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "ww3",
+    "WW3 MEDITA",
+    "SEA",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "shyfem",
+    "SHYFEM",
+    "SEA",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "radar_sri_dpc",
+    "radar sri dpc",
+    "RAD",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "ICON_2I_ASSIM_all2km",
+    "ICON-2I_ASSIM_all2km [NOT OPERATIONAL]",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "ICON_2I_ASSIM_ita2km",
+    "ICON-2I_ASSIM_ita2km [NOT OPERATIONAL]",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "ICON_2I_FCENS",
+    "ICON-2I_FCENS [NOT OPERATIONAL]",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "ICON_2I_all2km",
+    "ICON-2I_all2km [NOT OPERATIONAL]",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "ICON_2I_ita2km",
+    "ICON-2I_ita2km [NOT OPERATIONAL]",
+    "FOR",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "swan-ita",
+    "SWAN-ITA [NOT OPERATIONAL]",
+    "SEA",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "swan-med",
+    "SWAN-MED [NOT OPERATIONAL]",
+    "SEA",
+    null,
+    null,
+    null,
+    true
+   ],
+   [
+    "radar_dpc",
+    "radar_dpc [NOT OPERATIONAL]",
+    "RAD",
+    null,
+    null,
+    null,
+    true
+   ]
+  ],
+  "licenze": "<HTTPError 404: 'NOT FOUND'>",
+  "secondi": 1.9
+ },
+ "austria": {
+  "stazioni": 285,
+  "vicine": 102,
+  "ora_dati": [
+   "2026-12-28T17:40+00:00"
+  ],
+  "titolo": "TAWES",
+  "licenza": null,
+  "secondi": 1.8
+ },
+ "slovenia": {
+  "KO": "RemoteDisconnected('Remote end closed connection without response')"
+ }
+}
