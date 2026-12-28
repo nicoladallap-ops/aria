@@ -3,6 +3,7 @@ import { Rilievo, espandi, scarica } from './rilievo.js';
 import { Vista, leggero } from './vista.js';
 import { tavolozza, posto, SUOLO, COLONNE, PIANI } from './colori.js';
 import { piano, APPENA } from './nubi.js';
+import { dallaPianura, sguardo } from './cuscino.js';
 import { Sezione, Colonna, strada, prossime, minutiPioggia, odografa, FASCE, verso, num, ROSSO, VERDE } from './grafici.js';
 import { INFO, tastoInfo, chiudiInfo, conErrori } from './spiega.js';
 import { daDove, bulboUmido, pressioneStd, thetaEda } from './fisica.js';
@@ -24,7 +25,7 @@ const VENTO = [['Animato', true, true], ['Frecce', true, false], ['No', false]];
 const aperti = new Set([0, 1]), ASSAGGIO = { 2: 'CAPE, shear, elicità…', 3: 'vapore, inversione…' };
 const scelte = (dove, l) => dove.append(...GRUPPI.map((g, i) => { const o = l.filter(c => c[2] === i); return o.length ? el('optgroup', { label: g }, o.map(([v, t]) => new Option(t, v))) : null; }).filter(Boolean));
 /** Quote della mappa: metri sul mare e superficie di pressione vicina (atmosfera standard). */
-const QUOTE = [[10400, 250], [9200, 300], [7200, 400], [5500, 500], [4200, 600], [3000, 700], [2000], [1500, 850], [1000], [500], [null]], CIME = [[null, 'bassa'], [6000, '6 km'], [11500, '11 km']];
+const QUOTE = [[10400, 250], [9200, 300], [7200, 400], [5500, 500], [4200, 600], [3000, 700], [2000], [1500, 850], [1000], [500], [null]], VICINO = 1000, CIME = [[VICINO, '1 km'], [null, 'bassa'], [6000, '6 km'], [11500, '11 km']];
 const metri = z => { const s = String(Math.round(z)); return (s.length > 4 ? s.slice(0, -3) + '\u202f' + s.slice(-3) : s) + '\u00a0m'; }, circa = (z, p = 10) => metri(Math.round(z / p) * p), segno = (x, n = 1) => { const s = num(x, n); return x > 0 && /[1-9]/.test(s) ? '+' + s : s; }, da = (u, v) => verso(daDove(u, v));
 const leggi = (k, d) => { try { return JSON.parse(localStorage.getItem('aria3d.' + k)) ?? d; } catch (e) { return d; } }, scrivi = (k, v) => { try { localStorage.setItem('aria3d.' + k, JSON.stringify(v)); } catch (e) { /* senza memoria si va avanti */ } };
 let V, W, sez, quando = 0, possibili = [0], dati = null, P = null, S = null, quota = null, cima = null, alto = false, timer = null, det = null, attesaPunto = false, partenza = [], fermo = false;
@@ -228,17 +229,17 @@ function misurato(s) {
 function disegnaPunto() {
   if (!P || colonna.tira) return; const f = P.fatti, a = f.valori, sc = $('#scheda'), su = sc.scrollTop, fuoco = document.activeElement === colonna.presa, attivo = sc.contains(document.activeElement) ? document.activeElement.id : '', w = Math.abs(a.w) < .02 ? 0 : a.w, pr = P.pressione, { corpo, disegna } = PARTE[parte](a, P.stazione, f, P.temporali);
   const tasti = el('div', { className: 'gruppo parti', role: 'tablist', 'aria-label': 'Che cosa mostrare' }, PARTI.map(([k, t]) => el('button', { id: 'parte-' + k, role: 'tab', 'aria-selected': k === parte, 'aria-controls': 'parte', tabIndex: k === parte ? 0 : -1, textContent: t, su: () => scegliParte(k) }))); tasti.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); scegliParte(PARTI[(PARTI.findIndex(p => p[0] === parte) + d + PARTI.length) % PARTI.length][0], true); };
-  colonna.fermoFuoco = true; sc.replaceChildren(el('div', { className: 'capo' }, el('div', {}, el('h2', { textContent: mia()?.nome || P.nome }), el('p', { textContent: mia() ? `stazione ${mia().letta?.uff ? 'ufficiale' : 'amatoriale'}, ${metri(mia().z)}` : P.quota == null ? `suolo, ${metri(P.h)}` : `aria a ${circa(P.z)}, suolo a ${metri(P.h)}` })), chiudi(chiudiPunto)), ...(mia() ? misurato(mia()) : []),
+  colonna.fermoFuoco = true; sc.replaceChildren(el('div', { className: 'capo' }, el('div', {}, el('h2', { textContent: mia()?.nome || P.nome }), el('p', { textContent: mia() ? `stazione ${mia().letta?.uff ? 'ufficiale' : 'amatoriale'}, ${metri(mia().z)}` : P.quota == null ? `suolo, ${metri(P.h)}` : `aria a ${circa(P.z)}, suolo a ${metri(P.h)}` })), el('button', { id: 'tagliaqui', textContent: 'Sezione', title: 'Taglio dalla pianura ai monti attraverso questo punto', su: tagliaQui }), chiudi(chiudiPunto)), ...(mia() ? misurato(mia()) : []),
     el('dl', { className: 'valori' }, dato('Temperatura', num(a.T), '°C'), dato('Rugiada', num(a.td), '°C'), dato('Umidità', num(a.ur, 0), '%'), dato('Vapore', num(a.q, a.q < 1 ? 2 : 1), 'g/kg'), dato('Vento', vento(a.u, a.v), null, 'due'), dato(w > .03 ? "L'aria sale" : w < -.03 ? "L'aria scende" : 'Moto verticale', w ? [svg(FRECCIA, w > 0 ? -90 : 90), num(Math.abs(w), 2)] : '0', 'm/s', w > .03 ? 'sale' : w < -.03 ? 'scende' : ''), pr ? dato('Pressione qui', num(pr.qui, 0), 'hPa') : null),
     tasti, el('div', { id: 'parte', role: 'tabpanel', 'aria-labelledby': 'parte-' + parte }, ...corpo.filter(Boolean)));
   disegna(); sc.scrollTop = su; if (fuoco && parte === 'colonna') colonna.presa.focus({ preventScroll: true }); else if (attivo) document.getElementById(attivo)?.focus({ preventScroll: true }); colonna.fermoFuoco = false;
 }
 function chiudiPunto() { colonna.cursore(null); P = null; V.percorso(null); W.postMessage({ fai: 'via' }); $('#scheda').hidden = true; $('#scena').classList.remove('conscheda'); if (S && stretto()) $('#cassetto').hidden = false; segna(); }
 // ---- sezione
-const titolo = () => `${S.capi[0]} – ${S.capi[1]}, ${num(S.lungo, 0)} km`;
+const titolo = () => [`${S.capi[0]} – ${S.capi[1]} `, el('small', { textContent: `${num(S.lungo, 0)} km, guardando verso ${sguardo(S)}` })];
 function coloraSez() { const n = $('#coloresez').value; legenda($('#legendasez'), n, S.scala); sez.mostra(S, n, S.scala); }
-function chiudiSez() { $('#cassetto').hidden = true; sez.chiudi(); V.tracciato(null); S = null; segna(); }
-function tastiCima() { $('#cimasez').replaceChildren(...CIME.map(([z, t]) => el('button', { textContent: t, 'aria-pressed': cima === z, su: () => { cima = z; tastiCima(); if (S) chiediSezione(S.linea); } }))); }
+function chiudiSez() { W.postMessage({ fai: 'senzasezione' }); $('#cassetto').hidden = true; sez.chiudi(); V.tracciato(null); S = null; segna(); }
+let cimaScelta = false; function tastiCima() { $('#cimasez').replaceChildren(...CIME.map(([z, t]) => el('button', { textContent: t, 'aria-pressed': cima === z, su: () => { cima = z; cimaScelta = true; tastiCima(); if (S) chiediSezione(S.linea); } }))); }
 // ---- dati, errori, stazioni escluse
 function disegnaDati() {
   if (!dati) return; const e = dati.errori, r = (n, x, k) => el('tr', {}, el('th', { scope: 'row', textContent: n }), ['noi', 'modello', 'stazioni'].map(c => el('td', { textContent: x[c] != null ? num(x[c], k) : '–' })), el('td', { textContent: x.n })), sc = dati.esclusi;
@@ -283,7 +284,9 @@ let cerca = null; function apriCerca(si) { if (!cerca) return; $('#apricerca').s
 function tocca(q, vola) { if ($('#aiuto').dataset.primo) aiuto(''); if (!leggi('visto', false)) scrivi('visto', true); if (V.quale === 'zone') { zona(q, vola); return; } attesaPunto = true; toccata = q.id ?? null; chiediPunto(q); if (vola) V.inquadra('', false, q.lat, q.lon, 60, scoperto()); chiediDettaglio(q); }
 /** Metà della scheda, che su uno schermo largo copre la parte destra della mappa. */
 const scoperto = () => stretto() ? 0 : Math.min(199, innerWidth * .22);
-function chiediSezione(linea) { W.postMessage({ fai: 'sezione', linea, zmax: cima, nk: cima > 7000 ? 130 : 95, nx: Math.min(460, Math.max(200, Math.round(innerWidth * .4))) }); }
+function chiediSezione(linea) { W.postMessage({ fai: 'sezione', linea, zmax: cima === VICINO ? null : cima, sopra: cima === VICINO ? VICINO : null, nk: cima > 7000 ? 130 : 95, nx: Math.min(460, Math.max(200, Math.round(innerWidth * .4))) }); }
+/** Taglio dalla pianura ai monti attraverso il punto della scheda; la prima volta si apre sui primi 1000 m, dove sta il cuscino freddo. */
+function tagliaQui() { if (!P) return; const l = dallaPianura(V.R, P.lat, P.lon); if (!cimaScelta) { cima = P.h - V.R.h(...l[0]) > 600 ? null : VICINO; tastiCima(); } traccia(l); }
 function traccia(linea) { strumento(false); const m = [0, 1].map(k => (linea[0][k] + linea[linea.length - 1][k]) / 2); V.tracciato(linea); if (stretto() && P) chiudiPunto(); chiediDettaglio({ lat: m[0], lon: m[1] }); S = { linea, nuova: true }; chiediSezione(linea); }
 /** Il calcolo fine segue lo sguardo: si rifà solo se ci si sposta davvero. */
 function chiediDettaglio(q) { if (det && Math.abs(q.lat - det.lat) < .13 && Math.abs(q.lon - det.lon) < .19) return; det = { lat: q.lat, lon: q.lon }; W.postMessage({ fai: 'dettaglio', ...det }); }
@@ -318,7 +321,7 @@ const RICEVI = {
   accumulo(m) { if (m.prova) provaRadar = m.prova; if (m.min !== minuti) return; piogge = m; mostraPioggia(); if (!$('#dati').hidden) disegnaDati(); },
   film(m) { if (!conRadar()) return; if (m.passi.length < 3) { nota(); avviso(piogge?.manca ? 'Il radar adesso non risponde' : "Nell'ultima ora non ha piovuto: non c'è niente da far scorrere"); return; } film = { passi: m.passi, i: -1 }; giraFilm(); },
   minuti(m) { if (!P || P.lat !== m.lat || P.lon !== m.lon || quando) return; P.minuti = m.minuti; disegnaPunto(); }, punto(m) { if ((!P && !attesaPunto) || V.quale === 'zone') return; const nuovo = attesaPunto; attesaPunto = false; if (m.quando === quando) $('#scheda').classList.remove('attesa'); if (P && P.lat === m.lat && P.lon === m.lon && !quando) m.minuti = P.minuti; P = m; if (m.z > m.h + 3400) alto = true; if (nuovo && quota == null && COLORI.find(c => c[0] === $('#colore').value)?.[2] === 2) parte = 'temporali'; V.percorso(m, incerta); if (nuovo) { if (stretto()) { $('#cassetto').hidden = true; apriDati(false); $('#livelli').hidden = true; } $('#scheda').hidden = false; $('#scena').classList.add('conscheda'); $('#scheda').scrollTop = 0; } disegnaPunto(); segna(); },
-  sezione(m) { if (!S || JSON.stringify(m.linea) !== JSON.stringify(S.linea)) return; const nuova = S.nuova; S = m; if (nuova) { if (stretto()) apriDati(false); $('#cassetto').hidden = false; } $('#titolosez').textContent = titolo(); V.tracciato(m.linea); coloraSez(); segna(); },
+  sezione(m) { if (!S || JSON.stringify(m.linea) !== JSON.stringify(S.linea)) return; const nuova = S.nuova; S = m; if (nuova) { if (stretto()) apriDati(false); $('#cassetto').hidden = false; } $('#titolosez').replaceChildren(...titolo()); V.tracciato(m.linea); coloraSez(); segna(); },
   memoria(m) { scrivi('memoria', m.memoria); }, inciampo(m) { console.warn(m.testo); clearTimeout(timer); timer = setTimeout(aggiorna, dati ? 60e3 : 12e3); if (!dati) velo('Non riesco a leggere i dati. Riprovo tra poco.'); },
   async salvato(m) { const b64 = async b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(new Blob([b])); }), d = { ...m.dati, sfondi: {} }; for (const [k, b] of Object.entries(m.sfondi)) d.sfondi[k] = await b64(b); const z = await new Response(new Blob([JSON.stringify(d)]).stream().pipeThrough(new CompressionStream('gzip'))).blob(), t = new Date(d.t), n = x => String(x).padStart(2, '0'), a = el('a', { href: URL.createObjectURL(z), download: `aria_${t.getFullYear()}-${n(t.getMonth() + 1)}-${n(t.getDate())}_${n(t.getHours())}${n(t.getMinutes())}.aria` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); const s = $('#salva'); if (s) s.disabled = false; },
 };
