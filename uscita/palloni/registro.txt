@@ -1,0 +1,6 @@
+San Pietro Capofiume ITM00016144 20105 kB 6794 sondaggi 2026122312 livelli in media 8.2 4 s
+Novara Cameri ITM00016064 5198 kB 1974 sondaggi 2026122312 livelli in media 6.1 5 s
+Milano Linate ITM00016080 44689 kB 9879 sondaggi 2021033112 livelli in media 6.9 10 s
+Rivolto ITM00016045 10368 kB 3842 sondaggi 2026122312 livelli in media 7.1 12 s
+Udine ITM00016044 40592 kB 8183 sondaggi 2016033112 livelli in media 6.4 16 s
+Cuneo Levaldigi ITM00016113 14399 kB 6747 sondaggi 2026122300 livelli in media 5.5 19 s
