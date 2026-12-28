@@ -14,7 +14,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q -r preparazione/requirements.txt rasterio numba s3fs omfiles fsspec pyproj pillow h5py matplotlib 2>&1 | tail -2
-      - run: mkdir -p uscita/giorno28; python -u studio/giorno28.py 2>&1 | tee uscita/giorno28/registro.txt
+      - run: |
+          for k in giorno28 cumuli nebbia10 brezze lombardia; do mkdir -p uscita/$k; (python -u studio/$k.py > uscita/$k/registro.txt 2>&1; echo "$k finito $?") & done; wait; tail -n 5 uscita/*/registro.txt
       - name: Tiene i risultati nel ramo studio-dati
         run: |
           [ -d uscita ] && [ -n "$(ls -A uscita)" ] || { echo "niente"; exit 0; }
