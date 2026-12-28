@@ -141,7 +141,9 @@ Un elenco unico: la rete Meteo4, che comprende le amatoriali, ARPAV, Alto Adige 
 |---|---|---|
 | ARPAV | la pagina, a ogni aggiornamento | temperatura, pioggia del giorno e neve ogni 10 minuti; umidità e vento dell'ultima ora piena (o quelli di Meteo4, se più recenti) |
 | Meteo Alto Adige | la pagina, a ogni aggiornamento | tutto, ogni 10 minuti |
-| Meteotrentino | GitHub, a ogni giro: il suo sito non permette a un'altra pagina di leggere il file con tutte le stazioni | tutto, ogni 15-30 minuti |
+| Meteotrentino | la pagina, attraverso il ponte: il suo sito non permette a un'altra pagina di leggere il file con tutte le stazioni | tutto, quasi sempre ogni 30 minuti |
+
+Il ponte è un programma di venti righe su Cloudflare (`ponte/ponte.js`): passa quel file così com'è, solo a questa pagina, e lo chiede a Meteotrentino al massimo ogni due minuti. Se non risponde c'è la copia che GitHub fa a ogni giro.
 
 La sera del 28 dicembre, alle 23:59, in Meteo4 le stazioni ARPAV erano alle 23:30 e alla fonte alle 23:50; quelle dell'Alto Adige alle 23:30 e alle 23:40. Quando si apre la scheda di una stazione ARPAV o di Meteotrentino si chiede alla sua rete l'ultima lettura di quella sola: umidità e vento diventano di pochi minuti fa.
 
@@ -254,6 +256,7 @@ Il numero aggiornato è nella pagina, la media di ogni giorno in `registro_error
 | `sito/js/` | lettura delle stazioni (`stazioni`, `reti`), motore (`analisi`, `ricostruisci`, `flusso`, `dinamica`, `fatti`, `qualita`, `miscela`, `pioggia`, `moto`, `temporali`, `pressione`, `foto`, `nubi`, `satellite`) e pagina (`vista`, `nuvole`, `teli`, `trame`, `grafici`, `icone`, `spiega`, `cerca`, `app`) |
 | `preparazione/zone_fini.py` | fatto una volta: zone fredde a 13 m e rilievo a 55 m dal terreno a 10 m |
 | `sito/fissi/` | rilievo e zone fredde a 160 m, `rilievo/` a 55 m e `zone/` a 13 m a riquadri, laghi, fiumi, località, libreria 3D, caratteri |
+| `ponte/ponte.js` | il ponte per il file di Meteotrentino: sta sul Cloudflare di Nicola, con il nome `ponte-stazioni`; questo è il testo pubblicato lì |
 | `prove/prova.mjs` | prove con soluzione nota: `node prove/prova.mjs` |
 | `.github/workflows/aggiorna.yml` | aggiornamento (un giro chiesto ogni 5 minuti) e pubblicazione; quali giri sono completi lo decide `preparazione/ritmo.mjs` |
 

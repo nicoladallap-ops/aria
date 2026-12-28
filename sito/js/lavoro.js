@@ -1,6 +1,6 @@
 // Processo a parte: legge i dati e fa i conti senza bloccare la pagina.
 import { Motore } from './motore.js';
-import { daMeteo4, ricorda, unisci, rinnova, pulisci, semi, daMinuto, conPrima, vicineA, quarti } from './stazioni.js';
+import { daMeteo4, daMeteotrentino, ricorda, unisci, rinnova, pulisci, semi, daMinuto, conPrima, vicineA, quarti } from './stazioni.js';
 import { leggiReti } from './reti.js';
 import { scale, trame, mezzo } from './trame.js';
 import { ZONA } from './motore.js';
@@ -17,7 +17,7 @@ import { leggiImmagine, applica, conAeroporti, elabora, campoQuota, quotaDiParte
 import { scaricaFoto, guarda, luogo, DIECI } from './foto.js';
 import { Nowcast, mappaCaduta, piove } from './nowcast.js';
 import { mappaSecco, portaGiu } from './suolo.js';
-const DATI = new URL('../dati/', import.meta.url), FISSI = new URL('../fissi/', import.meta.url), DIRETTA = 'https://meteo4-proxy.paolo-pao71.workers.dev/';
+const DATI = new URL('../dati/', import.meta.url), FISSI = new URL('../fissi/', import.meta.url), DIRETTA = 'https://meteo4-proxy.paolo-pao71.workers.dev/', PONTE = 'https://ponte-stazioni.nicola-dallap.workers.dev/trentino';
 let M, quote = null, indice = null, E = null, E0 = null, futuri = new Map(), quadri = new Map(), foto = new Map(), dirette = [], quando = 0, memoria = [], scala = null, livelli = [], finestra = null, salvato = null, ultimoPunto = null, coda = Promise.resolve(), giro = 0, sposta = 0, neve = null, neveDa = 0, voluta = null, mm = null, mmDa = 0, tenute = 14; const radar = new Radar();          // tenute: istanti già calcolati da tenere in memoria (35 MB l'uno)
 const adesso = () => Date.now() + sposta;            // lo spostamento serve solo alle prove
 const manda = (m, t = []) => postMessage(m, t), stato = (testo, tipo = 'lavoro') => manda({ tipo: 'stato', testo, come: tipo });
@@ -30,8 +30,8 @@ async function avvia() {
 async function leggiIndice() { const prima = indice?.corse; indice = await (await scarica(new URL(`indice.json?${Math.floor(Date.now() / 6e4)}`, DATI), 20000, 'no-store')).json(); if (M) { M.esclusi = indice.esclusi || {}; M.rapporti = indice.rapporti || {}; M.fissi = indice.barometri || {}; for (const k of [...M.file.keys()]) if (prima?.[k] !== indice.corse?.[k]) M.file.delete(k); } }          // un'ora rifatta con una corsa più nuova si rilegge
 /** Quote dei livelli del modello: si rileggono solo se cambiano. */
 async function leggiQuote() { if (quote === indice.quote) return; await M.quote(await (await scarica(new URL(indice.quote, DATI))).arrayBuffer()); quote = indice.quote; }
-/** Le stazioni di Meteotrentino dal loro file, che GitHub rilegge a ogni giro: quelle che Meteo4 non ha, e per le altre la lettura quando è più recente. */
-async function trentine() { try { return (await (await scarica(new URL(`trentino.json?${Math.floor(Date.now() / 6e4)}`, DATI), 15000, 'no-store')).json()).st; } catch (e) { return []; } }
+/** Le stazioni di Meteotrentino, dal loro file: lo passa il ponte (ponte/ponte.js), perché il loro sito non lo lascia leggere a un'altra pagina. Se il ponte non risponde c'è la copia che GitHub rifà a ogni giro. */
+async function trentine() { const buone = daMeteotrentino(await json(PONTE, 8000).catch(() => null), ZONA); if (buone.length > 40) return buone; try { return (await json(new URL(`trentino.json?${Math.floor(Date.now() / 6e4)}`, DATI), 15000)).st; } catch (e) { return []; } }
 /** Stazioni in diretta: Meteo4 per tutte, e per quelle ufficiali anche la loro rete, che arriva prima. Basta che risponda qualcuno; se non risponde nessuno, l'ultima lettura salvata su GitHub. */
 let ultime = null; const copia = async (k, ms = 15000) => (await scarica(new URL(`stazioni/${k}.json`, DATI), ms, 'default', 1)).json(), json = async (u, ms) => (await scarica(u, ms, 'no-store', 1)).json();
 const singole = new Map();          // le letture chieste dalla pagina per una stazione sola, quando se ne apre la scheda

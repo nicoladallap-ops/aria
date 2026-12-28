@@ -1,6 +1,6 @@
 // Le reti ufficiali lette alla fonte. ARPAV e Meteo Alto Adige lasciano leggere i loro servizi anche a un'altra pagina, e lì le letture arrivano prima che in Meteo4.
 // A parità di ora i valori sono gli stessi: il 28 dicembre 2026 la temperatura era uguale in 212 stazioni su 212 dell'ARPAV e in 90 su 90 dell'Alto Adige.
-// Meteotrentino invece il file con tutte le stazioni lo dà solo al suo sito: lo prende GitHub (preparazione/giro.mjs).
+// Meteotrentino invece il file con tutte le stazioni lo dà solo al suo sito: alla pagina lo passa il ponte (ponte/ponte.js), e una copia la fa GitHub (preparazione/giro.mjs).
 import { accentato, compatta } from './stazioni.js';
 const ARPAV = 'https://api.arpa.veneto.it/REST/v1/', BOLZANO = 'https://geoservices.buergernetz.bz.it/services/meteo/v1/', oraria = c => `${ARPAV}meteo_meteogrammi?rete=MGRAMMI&coordcd=${c}&orario=0`;
 const num = v => { const x = parseFloat(v); return Number.isFinite(x) ? x : null; }, kmh = v => v == null ? null : +(v * 3.6).toFixed(1), ms = s => { const t = Date.parse(s); return Number.isFinite(t) ? t : null; };
@@ -52,7 +52,7 @@ export function unaTrento(j, id) {
   const primo = k => l.find(p => p[k] != null), s = vuota(id, '', 'Meteotrentino'), T = primo('T'), U = primo('UR'), W = primo('W'), pr = l.filter(p => p.mm != null).slice(0, 3); if (T) { s.T = T.T; s.t = T.t; } if (U) { s.UR = U.UR; s.tU = U.t; s.TU = U.T; } if (W) { s.W = kmh(W.W); s.G = kmh(W.G); s.gr = s.W ? W.gr : null; s.tW = W.t; }
   if (pr.length === 3) s.P = +(pr.reduce((a, p) => a + p.mm, 0) * 4).toFixed(1); s.HS = primo('HS')?.HS ?? null; return compatta(s);
 }
-/** L'ultima lettura di una stazione sola, chiesta alla sua rete quando se ne apre la scheda. Per ARPAV umidità e vento sono di pochi minuti fa invece che dell'ultima ora piena; per Meteotrentino non si aspetta il file che porta GitHub. L'Alto Adige dà già tutto insieme. */
+/** L'ultima lettura di una stazione sola, chiesta alla sua rete quando se ne apre la scheda. Per ARPAV umidità e vento sono di pochi minuti fa invece che dell'ultima ora piena; per Meteotrentino, che rifà il file ogni quarto d'ora con le letture di ogni mezz'ora, sono quelle di ogni quarto d'ora. L'Alto Adige dà già tutto insieme. */
 export async function ultimaDi({ cod, seq }, prendi) {
   if (/^A\d/.test(cod) && seq) return unaArpav(await prendi(`${ARPAV}meteo_meteogrammi_tabella?codseqst=${seq}`), cod);
   return /^T\d/.test(cod) ? unaTrento(await prendi(`https://dati.meteotrentino.it/service.asmx/datiRealtimeUnaStazione?stazione=${cod}&h=1`), cod) : null;
