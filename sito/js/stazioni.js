@@ -6,14 +6,15 @@ const num = v => { if (v == null || v === '') return null; const x = parseFloat(
 export const gradi = d => { if (d == null) return null; const s = String(d).trim().toUpperCase().replace(/O/g, 'W'); return s in DIR ? DIR[s] : null; };
 const SEGNI = { agrave: 'à', egrave: 'è', eacute: 'é', igrave: 'ì', ograve: 'ò', ugrave: 'ù', amp: '&', quot: '"', '#39': "'" };
 export const nomePulito = n => String(n || '').replace(/&([a-z#0-9]+)[;,]?/gi, (x, k) => SEGNI[k] || '').replace(/\s*ARPAV$/i, '').replace(/''/g, '"').replace(/\s+/g, ' ').trim();
-const UFF = /arpav|meteotrentino|alto adige/i, CONCHE = /campoluzzo|dolina|marcesina|val formica/i;       // conche del freddo: vere ma solo locali
+const RETI = [[/arpav/i, 'ARPAV'], [/meteotrentino/i, 'Meteotrentino'], [/alto adige/i, 'Meteo Alto Adige']], reteDi = s => RETI.find(([r]) => r.test(s.Strumentazione || ''))?.[1] || (/ ARPAV$/i.test(s.Paese || '') ? 'ARPAV' : null);          // le tre reti ufficiali, null per le amatoriali
+const CONCHE = /campoluzzo|dolina|marcesina|val formica/i;       // conche del freddo: vere ma solo locali
 /** Dal JSON di Meteo4 alle letture grezze (compatte, si possono salvare così). */
 export function daMeteo4(j, zona) {
   const out = [];
   for (const s of j.rete || []) {
     const lat = num(s.Lat), lon = num(s.Long), z = num(s.Altezza); if (lat == null || lon == null || z == null || lat < zona.lat[0] || lat > zona.lat[1] || lon < zona.lon[0] || lon > zona.lon[1]) continue;
-    const m = /^(\d+)\/(\d+)\/(\d+)$/.exec(s.Giorno || ''), o = /^(\d+)[.:](\d+)$/.exec(s.Ora || '');
-    out.push({ id: String(s.ID), nome: nomePulito(s.Paese), uff: UFF.test(s.Strumentazione || '') || / ARPAV$/i.test(s.Paese || ''), lat, lon, z, T: num(s.T), UR: num(s.UR), PR: num(s.PR), W: num(s.WIND), G: num(s.RAFF), gr: gradi(s.WIND_DIR), P: num(s.RAINR), R: num(s.RAIN), t: m && o ? oraRoma(2000 + (+m[3] % 100), +m[2], +m[1], +o[1], +o[2]) : null });
+    const rete = reteDi(s), m = /^(\d+)\/(\d+)\/(\d+)$/.exec(s.Giorno || ''), o = /^(\d+)[.:](\d+)$/.exec(s.Ora || '');
+    out.push({ id: String(s.ID), nome: nomePulito(s.Paese), uff: !!rete, ...(rete && { rete }), lat, lon, z, T: num(s.T), UR: num(s.UR), PR: num(s.PR), W: num(s.WIND), G: num(s.RAFF), gr: gradi(s.WIND_DIR), P: num(s.RAINR), R: num(s.RAIN), t: m && o ? oraRoma(2000 + (+m[3] % 100), +m[2], +m[1], +o[1], +o[2]) : null });
   }
   return out;
 }
@@ -24,7 +25,7 @@ export function daMeteotrentino(j, zona) {
     const lon = num(g?.coordinates?.[0]), lat = num(g?.coordinates?.[1]), z = num(p.elevation); if (lat == null || lon == null || z == null || lat < zona.lat[0] || lat > zona.lat[1] || lon < zona.lon[0] || lon > zona.lon[1]) continue;
     const T = ultima(p.temperature), U = ultima(p.humidity), V = ultima(p.wind), H = ultima(p.snowgauge), pr = (p.precipitation?.data || []).slice(-3), t = Date.parse(String((T || V || U)?.datetime || '').replace(/([+-]\d\d)$/, '$1:00')); if (!Number.isFinite(t)) continue;
     const km = x => { const v = num(x); return v == null ? null : +(v * 3.6).toFixed(1); }, W = km(V?.avg);
-    out.push({ id: String(p.code), nome: nomePulito(p.staz).replace(/([aeiou])'(?=[ )]|$)/gi, (x, v) => ({ a: 'à', e: 'è', i: 'ì', o: 'ò', u: 'ù' })[v.toLowerCase()]), uff: true, lat, lon, z, T: num(T?.avg), UR: num(U?.avg), PR: null, W, G: km(V?.max), gr: W ? num(V?.dvmed) : null, P: pr.length ? +(pr.reduce((a, x) => a + (num(x.tot) || 0), 0) * 12 / pr.length).toFixed(1) : null, HS: num(H?.avg), t });
+    out.push({ id: String(p.code), nome: nomePulito(p.staz).replace(/([aeiou])'(?=[ )]|$)/gi, (x, v) => ({ a: 'à', e: 'è', i: 'ì', o: 'ò', u: 'ù' })[v.toLowerCase()]), uff: true, rete: 'Meteotrentino', lat, lon, z, T: num(T?.avg), UR: num(U?.avg), PR: null, W, G: km(V?.max), gr: W ? num(V?.dvmed) : null, P: pr.length ? +(pr.reduce((a, x) => a + (num(x.tot) || 0), 0) * 12 / pr.length).toFixed(1) : null, HS: num(H?.avg), t });
   }
   return out;
 }

@@ -84,7 +84,7 @@ function moto(p) {
 /** La temperatura com'è stata letta: per la mappa quella vecchia di mezz'ora si porta a adesso, sull'icona va la misura. */
 const misurata = s => s.T == null ? null : s.mis ?? s.T;
 /** Tutto quello che la stazione ha misurato, e che cosa non si usa. */
-function lettura_(s, g) { if (!g) return null; const e = M.esclusi[s.id] || {}, no = {}; if (s.T == null && g.T != null) no.T = e.T || `segna ${g.T.toFixed(1).replace('.', ',')} °C, il sensore non risponde`; if (s.UR == null && g.UR != null) no.UR = e.UR || s.senzaUR || `segna ${Math.round(g.UR)} %, non credibile`; if (g.W != null && (!s.vento || s.fermo || s.guasto) && (e.vento || s.fermo || s.guasto)) no.W = e.vento || s.fermo || s.guasto; return { t: g.t, T: g.T, UR: g.UR, PR: g.PR > 700 ? g.PR : null, W: g.W, G: g.G, gr: g.gr, P: g.P, R: g.R, HS: g.HS ?? null, uff: g.uff, no }; }
+function lettura_(s, g) { if (!g) return null; const e = M.esclusi[s.id] || {}, no = {}; if (s.T == null && g.T != null) no.T = e.T || `segna ${g.T.toFixed(1).replace('.', ',')} °C, il sensore non risponde`; if (s.UR == null && g.UR != null) no.UR = e.UR || s.senzaUR || `segna ${Math.round(g.UR)} %, non credibile`; if (g.W != null && (!s.vento || s.fermo || s.guasto) && (e.vento || s.fermo || s.guasto)) no.W = e.vento || s.fermo || s.guasto; return { t: g.t, T: g.T, UR: g.UR, PR: g.PR > 700 ? g.PR : null, W: g.W, G: g.G, gr: g.gr, P: g.P, R: g.R, HS: g.HS ?? null, uff: g.uff, rete: g.rete ?? ultime?.find(x => x.id === s.id)?.rete, no }; }
 /** Manda alla pagina l'istante scelto (adesso, un'ora passata o una delle prossime). */
 function mostra() {
   scala = { suolo: scale(E.reg) }; for (const q of livelli) scala[q] = scale(E.reg, q);
