@@ -1,0 +1,136 @@
+
+== 23:41:27 locali
+    meteo4 391 kB, in rete None gzip CORS * | cache public, max-age=120 | modificato None
+  Meteo4 ARPAV          221   41 min (23:00 x218, 22:30 x2, 22:00 x1)
+  Meteo4 Alto Adige     91   31 min (23:10 x89, 23:00 x2)
+  Meteo4 Meteotrentino  40   41 min (23:00 x24, 23:30 x13, 22:30 x2)
+    arpav24 78 kB, in rete None gzip CORS * | cache public, max-age=10, s-maxage=0, immutable | modificato None
+  ARPAV ultima T       226   11 min (23:30 x186, 23:20 x32, 23:00 x3)
+    arpavT 92 kB, in rete None gzip CORS * | cache public, max-age=10, s-maxage=0, immutable | modificato None
+  ARPAV oraria T       227   41 min (23:00 x227) | elaborata 23:34:55
+    arpavU 70 kB, in rete None gzip CORS * | cache public, max-age=10, s-maxage=0, immutable | modificato None
+  ARPAV oraria U       176   41 min (23:00 x176) | elaborata 23:34:55
+    bz 179 kB, in rete None gzip CORS * | cache None | modificato None
+  Alto Adige diretta   98   11 min (23:30 x94, 23:00 x1, 19:30 x1)
+    mt 199 kB, in rete 204739 None CORS None | cache None | modificato Mon, 28 Dec 2026 22:32:01 GMT
+  Meteotrentino file   103   11 min (23:30 x97, 23:15 x4, 22:45 x1) | modificato Mon, 28 Dec 2026 22:32:01 GMT
+
+== 23:46:27 locali
+  Meteo4 ARPAV          221   46 min (23:00 x218, 22:30 x2, 22:00 x1)
+  Meteo4 Alto Adige     91   26 min (23:20 x89, 23:00 x2)
+  Meteo4 Meteotrentino  40   16 min (23:30 x37, 22:30 x1, 23:00 x1)
+  ARPAV ultima T       226    6 min (23:40 x192, 23:30 x31, 22:50 x1)
+  ARPAV oraria T       227   46 min (23:00 x227) | elaborata 23:45:16
+  ARPAV oraria U       176   46 min (23:00 x176) | elaborata 23:45:16
+  Alto Adige diretta   98   16 min (23:30 x94, 23:00 x1, 19:30 x1)
+  Meteotrentino file   103   16 min (23:30 x97, 23:15 x4, 22:45 x1) | modificato Mon, 28 Dec 2026 22:32:01 GMT
+
+== 23:51:27 locali
+  Meteo4 ARPAV          221   51 min (23:00 x218, 22:30 x2, 22:00 x1)
+  Meteo4 Alto Adige     91   31 min (23:20 x89, 23:00 x2)
+  Meteo4 Meteotrentino  40   21 min (23:30 x37, 22:30 x1, 23:00 x1)
+  ARPAV ultima T       226   11 min (23:40 x192, 23:30 x31, 22:50 x1)
+  ARPAV oraria T       227   51 min (23:00 x227) | elaborata 23:45:16
+  ARPAV oraria U       176   51 min (23:00 x176) | elaborata 23:45:16
+  Alto Adige diretta   98   11 min (23:40 x94, 23:00 x1, 23:30 x1)
+  Meteotrentino file   102   21 min (23:30 x101, 23:15 x1) | modificato Mon, 28 Dec 2026 22:47:01 GMT
+
+== 23:56:27 locali
+  Meteo4 ARPAV          222   26 min (23:30 x183, 23:00 x37, 22:30 x1)
+  Meteo4 Alto Adige     91   26 min (23:30 x89, 23:00 x1, 23:20 x1)
+  Meteo4 Meteotrentino  40   26 min (23:30 x37, 22:30 x1, 23:00 x1)
+  ARPAV ultima T       226    6 min (23:50 x188, 23:40 x30, 23:30 x6)
+  ARPAV oraria T       227   56 min (23:00 x227) | elaborata 23:55:15
+  ARPAV oraria U       176   56 min (23:00 x176) | elaborata 23:55:15
+  Alto Adige diretta   98   16 min (23:40 x94, 23:00 x1, 23:30 x1)
+  Meteotrentino file   102   26 min (23:30 x101, 23:15 x1) | modificato Mon, 28 Dec 2026 22:47:01 GMT
+
+== 00:01:27 locali
+  Meteo4 ARPAV          222   31 min (23:30 x183, 23:00 x37, 22:30 x1)
+  Meteo4 Alto Adige     91   31 min (23:30 x89, 23:00 x1, 23:20 x1)
+  Meteo4 Meteotrentino  40   31 min (23:30 x37, 22:30 x1, 23:00 x1)
+  ARPAV ultima T       226   11 min (23:50 x188, 23:40 x30, 23:30 x6)
+  ARPAV oraria T       227   61 min (23:00 x227) | elaborata 23:55:15
+  ARPAV oraria U       176   61 min (23:00 x176) | elaborata 23:55:15
+  Alto Adige diretta   98   11 min (23:50 x94, 23:00 x1, 23:30 x1)
+  Meteotrentino file   102   31 min (23:30 x101, 23:15 x1) | modificato Mon, 28 Dec 2026 22:47:01 GMT
+
+== 00:06:27 locali
+  Meteo4 ARPAV          221   36 min (23:30 x183, 23:00 x37, 22:30 x1)
+  Meteo4 Alto Adige     91   26 min (23:40 x89, 23:00 x1, 23:30 x1)
+  Meteo4 Meteotrentino  40   36 min (23:30 x26, 00:00 x11, 22:30 x1)
+  ARPAV ultima T       226   16 min (23:50 x188, 23:40 x30, 23:30 x6)
+  ARPAV oraria T       227   66 min (23:00 x227) | elaborata 00:06:01
+  ARPAV oraria U       176   66 min (23:00 x176) | elaborata 00:06:01
+  Alto Adige diretta   98   16 min (23:50 x94, 23:00 x1, 23:30 x1)
+  Meteotrentino file   102    6 min (00:00 x96, 23:45 x5, 23:30 x1) | modificato Mon, 28 Dec 2026 23:02:00 GMT
+
+== 00:11:27 locali
+  Meteo4 ARPAV          221   41 min (23:30 x183, 23:00 x37, 22:30 x1)
+  Meteo4 Alto Adige     91   31 min (23:40 x89, 23:00 x1, 23:30 x1)
+  Meteo4 Meteotrentino  40   41 min (23:30 x26, 00:00 x11, 22:30 x1)
+  ARPAV ultima T       0 -
+  ARPAV oraria T       227   71 min (23:00 x227) | elaborata 00:06:01
+  ARPAV oraria U       176   71 min (23:00 x176) | elaborata 00:06:01
+  Alto Adige diretta   98   11 min (00:00 x96, 19:30 x1, 14:50 x1)
+  Meteotrentino file   102   11 min (00:00 x96, 23:45 x5, 23:30 x1) | modificato Mon, 28 Dec 2026 23:02:00 GMT
+
+== 00:16:27 locali
+  Meteo4 ARPAV          221   46 min (23:30 x183, 23:00 x37, 22:30 x1)
+  Meteo4 Alto Adige     91   26 min (23:50 x89, 23:00 x1, 23:30 x1)
+  Meteo4 Meteotrentino  40   16 min (00:00 x37, 22:30 x1, 23:45 x1)
+  ARPAV ultima T       115    6 min (00:10 x115)
+  ARPAV oraria T       227   16 min (00:00 x227) | elaborata 00:14:52
+  ARPAV oraria U       176   16 min (00:00 x176) | elaborata 00:14:52
+  Alto Adige diretta   98   16 min (00:00 x96, 19:30 x1, 14:50 x1)
+  Meteotrentino file   102   16 min (00:00 x96, 23:45 x5, 23:30 x1) | modificato Mon, 28 Dec 2026 23:02:00 GMT
+
+== 00:21:27 locali
+  Meteo4 ARPAV          221   51 min (23:30 x183, 23:00 x37, 22:30 x1)
+  Meteo4 Alto Adige     91   31 min (23:50 x89, 23:00 x1, 23:30 x1)
+  Meteo4 Meteotrentino  40   21 min (00:00 x37, 22:30 x1, 23:45 x1)
+  ARPAV ultima T       115   11 min (00:10 x115)
+  ARPAV oraria T       227   21 min (00:00 x227) | elaborata 00:14:52
+  ARPAV oraria U       176   21 min (00:00 x176) | elaborata 00:14:52
+  Alto Adige diretta   98   11 min (00:10 x93, 00:00 x3, 19:30 x1)
+  Meteotrentino file   103   21 min (00:00 x101, 23:45 x2) | modificato Mon, 28 Dec 2026 23:17:00 GMT
+
+== 00:26:27 locali
+  Meteo4 ARPAV          222   26 min (00:00 x217, 23:30 x3, 22:30 x1)
+  Meteo4 Alto Adige     91   26 min (00:00 x91)
+  Meteo4 Meteotrentino  40   26 min (00:00 x37, 22:30 x1, 23:45 x1)
+  ARPAV ultima T       191    6 min (00:20 x181, 00:10 x10)
+  ARPAV oraria T       227   26 min (00:00 x227) | elaborata 00:24:27
+  ARPAV oraria U       176   26 min (00:00 x176) | elaborata 00:24:27
+  Alto Adige diretta   98   16 min (00:10 x93, 00:00 x3, 19:30 x1)
+  Meteotrentino file   103   26 min (00:00 x101, 23:45 x2) | modificato Mon, 28 Dec 2026 23:17:00 GMT
+
+== 00:31:27 locali
+  Meteo4 ARPAV          222   31 min (00:00 x217, 23:30 x3, 22:30 x1)
+  Meteo4 Alto Adige     91   31 min (00:00 x91)
+  Meteo4 Meteotrentino  40   31 min (00:00 x37, 22:30 x1, 23:45 x1)
+  ARPAV ultima T       191   11 min (00:20 x181, 00:10 x10)
+  ARPAV oraria T       227   31 min (00:00 x227) | elaborata 00:24:27
+  ARPAV oraria U       176   31 min (00:00 x176) | elaborata 00:24:27
+  Alto Adige diretta   98   11 min (00:20 x92, 00:10 x2, 00:00 x2)
+  Meteotrentino file   103   31 min (00:00 x101, 23:45 x2) | modificato Mon, 28 Dec 2026 23:17:00 GMT
+
+== 00:36:27 locali
+  Meteo4 ARPAV          221   36 min (00:00 x217, 23:30 x3, 23:50 x1)
+  Meteo4 Alto Adige     91   26 min (00:10 x89, 00:00 x2)
+  Meteo4 Meteotrentino  40   36 min (00:00 x32, 00:30 x6, 23:45 x1)
+  ARPAV ultima T       215    6 min (00:30 x139, 00:20 x75, 00:10 x1)
+  ARPAV oraria T       227   36 min (00:00 x227) | elaborata 00:34:58
+  ARPAV oraria U       176   36 min (00:00 x176) | elaborata 00:34:58
+  Alto Adige diretta   98   16 min (00:20 x92, 00:10 x2, 00:00 x2)
+  Meteotrentino file   103    6 min (00:30 x97, 00:15 x5, 23:45 x1) | modificato Mon, 28 Dec 2026 23:32:01 GMT
+
+== 00:41:27 locali
+  Meteo4 ARPAV          221   41 min (00:00 x217, 23:30 x3, 23:50 x1)
+  Meteo4 Alto Adige     91   31 min (00:10 x89, 00:00 x2)
+  Meteo4 Meteotrentino  40   41 min (00:00 x32, 00:30 x6, 23:45 x1)
+  ARPAV ultima T       215   11 min (00:30 x139, 00:20 x75, 00:10 x1)
+  ARPAV oraria T       227   41 min (00:00 x227) | elaborata 00:34:58
+  ARPAV oraria U       176   41 min (00:00 x176) | elaborata 00:34:58
+  Alto Adige diretta   98   11 min (00:30 x95, 00:00 x1, 19:30 x1)
+  Meteotrentino file   103   11 min (00:30 x97, 00:15 x5, 23:45 x1) | modificato Mon, 28 Dec 2026 23:32:01 GMT
