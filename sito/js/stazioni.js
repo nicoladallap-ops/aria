@@ -40,10 +40,10 @@ export function compatta(s) {
   if (s.T == null) s.t = Math.max(s.t ?? 0, s.UR != null ? s.tU ?? 0 : 0, s.W != null ? s.tW ?? 0 : 0) || null;
   if (s.UR == null || s.tU == null || s.tU === s.t) { delete s.tU; delete s.TU; } if (s.W == null || s.tW == null || s.tW === s.t) delete s.tW; if (s.R == null || s.tR == null || s.tR === s.t) delete s.tR; return s;
 }
-/** La stessa stazione da due parti: di ogni grandezza vale la lettura più recente. Codice, nome e posto restano quelli di s, perché la storia della stazione è sotto quel codice; cod è il codice che ha nella sua rete. */
-export function rinnova(s, x) {
-  const finto = s.T === 0 && !s.UR && !s.vera, ora = (o, k) => o[k] ?? o.t ?? 0, meglio = (v, k) => x[v] != null && (s[v] == null || (finto && v !== 'R') || ora(x, k) > ora(s, k)) ? x : s, T = meglio('T', 't'), U = meglio('UR', 'tU'), V = meglio('W', 'tW'), R = meglio('R', 'tR'), n = { cod: x.id, T: T.T, t: T.t, UR: U.UR, tU: ora(U, 'tU'), TU: U.tU ? U.TU ?? null : U.T, W: V.W, G: V.G, gr: V.gr, tW: ora(V, 'tW'), R: R.R, tR: ora(R, 'tR') };
-  if (T === x) { n.P = x.P; if (x.PR != null) n.PR = x.PR; else if (x.t - (s.t ?? 0) > 75 * 6e4) n.PR = null; } if (T === x || (x.T != null && x.t === s.t && x.T === s.T)) n.vera = 1; if (x.HS != null) n.HS = x.HS; if (x.seq) n.seq = x.seq;
+/** La stessa stazione da due parti: di ogni grandezza vale la lettura più recente. Codice, nome e posto restano quelli di s, perché la storia della stazione è sotto quel codice; cod è il codice che ha nella sua rete. sicura: x viene dalla rete, non da Meteo4. */
+export function rinnova(s, x, sicura = true) {
+  const finto = s.T === 0 && !s.UR && !s.vera, ora = (o, k) => o[k] ?? o.t ?? 0, meglio = (v, k) => x[v] != null && (s[v] == null || (finto && v !== 'R') || ora(x, k) > ora(s, k)) ? x : s, T = meglio('T', 't'), U = meglio('UR', 'tU'), V = meglio('W', 'tW'), R = meglio('R', 'tR'), n = { T: T.T, t: T.t, UR: U.UR, tU: ora(U, 'tU'), TU: U.tU ? U.TU ?? null : U.T, W: V.W, G: V.G, gr: V.gr, tW: ora(V, 'tW'), R: R.R, tR: ora(R, 'tR') };
+  if (T === x) { n.P = x.P; if (x.PR != null) n.PR = x.PR; else if (x.t - (s.t ?? 0) > 75 * 6e4) n.PR = null; } if (sicura && (T === x || (x.T != null && x.t === s.t && x.T === s.T))) n.vera = 1; if (x.HS != null && (T === x || s.HS == null)) n.HS = x.HS; const cod = s.cod ?? x.cod ?? x.id; if (cod !== s.id) n.cod = cod; if (x.seq) n.seq = x.seq;
   return compatta(Object.assign(s, n));
 }
 /** Aggiunge alla prima lista le stazioni della seconda che lì non ci sono: le ritorna. La stessa stazione si riconosce dal posto e dalla quota, oppure dal nome; se ce n'è più d'una, la più vicina.
@@ -56,10 +56,12 @@ export function unisci(a, altre, fresche = false) {
   }
   return nuove;
 }
-/** Una stazione che in questa lettura manca, o è arrivata senza temperatura, tiene quella di prima finché non ha più di un'ora: la rete ogni tanto ne perde qualcuna per pochi minuti (Mezzana, la sera del 27 dicembre 2026). Se intanto la stessa stazione è arrivata dall'altra rete, con un altro codice, vale quella. */
+/** Una stazione che in questa lettura manca, o è arrivata senza temperatura, tiene quella di prima finché non ha più di un'ora: la rete ogni tanto ne perde qualcuna per pochi minuti (Mezzana, la sera del 27 dicembre 2026). Se intanto la stessa stazione è arrivata dall'altra rete, con un altro codice, vale quella.
+    E una ufficiale non torna indietro: se la sua rete per un giro non dà l'ultima lettura vale ancora quella di prima, finché è la più recente. Succede ogni notte: dopo mezzanotte l'elenco delle ultime temperature di ARPAV riparte vuoto per un quarto d'ora. */
 export function conPrima(g, prima, adesso) {
   // se Meteo4 la perde ma la sua rete la dà, arriva con il codice della rete: riprende quello che aveva
   const ids = new Set(g.map(s => s.id)); for (const p of prima || []) if (p.cod && !ids.has(p.id)) { const s = g.find(x => x.id === p.cod); if (s) { s.cod = s.id; s.id = p.id; s.nome = p.nome; } }
+  const sue = new Map(g.map(s => [s.id, s])); for (const p of prima || []) { const s = p.rete && adesso - p.t < 36e5 ? sue.get(p.id) : null; if (s?.rete === p.rete && s) rinnova(s, p, !!p.vera); }
   const qui = new Map(g.map(s => [s.id, s])), buone = unisci(g.filter(s => s.T != null), (prima || []).filter(s => s.T != null && s.t && adesso - s.t < 60 * 6e4 && qui.get(s.id)?.T == null)), via = new Set(buone.map(s => s.id));
   return buone.length ? [...g.filter(s => !via.has(s.id)), ...buone] : g;
 }
