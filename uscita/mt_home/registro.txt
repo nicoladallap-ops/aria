@@ -1,64 +1,29 @@
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connection.py", line 252, in _new_conn
-    sock = connection.create_connection(
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/util/connection.py", line 85, in create_connection
-    raise err
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/util/connection.py", line 73, in create_connection
-    sock.connect(sa)
-TimeoutError: timed out
 
-The above exception was the direct cause of the following exception:
+== 22:13:56 UTC; file modificato Mon, 28 Dec 2026 22:02:00 GMT stazioni 103
+temperature 103 stazioni; voci [(4, 98), (3, 5)] [{"datetime": "2026-12-28T22:45:00+01", "avg": "2.4", "min": "2.1", "max": "2.7"}, {"datetime": "2026-12-28T23:00:00+01", "avg": "2.3", "min": "2.2", "max": "2.5"}]
+humidity 42 stazioni; voci [(4, 40), (3, 2)] [{"datetime": "2026-12-28T22:45:00+01", "avg": "84"}, {"datetime": "2026-12-28T23:00:00+01", "avg": "84"}]
+wind 45 stazioni; voci [(6, 41), (5, 3), (4, 1)] [{"datetime": "2026-12-28T22:50:00+01", "avg": "0.7", "max": "1.1", "dvmed": "25"}, {"datetime": "2026-12-28T23:00:00+01", "avg": "0.4", "max": "0.9", "dvmed": "33"}]
+precipitation 88 stazioni; voci [(12, 82), (11, 4), (9, 1)] [{"datetime": "2026-12-28T22:55:00+01", "tot": "0.0", "cum": "0.0"}, {"datetime": "2026-12-28T23:00:00+01", "tot": "0.0", "cum": "0.0"}]
+snowgauge 29 stazioni; voci [(4, 28), (3, 1)] [{"datetime": "2026-12-28T22:45:00+01", "avg": "15"}, {"datetime": "2026-12-28T23:00:00+01", "avg": "16"}]
+in tutte e due: 39 | minuti di vantaggio del file [(30, 37), (15, 2)]
+eta mediana: file 14 min, Meteo4 44 min
+  a parita di ora, T : 39 confronti, uguali 39 scarto massimo (0.0, 'Ala loc. Ronchi')
+  a parita di ora, UR : 38 confronti, uguali 38 scarto massimo (0.0, 'Ala loc. Ronchi')
+  a parita di ora, vento km/h : 39 confronti, uguali 39 scarto massimo (0.04000000000000026, 'Castello Tesino loc. Le Parti')
+  a parita di ora, raffica km/h : 39 confronti, uguali 39 scarto massimo (0.040000000000000036, 'Levico Terme')
 
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connectionpool.py", line 783, in urlopen
-    response = self._make_request(
-               ^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connectionpool.py", line 494, in _make_request
-    raise new_e
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connectionpool.py", line 470, in _make_request
-    self._validate_conn(conn)
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connectionpool.py", line 1115, in _validate_conn
-    conn.connect()
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connection.py", line 853, in connect
-    self.sock = sock = self._new_conn()
-                       ^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connection.py", line 261, in _new_conn
-    raise ConnectTimeoutError(
-urllib3.exceptions.ConnectTimeoutError: (<HTTPSConnection(host='www.meteotrentino.it', port=443) at 0x7fa5888020c0>, 'Connection to www.meteotrentino.it timed out. (connect timeout=40)')
+== 22:20:58 UTC; file modificato Mon, 28 Dec 2026 22:17:00 GMT stazioni 103
+in tutte e due: 40 | minuti di vantaggio del file [(0, 38), (30, 2)]
+eta mediana: file 21 min, Meteo4 21 min
+  a parita di ora, T : 40 confronti, uguali 40 scarto massimo (0.0, 'Ala loc. Ronchi')
+  a parita di ora, UR : 39 confronti, uguali 39 scarto massimo (0.0, 'Ala loc. Ronchi')
+  a parita di ora, vento km/h : 39 confronti, uguali 39 scarto massimo (0.040000000000000924, 'Canazei loc. Ciampac')
+  a parita di ora, raffica km/h : 39 confronti, uguali 39 scarto massimo (-0.040000000000000924, 'Daone loc. Malga Bissina')
 
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/adapters.py", line 696, in send
-    resp = conn.urlopen(
-           ^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/connectionpool.py", line 837, in urlopen
-    retries = retries.increment(
-              ^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/urllib3/util/retry.py", line 564, in increment
-    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='www.meteotrentino.it', port=443): Max retries exceeded with url: /wp-content/uploads/jsonfiles/mappahome.json (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.meteotrentino.it', port=443) at 0x7fa5888020c0>, 'Connection to www.meteotrentino.it timed out. (connect timeout=40)'))
-
-During handling of the above exception, another exception occurred:
-
-Traceback (most recent call last):
-  File "/home/runner/work/aria/aria/studio/mt_home.py", line 4, in <module>
-    r = requests.get(U, headers=H, timeout=40); print(r.status_code, len(r.content), {k: v for k, v in r.headers.items() if k.lower() in ("last-modified", "date", "cache-control", "access-control-allow-origin", "etag", "server", "age", "x-cache")}); j = r.json(); F = j["features"]; print(len(F), "stazioni")
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/api.py", line 87, in get
-    return request("get", url, params=params, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/api.py", line 71, in request
-    return session.request(method=method, url=url, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/sessions.py", line 651, in request
-    resp = self.send(prep, **send_kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/sessions.py", line 784, in send
-    r = adapter.send(request, **kwargs)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/adapters.py", line 717, in send
-    raise ConnectTimeout(e, request=request)
-requests.exceptions.ConnectTimeout: HTTPSConnectionPool(host='www.meteotrentino.it', port=443): Max retries exceeded with url: /wp-content/uploads/jsonfiles/mappahome.json (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.meteotrentino.it', port=443) at 0x7fa5888020c0>, 'Connection to www.meteotrentino.it timed out. (connect timeout=40)'))
+== 22:28:01 UTC; file modificato Mon, 28 Dec 2026 22:17:00 GMT stazioni 103
+in tutte e due: 40 | minuti di vantaggio del file [(0, 38), (30, 2)]
+eta mediana: file 28 min, Meteo4 28 min
+  a parita di ora, T : 40 confronti, uguali 40 scarto massimo (0.0, 'Ala loc. Ronchi')
+  a parita di ora, UR : 39 confronti, uguali 39 scarto massimo (0.0, 'Ala loc. Ronchi')
+  a parita di ora, vento km/h : 39 confronti, uguali 39 scarto massimo (0.040000000000000924, 'Canazei loc. Ciampac')
+  a parita di ora, raffica km/h : 39 confronti, uguali 39 scarto massimo (-0.040000000000000924, 'Daone loc. Malga Bissina')
