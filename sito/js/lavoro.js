@@ -89,7 +89,7 @@ function lettura_(s, g) { if (!g) return null; const e = M.esclusi[s.id] || {}, 
 function mostra() {
   scala = { suolo: scale(E.reg) }; for (const q of livelli) scala[q] = scale(E.reg, q);
   const lette = new Map((E.grezze || []).map(s => [s.id, s])), segni = E.st.length ? M.segni(E, quando > 0 ? null : E.storia || []) : {}, st = E.st.map(s => ({ id: s.id, nome: s.nome, lat: s.lat, lon: s.lon, z: s.z, letta: lettura_(s, lette.get(s.id)), segni: segni[s.id], T: misurata(s), UR: s.UR != null ? s.letta ?? s.UR : null, W: s.fermo || s.guasto ? null : s.W, G: s.G, gr: s.gr, q: s.q, u: s.u, v: s.v, vento: s.vento, uff: s.uff, th: s.T != null && s.p ? virtuale(theta(s.T, s.p), s.q ?? 0) - 273.15 : null, scarto: s.scarto, P: s.P }));
-  mandaCampi('regione', E.reg, { t: E.t, t0: E0.t, quando, era: spostata, viva: E0.viva, corsa: E.S.corsa, modello: E.S.modello, stazioni: st, esclusi: esclusi(), errori: M.errori(E0), accese: E.F, modelli: indice?.modelli || null, miscela: !!mm?.copre(E.t), pelle: pelleModello(E.S), satellite: E.S.sat || null, aeroporti: quando > 0 ? [] : scali(E.t), provaNubi: salvato ? null : indice?.nubi?.prova || null, moto: moto() });
+  mandaCampi('regione', E.reg, { t: E.t, t0: E0.t, quando, era: spostata, viva: E0.viva, corsa: E.S.corsa, modello: E.S.modello, stazioni: st, esclusi: esclusi(), errori: E0.errori ??= M.errori(E0), accese: E.F, modelli: indice?.modelli || null, miscela: !!mm?.copre(E.t), pelle: pelleModello(E.S), satellite: E.S.sat || null, aeroporti: quando > 0 ? [] : scali(E.t), provaNubi: salvato ? null : indice?.nubi?.prova || null, moto: moto() });
   if (finestra) dettaglio(finestra); strati(E); const e = E; accoda(() => temporali(e));
 }
 /** Pressione, nubi, zero termico e grandezze per i temporali: si calcolano dopo, così la mappa non aspetta. Restano insieme all'ora a cui valgono. */
@@ -176,7 +176,7 @@ async function vai(h) {
   if (h < 0) { const x = istanti().find(x => x.h === h); e = null; if (x) { if (!quadri.get(x.t)?.e) stato(`Calcolo le ${orario(x.t)}`); e = (await quadro(x.t).catch(() => null))?.e || null; } }
   if (h > 0) { e = futuri.get(h); if (!e) { stato(h === 1 ? "Calcolo la prossima ora" : `Calcolo tra ${h} ore`); const S = await conNubi(await M.sfondo(E0.t + h * 36e5, byteSfondo, salvato ? ore_(salvato.sfondi) : indice.sfondi), E0.t + h * 36e5); if (S) { e = M.futuro(E0, S, h, salvato ? null : mm); posto(false); futuri.set(h, e); } } }
   if (!e) { manda({ tipo: 'manca', quando: h }); if (quando) { quando = 0; E = E0; mostra(); } return; } quando = h; E = e; if (prima && prima !== E && prima !== E0) prima.det = null; mostra(); stato('', 'pronto');
-  if (h < 0) accoda(async () => { const x = quando === h && voluta === h && !salvato && istanti().find(x => x.h === h + verso / 4); if (x) await quadro(x.t).catch(() => null); });          // intanto si prepara il momento accanto, dalla parte in cui ci si sta muovendo
+  if (h >= 0 || salvato) return; let n = 0; const accanto = async () => { if (quando !== h || voluta !== h || ++n > (tenute > 4 ? 3 : 1)) return; const x = istanti().find(x => x.h === h + n * verso / 4); if (x) { await quadro(x.t).catch(() => null); accoda(accanto); } }; accoda(accanto);          // intanto si preparano i momenti accanto, dalla parte in cui ci si sta muovendo
 }
 /** Quali ore si possono mostrare adesso. */
 const oraDi = k => Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), +k.slice(8, 10));
