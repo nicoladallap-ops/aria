@@ -1,0 +1,6 @@
+import fs from 'fs'; import { Motore } from '/home/claude/aria-git/sito/js/motore.js';
+const F = '/home/claude/aria-git/sito/fissi/', ab = f => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
+export const tt = k => Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), +k.slice(8, 10), +k.slice(10, 12));
+export async function apri(ST = '/tmp/sd/st/', D = '/tmp/sd/sf/', IND = '/tmp/sd/tar/uscita/giorno28/indice.json') { const M = await Motore.crea(ab(F + 'terreno.bin'), JSON.parse(fs.readFileSync(F + 'luoghi.json')), ab(F + 'fredde.bin')), ind = JSON.parse(fs.readFileSync(IND)); M.esclusi = ind.esclusi || {}; M.rapporti = ind.rapporti || {}; M.fissi = ind.barometri || {}; await M.quote(ab(D + 'quote_icon-d2-ruc_32.bin'));
+  const disp = fs.readdirSync(D).filter(f => /^\d{10}\.bin$/.test(f)).map(f => f.slice(0, 10)), nomi = fs.readdirSync(ST).filter(f => /^\d{12}\.json$/.test(f)).sort();
+  return { M, nomi, async istante(k) { const t = tt(k); const raw = JSON.parse(fs.readFileSync(ST + k.slice(0, 12) + '.json')).st, S = await M.sfondo(t, async h => ab(D + h + '.bin'), disp); return S && Array.isArray(raw) ? { E: M.istante(S, raw, t), raw, t } : null; } }; }
