@@ -27,6 +27,20 @@ export function cuscino(S) {
   // sotto il terreno si ripete il valore del suolo: così il bordo finisce contro il terreno e non gli corre lungo
   const B = sfuma(A, S, Math.max(1, Math.round(nx * .012))); for (let i = 0; i < nx; i++) { const k0 = Math.max(0, Math.ceil((h[i] - zmin) / dz)); if (k0 < nk) for (let k = 0; k < k0; k++) B[i * nk + k] = B[i * nk + k0]; } return B;
 }
+/** Sotto questo numero di Richardson il vento sta consumando il coperchio. Dal 23 al 28 dicembre 2026, 335 casi su nove tagli: nelle due ore dopo il cuscino ha perso più di un terzo del suo freddo 47 volte su 100, sopra la soglia 18. */
+export const CEDE = 4;
+/** I cuscini del taglio, uno per uno: da quale a quale colonna e se il coperchio cede. Colonna per colonna: tra quali quote sta il coperchio (da, a), a quale il bordo disegnato e di quanti gradi deve scaldarsi l'aria al suolo per bucarlo.
+    Il numero di Richardson è quello di tutto il coperchio: la spinta di Archimede che lo tiene fermo contro la differenza di vento tra sotto e sopra. Dice quando un cuscino cede, non in quale punto (nello stesso istante le parti con il numero più basso non si ritirano più delle altre): perciò vale la mediana, per tutto il cuscino. */
+export function cuscini(S) {
+  const { nx, nk, dz, zmin, h, th, s, n, cuscino: A, lungo } = S, passo = lungo / (nx - 1), z = k => zmin + k * dz, L = new Array(nx).fill(null), vuoto = () => new Float32Array(nx).fill(NaN), out = { da: vuoto(), a: vuoto(), bordo: vuoto(), gradi: vuoto(), uno: [] };
+  for (let i = 0; i < nx; i++) {
+    const o = i * nk, k0 = Math.max(0, Math.ceil((h[i] - zmin) / dz)); let q = -1; for (let k = k0; k < nk; k++) if (A[o + k] > .5) q = k; if (q < 0) continue; let a = q, b = q; while (b < nk - 1 && A[o + b] > .03) b++; while (a > k0 + 1 && A[o + a] < .97) a--;
+    let suolo = 0, m = 0; for (let k = k0; k < nk && (m < 2 || z(k) < h[i] + 45); k++) if (Number.isFinite(th[o + k])) { suolo += th[o + k]; m++; } const dV = Math.hypot(s[o + b] - s[o + a], n[o + b] - n[o + a]);
+    L[i] = 9.81 / th[o + a] * (th[o + b] - th[o + a]) * (b - a) * dz / Math.max(.05, dV * dV); out.da[i] = a <= k0 + 1 ? h[i] : z(a); out.a[i] = z(b); out.bordo[i] = z(q); out.gradi[i] = th[o + b] - suolo / m;
+  }
+  for (let i = 0; i < nx; i++) { if (L[i] == null) continue; let j = i; while (j < nx && L[j] != null) j++; const r = L.slice(i, j).filter(Number.isFinite).sort((x, y) => x - y), ri = r[r.length >> 1]; if (r.length && (j - i) * passo > .6) out.uno.push({ i0: i, i1: j - 1, km: (j - i) * passo, ri, cede: ri < CEDE }); i = j; }
+  return out;
+}
 /** Dove l'aria si rimescola: per ogni casella i metri fino al bordo dello strato (0: aria che scorre liscia). Sono lo strato attaccato al suolo in cui la temperatura a parità di quota è quasi la stessa, e quelli più in alto dove il vento cambia così in fretta da rompere la stabilità (numero di Richardson sotto 0,5). */
 export function rimescola(S) {
   const { nx, nk, dz, zmin, h, th, ri } = S, A = new Float32Array(nx * nk), si = new Uint8Array(nk);

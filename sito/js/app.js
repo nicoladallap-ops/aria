@@ -237,7 +237,7 @@ function disegnaPunto() {
 function chiudiPunto() { colonna.cursore(null); P = null; V.percorso(null); W.postMessage({ fai: 'via' }); $('#scheda').hidden = true; $('#scena').classList.remove('conscheda'); if (S && stretto()) $('#cassetto').hidden = false; segna(); }
 // ---- sezione
 const titolo = () => [`${S.capi[0]} – ${S.capi[1]} `, el('small', { textContent: `${num(S.lungo, 0)} km, guardando verso ${sguardo(S)}` })];
-function coloraSez() { const n = $('#coloresez').value; legenda($('#legendasez'), n, S.scala); sez.mostra(S, n, S.scala); }
+function coloraSez() { const n = $('#coloresez').value; legenda($('#legendasez'), n, S.scala); sez.mostra(S, n, S.scala); $('#infocolsez').replaceChildren(...[tastoInfo(n)].filter(Boolean)); }
 function chiudiSez() { W.postMessage({ fai: 'senzasezione' }); $('#cassetto').hidden = true; sez.chiudi(); V.tracciato(null); S = null; segna(); }
 let cimaScelta = false, ventoSez = leggi('ventosez', 'frecce') === 'scie' ? 'scie' : 'frecce';
 function tastiVento() { sez.vento(ventoSez); $('#ventosez').replaceChildren(...[['frecce', 'Frecce'], ['scie', 'Scie']].map(([k, t]) => el('button', { textContent: t, 'aria-pressed': ventoSez === k, su: () => { ventoSez = k; scrivi('ventosez', k); tastiVento(); } }))); }
