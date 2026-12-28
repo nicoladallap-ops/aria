@@ -21,7 +21,9 @@ export function cuscino(S) {
   }
   // un cuscino ha una sola forza, quella tipica delle sue colonne, e un tetto senza scalini: il bordo segue così una superficie a temperatura potenziale quasi uguale, che si appoggia da sola ai versanti
   const mezzo = l => l.sort((x, y) => x - y)[l.length >> 1], lato = Math.max(1, Math.round(1.2 / passo)), forza = Array.from({ length: n }, (_, q) => mezzo(C.filter((c, i) => di[i] === q).map(c => c.salto)));
-  for (let i = 0; i < nx; i++) { if (di[i] < 0) continue; const vic = []; for (let j = Math.max(0, i - lato); j <= Math.min(nx - 1, i + lato); j++) if (di[j] === di[i]) vic.push(C[j]); const a = mezzo(vic.map(c => c.a)), su = mezzo(vic.map(c => c.su)), salto = forza[di[i]], o = i * nk, p = gradino(1, 3, salto); for (let k = primo(i); k <= a; k++) A[o + k] = p * Math.max(0, Math.min(1, (su - th[o + k]) / salto)); }
+  // dove il coperchio si rompe in aria libera, e non contro un versante, il cuscino si assottiglia nell'ultimo chilometro e mezzo invece di finire con un muro
+  const cala = i => { let f = 1; for (const d of [-1, 1]) for (let j = i, q = 0; q * passo < 1.5; j += d, q++) { if (j < 0 || j >= nx) break; if (di[j] !== di[i]) { if (di[j] < 0 && h[j] < C[j - d].m) f = Math.min(f, q * passo / 1.5); break; } } return f; };
+  for (let i = 0; i < nx; i++) { if (di[i] < 0) continue; const vic = []; for (let j = Math.max(0, i - lato); j <= Math.min(nx - 1, i + lato); j++) if (di[j] === di[i]) vic.push(C[j]); const a = mezzo(vic.map(c => c.a)), su = mezzo(vic.map(c => c.su)), salto = forza[di[i]], o = i * nk, p = gradino(1, 3, salto) * cala(i); for (let k = primo(i); k <= a; k++) A[o + k] = p * Math.max(0, Math.min(1, (su - th[o + k]) / salto)); }
   // sotto il terreno si ripete il valore del suolo: così il bordo finisce contro il terreno e non gli corre lungo
   const B = sfuma(A, S, Math.max(1, Math.round(nx * .012))); for (let i = 0; i < nx; i++) { const k0 = Math.max(0, Math.ceil((h[i] - zmin) / dz)); if (k0 < nk) for (let k = 0; k < k0; k++) B[i * nk + k] = B[i * nk + k0]; } return B;
 }
