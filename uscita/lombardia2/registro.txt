@@ -1,0 +1,105 @@
+https://opendata.dwd.de/weather/nwp/v1/m/icon-d2/p/ ALB_RAD ALHFL_S APAB_S ASHFL_S ASOB_S ASOB_T ASWDIFD_S ASWDIFU_S ASWDIR_S ATHB_S ATHB_T AUMFL_S AVMFL_S CAPE_ML CEILING CIN_ML CLAT CLC CLCH CLCL CLCM CLCT CLCT_MOD CLDEPTH CLON C_T_LK DBZ_850 DBZ_CMAX DBZ_CTMAX DEPTH_LK ECHOTOP ELAT ELON FI FRESHSNW FRZ_RAIN FR_ICE FR_LAKE FR_LAND GRAU_GSP HBAS_SC HHL HSURF HTOP_DC HTOP_SC HZEROCL H_ICE H_ML_LK H_SNOW LAI LPI LPI_MAX MH OMEGA P PLCOV PMSL PRG_GSP PRR_GSP PRS_GSP PS QC QG QI QR QS QV QV_S Q_SEDIM RAIN_CON RAIN_GSP RELHUM RELHUM_2M RHO_SNOW ROOTDP RUNOFF_G RUNOFF_S SDI_2 SMI SNOWC SNOWLMT SNOW_CON SNOW_GSP SOILTYP T TCH TCM TCOND10_MX TCOND_MAX TD_2M TKE TMAX_2M TMIN_2M TOT_PREC TQC TQC_DIA TQG TQI TQI_DIA TQR TQS TQV TQV_DIA TWATER T_2M T_BOT_LK T_G T_ICE T_MNW_LK T_SNOW T_SO T_WML_LK U UH_MAX UH_MAX_LOW UH_MAX_MED U_10M V VMAX_10M VORW_CTMAX V_10M W WW W_CTMAX W_I W_SNOW W_SO W_SO_ICE Z0
+https://opendata.dwd.de/weather/nwp/icon-d2/grib/00/ <HTTPError 404: 'Not Found'>
+Bergamo v.Stezzano Umidità Relativa 12745 2 s, in tutto 4
+Bergamo v.Stezzano Velocità Vento 20000 2 s, in tutto 7
+Bergamo v.Stezzano Temperatura 12745 4 s, in tutto 7
+Cremona Via Fatebenefratelli Temperatura 11268 2 s, in tutto 9
+Cremona Via Fatebenefratelli Umidità Relativa 11268 5 s, in tutto 12
+Cremona Via Fatebenefratelli Velocità Vento 19971 6 s, in tutto 16
+Toscolano-Maderno Umidità Relativa 12743 6 s, in tutto 18
+Toscolano-Maderno Velocità Vento 18390 2 s, in tutto 20
+Toscolano-Maderno Temperatura 12743 5 s, in tutto 21
+Corzano Bargnano Temperatura 12746 1 s, in tutto 23
+Corzano Bargnano Velocità Vento 20000 2 s, in tutto 25
+Corzano Bargnano Umidità Relativa 12746 5 s, in tutto 26
+San Giovanni Bianco Cornalita Umidità Relativa 12746 5 s, in tutto 30
+San Giovanni Bianco Cornalita Temperatura 12746 3 s, in tutto 30
+Limone sul Garda Umidità Relativa 12745 2 s, in tutto 32
+San Giovanni Bianco Cornalita Velocità Vento 20000 2 s, in tutto 33
+Limone sul Garda Temperatura 12745 1 s, in tutto 34
+Limone sul Garda Velocità Vento 20000 3 s, in tutto 36Darfo Boario Terme Cappellino
+ Umidità Relativa 12734 2 s, in tutto 36
+Darfo Boario Terme Cappellino Temperatura 12747 2 s, in tutto 38
+Darfo Boario Terme Cappellino Velocità Vento 20000 2 s, in tutto 39
+Morbegno eliporto Temperatura 12743 1 s, in tutto 41
+Morbegno eliporto Umidità Relativa 12743 2 s, in tutto 41
+Morbegno eliporto Velocità Vento 20000 2 s, in tutto 43
+Tignale Oldesio Umidità Relativa 12746 2 s, in tutto 43
+Tignale Oldesio Temperatura 12745 1 s, in tutto 45
+Tignale Oldesio Velocità Vento 20000 2 s, in tutto 46
+Bergamo v.Goisis Umidità Relativa 12729 2 s, in tutto 48
+Bergamo v.Goisis Temperatura 12729 1 s, in tutto 48
+Bergamo v.Goisis Velocità Vento 20000 2 s, in tutto 50
+Manerba del Garda Dusano Umidità Relativa 12747 3 s, in tutto 52
+Manerba del Garda Dusano Velocità Vento 20000 2 s, in tutto 55
+Porlezza torrente Umidità Relativa 12746 4 s, in tutto 59
+Porlezza torrente Temperatura 12746 2 s, in tutto 61
+Porlezza torrente Velocità Vento 20000 3 s, in tutto 65
+Caiolo Umidità Relativa 12734 2 s, in tutto 67
+Caiolo Temperatura 12736 2 s, in tutto 70
+Caiolo Velocità Vento 20000 2 s, in tutto 72
+Brembilla Umidità Relativa 12746 1 s, in tutto 74
+Brembilla Temperatura 12746 1 s, in tutto 76
+Brembilla Velocità Vento 20000 2 s, in tutto 78
+Gonzaga Palidano Umidità Relativa 12746 2 s, in tutto 80
+Gonzaga Palidano Temperatura 12746 2 s, in tutto 82
+Gonzaga Palidano Velocità Vento 20000 2 s, in tutto 84
+Mantova Lunetta2 SMR Umidità Relativa 12746 2 s, in tutto 86
+Mantova Lunetta2 SMR Temperatura 12746 2 s, in tutto 88
+Mantova Lunetta2 SMR Velocità Vento 20000 2 s, in tutto 91
+Samolaco v.Vignola Umidità Relativa 12745 1 s, in tutto 93
+Samolaco v.Vignola Temperatura 12745 1 s, in tutto 94
+Samolaco v.Vignola Velocità Vento 20000 2 s, in tutto 97
+Capo di Ponte v.Briscioli Umidità Relativa 12746 1 s, in tutto 98
+Capo di Ponte v.Briscioli Temperatura 12746 2 s, in tutto 101
+Capo di Ponte v.Briscioli Velocità Vento 20000 2 s, in tutto 103
+Crema v.XI febbraio Umidità Relativa 10086 2 s, in tutto 105
+Crema v.XI febbraio Temperatura 10086 1 s, in tutto 107
+Crema v.XI febbraio Velocità Vento 20000 2 s, in tutto 109
+Padenghe sul Garda v.Fondrini Umidità Relativa 12748 1 s, in tutto 111
+Padenghe sul Garda v.Fondrini Temperatura 12748 1 s, in tutto 113
+Padenghe sul Garda v.Fondrini Velocità Vento 19986 2 s, in tutto 115
+Tavernola Bergamasca Gallinarga Umidità Relativa 12745 1 s, in tutto 116
+Tavernola Bergamasca Gallinarga Temperatura 12745 1 s, in tutto 118
+Tavernola Bergamasca Gallinarga Velocità Vento 20000 2 s, in tutto 121
+Bertonico v.Moro Umidità Relativa 12720 2 s, in tutto 123
+Bertonico v.Moro Temperatura 12720 1 s, in tutto 124
+Bertonico v.Moro Velocità Vento 19902 2 s, in tutto 126
+Tirano eliporto Umidità Relativa 12740 2 s, in tutto 128
+Tirano eliporto Temperatura 12740 1 s, in tutto 130
+Tirano eliporto Velocità Vento 19978 2 s, in tutto 132
+Puegnago del Garda Umidità Relativa 12746 1 s, in tutto 134
+Puegnago del Garda Temperatura 12746 1 s, in tutto 136
+Puegnago del Garda Velocità Vento 20000 2 s, in tutto 138
+Sarezzo v.della Fonte Umidità Relativa 12744 1 s, in tutto 140
+Sarezzo v.della Fonte Temperatura 12744 1 s, in tutto 141
+Sarezzo v.della Fonte Velocità Vento 20000 1 s, in tutto 143
+Colico v.La Madoneta Umidità Relativa 12718 1 s, in tutto 145
+Colico v.La Madoneta Temperatura 12718 1 s, in tutto 147
+Colico v.La Madoneta Velocità Vento 20000 1 s, in tutto 149
+Brescia v.Ziziola Umidità Relativa 12744 1 s, in tutto 151
+Brescia v.Ziziola Temperatura 12744 1 s, in tutto 153
+Brescia v.Ziziola Velocità Vento 19811 1 s, in tutto 154
+Bigarello Umidità Relativa 12746 1 s, in tutto 156
+Bigarello Temperatura 12746 1 s, in tutto 158
+Bigarello Velocità Vento 20000 2 s, in tutto 160
+Gambara v.Parma Umidità Relativa 12744 1 s, in tutto 162
+Gambara v.Parma Temperatura 12744 1 s, in tutto 164
+Gambara v.Parma Velocità Vento 20000 1 s, in tutto 165
+Filago v.Don Milani Umidità Relativa 12746 1 s, in tutto 167
+Filago v.Don Milani Temperatura 12746 1 s, in tutto 169
+KO Manerba del Garda Dusano Temperatura TimeoutError('The read operation timed out') 120 s
+Filago v.Don Milani Velocità Vento 20000 2 s, in tutto 171
+Mozzanica v.Donizetti Umidità Relativa 12746 3 s, in tutto 175
+Mozzanica v.Donizetti Temperatura 12746 1 s, in tutto 176
+Mozzanica v.Donizetti Velocità Vento 20000 2 s, in tutto 178
+Costa Volpino v.Nazionale Umidità Relativa 9084 2 s, in tutto 179
+Costa Volpino v.Nazionale Temperatura 9084 2 s, in tutto 180
+Costa Volpino v.Nazionale Velocità Vento 18180 1 s, in tutto 181
+Lecco v.Sora Umidità Relativa 12746 1 s, in tutto 182
+Lecco v.Sora Temperatura 12746 3 s, in tutto 184
+Lecco v.Sora Velocità Vento 20000 3 s, in tutto 185
+Rivolta d'Adda Ist. Spallanzani Umidità Relativa 12744 2 s, in tutto 186
+Rivolta d'Adda Ist. Spallanzani Temperatura 12744 2 s, in tutto 188
+Rivolta d'Adda Ist. Spallanzani Velocità Vento 20000 2 s, in tutto 189
+fatto 189
