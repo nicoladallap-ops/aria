@@ -77,7 +77,7 @@ button.pieno{background:var(--ink);color:#fff;border-color:var(--ink)}button:is(
 
 /* sezione */
 #cassetto{grid-area:2/1;border-top:1px solid var(--riga);background:var(--carta);padding:7px 12px 4px}
-.riga{display:flex;align-items:center;gap:14px;margin:0 2px 5px}.riga h2{margin-right:auto;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.riga select{min-height:36px}.riga .legenda{width:216px}#titolosez small{font:500 14.5px var(--stretto);color:var(--muto);margin-left:4px}
+.riga{display:flex;align-items:center;gap:14px;margin:0 2px 5px}.riga h2{margin-right:auto;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.riga select{min-height:36px}.riga .legenda{width:216px}#titolosez small{font:500 14.5px var(--stretto);color:var(--muto);display:block}
 #telaio{position:relative;height:clamp(230px,36dvh,380px)}#telaio canvas{position:absolute;inset:0;width:100%;height:100%}#sezmossa{cursor:crosshair;touch-action:pan-y}#sezscritte{pointer-events:none}
 #lettura{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:6px;padding:5px 10px;font:500 13.5px/1.35 var(--stretto);white-space:nowrap}
 
@@ -102,7 +102,7 @@ table{border-collapse:collapse;width:100%;font:500 14.5px/1.3 var(--stretto);fon
 
 @container scena (max-width:985px) and (min-width:721px){#notazone{max-width:160px}#scena.connota #credito{bottom:calc(var(--m) + 92px)}}@container scena (max-width:800px) and (min-width:721px){#scena.zone #giro{bottom:86px}}@container scena (max-width:1250px){#stato span:last-child:not(:first-child){display:none}}@container scena (max-width:1010px) and (min-width:721px){#scena.conscheda #giro{bottom:86px}#stato:not(.errore){display:none}#tempo{width:min(470px,calc(100% - 420px))}}
 @container scena (max-width:865px) and (min-width:721px){#scena.connota #giro{bottom:calc(var(--m) + 94px)}}@container scena (max-width:935px) and (min-width:721px){#scena.conradar #giro{bottom:calc(var(--m) + 108px)}}
-@media(max-width:1000px){#titolosez small{display:block;margin:0}.riga{flex-wrap:wrap;gap:6px 12px}.riga h2{flex:1 1 60%}.riga .legenda{order:1}.riga .chiudi{order:2}.riga select{order:3}.riga .gruppo{order:4;margin-left:auto}}
+@media(max-width:1000px){.riga{flex-wrap:wrap;gap:6px 12px}.riga h2{flex:1 1 60%}.riga .legenda{order:1}.riga .chiudi{order:2}.riga select{order:3}.riga .gruppo{order:4;margin-left:auto}}
 
 @media(max-width:1180px){h1{font-size:15.5px;line-height:1.05}h1 span{display:block}}
 @container scena (max-width:1330px) and (min-width:721px){#scena.conscheda.conradar #giro{bottom:128px}}.accumuli td:nth-child(2){font-weight:500}
