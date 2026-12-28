@@ -29,10 +29,12 @@ export function daMeteotrentino(j, zona) {
   }
   return out;
 }
-/** Aggiunge le stazioni che nella prima lista non ci sono. La stessa stazione si riconosce dal posto e dalla quota, oppure dal nome. */
-export function unisci(a, altre) {
+/** Aggiunge le stazioni che nella prima lista non ci sono. La stessa stazione si riconosce dal posto e dalla quota, oppure dal nome. Con fresche, se la seconda lista ne ha una lettura più recente vale quella:
+    restano il codice e la pioggia del giorno della prima, con la sua ora in tR (il file di Meteotrentino il totale del giorno non lo dà). */
+export function unisci(a, altre, fresche = false) {
   const chiave = n => n.normalize('NFD').toLowerCase().replace(/\bloc\b/g, '').replace(/[^a-z]/g, ''), u = a.filter(s => s.uff).map(s => ({ s, k: chiave(s.nome) })), km = (p, q) => Math.hypot((p.lat - q.lat) * 111.2, (p.lon - q.lon) * 77.4), nuove = [];
-  for (const x of altre || []) { const k = chiave(x.nome), g = u.find(({ s, k: c }) => { const d = km(s, x); return (d < .25 && Math.abs(s.z - x.z) < 60) || (d < 4 && c === k); }); if (!g) nuove.push(x); else if (x.HS != null) g.s.HS = x.HS; }
+  for (const x of altre || []) { const k = chiave(x.nome), g = u.find(({ s, k: c }) => { const d = km(s, x); return (d < .25 && Math.abs(s.z - x.z) < 60) || (d < 4 && c === k); }); if (!g) { nuove.push(x); continue; } if (x.HS != null) g.s.HS = x.HS;
+    if (fresche && g.s.rete === x.rete && x.T != null && x.t > (g.s.t ?? 0)) { const { T, UR, W, G, gr, P, t } = x; Object.assign(g.s, { T, UR, W, G, gr, P, t }, g.s.R != null && g.s.t && { tR: g.s.tR ?? g.s.t }); } }
   return nuove;
 }
 /** Una stazione che in questa lettura manca, o è arrivata senza temperatura, tiene quella di prima finché non ha più di un'ora: la rete ogni tanto ne perde qualcuna per pochi minuti (Mezzana, la sera del 27 dicembre 2026). Se intanto la stessa stazione è arrivata dall'altra rete, con un altro codice, vale quella. */

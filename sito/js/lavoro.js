@@ -29,13 +29,13 @@ async function avvia() {
 async function leggiIndice() { const prima = indice?.corse; indice = await (await scarica(new URL(`indice.json?${Math.floor(Date.now() / 6e4)}`, DATI), 20000, 'no-store')).json(); if (M) { M.esclusi = indice.esclusi || {}; M.rapporti = indice.rapporti || {}; M.fissi = indice.barometri || {}; for (const k of [...M.file.keys()]) if (prima?.[k] !== indice.corse?.[k]) M.file.delete(k); } }          // un'ora rifatta con una corsa più nuova si rilegge
 /** Quote dei livelli del modello: si rileggono solo se cambiano. */
 async function leggiQuote() { if (quote === indice.quote) return; await M.quote(await (await scarica(new URL(indice.quote, DATI))).arrayBuffer()); quote = indice.quote; }
-/** Stazioni di Meteotrentino che Meteo4 non ha: le raccoglie GitHub a ogni giro. */
+/** Le stazioni di Meteotrentino dal loro file, che GitHub rilegge a ogni giro: quelle che Meteo4 non ha, e per le altre la lettura quando è più recente. */
 async function trentine() { try { return (await (await scarica(new URL(`trentino.json?${Math.floor(Date.now() / 6e4)}`, DATI), 15000, 'no-store')).json()).st; } catch (e) { return []; } }
 /** Stazioni in diretta; se la diretta non risponde, l'ultima lettura salvata su GitHub. */
 let ultime = null; const copia = async (k, ms = 15000) => (await scarica(new URL(`stazioni/${k}.json`, DATI), ms, 'default', 1)).json();
 async function stazioni() {
   const prima = ultime ?? copia(indice.istantanee.at(-1)).then(o => o.st).catch(() => null);
-  try { const j = await (await scarica(DIRETTA, 25000, 'no-store', 1)).json(), g = daMeteo4(j, ZONA); if (g.length > 40) { ultime = conPrima(g.concat(unisci(g, await trentine())), await prima, adesso()); dirette = [...dirette.slice(-15), { t: adesso(), st: ultime }]; return { g: ultime, t: adesso(), viva: true }; } } catch (e) { /* si prova con la copia */ }
+  try { const j = await (await scarica(DIRETTA, 25000, 'no-store', 1)).json(), g = daMeteo4(j, ZONA); if (g.length > 40) { ultime = conPrima(g.concat(unisci(g, await trentine(), true)), await prima, adesso()); dirette = [...dirette.slice(-15), { t: adesso(), st: ultime }]; return { g: ultime, t: adesso(), viva: true }; } } catch (e) { /* si prova con la copia */ }
   const k = indice.istantanee[indice.istantanee.length - 1]; if (!k) throw new Error('nessuna stazione'); const g = await (await scarica(new URL(`stazioni/${k}.json`, DATI))).json(); return { g: g.st, t: g.t, viva: false };
 }
 /** Aeroporti che hanno guardato il cielo entro 80 minuti da t. */
@@ -84,7 +84,7 @@ function moto(p) {
 /** La temperatura com'è stata letta: per la mappa quella vecchia di mezz'ora si porta a adesso, sull'icona va la misura. */
 const misurata = s => s.T == null ? null : s.mis ?? s.T;
 /** Tutto quello che la stazione ha misurato, e che cosa non si usa. */
-function lettura_(s, g) { if (!g) return null; const e = M.esclusi[s.id] || {}, no = {}; if (s.T == null && g.T != null) no.T = e.T || `segna ${g.T.toFixed(1).replace('.', ',')} °C, il sensore non risponde`; if (s.UR == null && g.UR != null) no.UR = e.UR || s.senzaUR || `segna ${Math.round(g.UR)} %, non credibile`; if (g.W != null && (!s.vento || s.fermo || s.guasto) && (e.vento || s.fermo || s.guasto)) no.W = e.vento || s.fermo || s.guasto; return { t: g.t, T: g.T, UR: g.UR, PR: g.PR > 700 ? g.PR : null, W: g.W, G: g.G, gr: g.gr, P: g.P, R: g.R, HS: g.HS ?? null, uff: g.uff, rete: g.rete ?? ultime?.find(x => x.id === s.id)?.rete, no }; }
+function lettura_(s, g) { if (!g) return null; const e = M.esclusi[s.id] || {}, no = {}; if (s.T == null && g.T != null) no.T = e.T || `segna ${g.T.toFixed(1).replace('.', ',')} °C, il sensore non risponde`; if (s.UR == null && g.UR != null) no.UR = e.UR || s.senzaUR || `segna ${Math.round(g.UR)} %, non credibile`; if (g.W != null && (!s.vento || s.fermo || s.guasto) && (e.vento || s.fermo || s.guasto)) no.W = e.vento || s.fermo || s.guasto; return { t: g.t, T: g.T, UR: g.UR, PR: g.PR > 700 ? g.PR : null, W: g.W, G: g.G, gr: g.gr, P: g.P, R: g.R, tR: g.tR ?? null, HS: g.HS ?? null, uff: g.uff, rete: g.rete ?? ultime?.find(x => x.id === s.id)?.rete, no }; }
 /** Manda alla pagina l'istante scelto (adesso, un'ora passata o una delle prossime). */
 function mostra() {
   scala = { suolo: scale(E.reg) }; for (const q of livelli) scala[q] = scale(E.reg, q);
@@ -106,7 +106,7 @@ function strati(e) {
 /** Pioggia misurata dai pluviometri nell'ultima ora: totale del giorno di adesso meno quello della fotografia di circa un'ora fa. Con il freddo i pluviometri amatoriali non sono riscaldati e la neve non la vedono: si lasciano fuori. */
 async function pluviometri(e) {
   const q = indice.istantanee.map(k => ({ k, d: Math.abs(e.t - daChiave(k) - 36e5) })).filter(x => x.d < 35 * 6e4).sort((a, b) => a.d - b.d)[0]; if (!q) return []; const giorno = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
-  const prima = new Map((await (await scarica(new URL(`stazioni/${q.k}.json`, DATI))).json()).st.map(s => [s.id, s])), out = []; for (const s of e.grezze) { const p = prima.get(s.id); if (p?.R == null || s.R == null || !s.t || !p.t || e.t - s.t > 36e5) continue; const min = (s.t - p.t) / 6e4, mm = s.R - p.R; if (min < 25 || min > 110 || mm < 0 || mm > 90 || giorno(s.t - 6e4) !== giorno(p.t) || (!s.uff && !(s.T >= 2))) continue; out.push({ id: s.id, lat: s.lat, lon: s.lon, mm, da: p.t, a: s.t }); } return out;
+  const prima = new Map((await (await scarica(new URL(`stazioni/${q.k}.json`, DATI))).json()).st.map(s => [s.id, s])), out = []; for (const s of e.grezze) { const p = prima.get(s.id), a = s.tR ?? s.t, da = p?.tR ?? p?.t; if (p?.R == null || s.R == null || !a || !da || e.t - a > 36e5) continue; const min = (a - da) / 6e4, mm = s.R - p.R; if (min < 25 || min > 110 || mm < 0 || mm > 90 || giorno(a - 6e4) !== giorno(da) || (!s.uff && !(s.T >= 2))) continue; out.push({ id: s.id, lat: s.lat, lon: s.lon, mm, da, a }); } return out;
 }
 /** Zero termico della colonna del modello: la quota più alta dove si passa sopra lo zero. */
 function zero(S, lat, lon) { const c = colonna(S, lat, lon); for (let l = c.z.length - 1; l > 0; l--) if (c.T[l] < 0 && c.T[l - 1] >= 0) return c.z[l - 1] + c.T[l - 1] / (c.T[l - 1] - c.T[l]) * (c.z[l] - c.z[l - 1]); return c.hs; }
