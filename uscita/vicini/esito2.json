@@ -1,0 +1,289 @@
+{
+ "ora_locale": "2026-12-28T18:48",
+ "Temperatura": {
+  "n": 242,
+  "q5": 39,
+  "q25": 69,
+  "q50": 359,
+  "q75": 399,
+  "q90": 399
+ },
+ "Umidità Relativa": {
+  "n": 171,
+  "q5": 29,
+  "q25": 49,
+  "q50": 359,
+  "q75": 369,
+  "q90": 389
+ },
+ "Velocità Vento": {
+  "n": 132,
+  "q5": 329,
+  "q25": 349,
+  "q50": 369,
+  "q75": 369,
+  "q90": 369
+ },
+ "Precipitazione": {
+  "n": 251,
+  "q5": 49,
+  "q25": 89,
+  "q50": 359,
+  "q75": 399,
+  "q90": 399
+ },
+ "temperatura a est di 9,6": [
+  131,
+  359,
+  399
+ ],
+ "fvg_file": [
+  398,
+  [
+   "xml/stazioni/101.xml",
+   "xml/stazioni/101_week.xml",
+   "xml/stazioni/102.xml",
+   "xml/stazioni/102_week.xml",
+   "xml/stazioni/103.xml",
+   "xml/stazioni/103_week.xml",
+   "xml/stazioni/104.xml",
+   "xml/stazioni/104_week.xml",
+   "xml/stazioni/105.xml",
+   "xml/stazioni/105_week.xml",
+   "xml/stazioni/107.xml",
+   "xml/stazioni/107_week.xml"
+  ]
+ ],
+ "fvg": [
+  [
+   "xml/stazioni/101.xml",
+   [
+    "28/12/2026 17.00 UTC"
+   ],
+   [
+    "28/12/2026 17:43:14 UTC"
+   ],
+   [
+    "bf",
+    "bf_cum",
+    "cloudiness",
+    "credit",
+    "credit_mail",
+    "credit_url",
+    "data",
+    "dd10",
+    "ff10",
+    "ff10_med",
+    "language",
+    "last_update",
+    "meteo_data",
+    "meteo_data_daily",
+    "observation_date",
+    "observation_hour",
+    "observation_time",
+    "prec_type",
+    "rg",
+    "rg_cum",
+    "rh",
+    "rh_med",
+    "rr",
+    "rr_cum",
+    "station_altitude",
+    "station_id",
+    "station_name",
+    "suggested_pickup",
+    "suggested_pickup_period",
+    "summary_date",
+    "summary_hour",
+    "summary_time",
+    "t180",
+    "t180_max",
+    "t180_med",
+    "t180_min"
+   ]
+  ],
+  [
+   "xml/stazioni/101_week.xml",
+   [],
+   [
+    "28/12/2026 17:30:48 UTC"
+   ],
+   [
+    "bf",
+    "credit",
+    "credit_mail",
+    "credit_url",
+    "data",
+    "day",
+    "language",
+    "last_update",
+    "meteo_data",
+    "rg",
+    "rh_med",
+    "rr",
+    "station_altitude",
+    "station_id",
+    "station_name",
+    "suggested_pickup",
+    "suggested_pickup_period",
+    "t180_max",
+    "t180_med",
+    "t180_min",
+    "v10_med"
+   ]
+  ],
+  [
+   "xml/stazioni/102.xml",
+   [
+    "28/12/2026 17.00 UTC"
+   ],
+   [
+    "28/12/2026 17:43:14 UTC"
+   ],
+   [
+    "bf",
+    "bf_cum",
+    "cloudiness",
+    "credit",
+    "credit_mail",
+    "credit_url",
+    "data",
+    "dd10",
+    "dd10max",
+    "ff10",
+    "ff10_med",
+    "language",
+    "last_update",
+    "meteo_data",
+    "meteo_data_daily",
+    "observation_date",
+    "observation_hour",
+    "observation_time",
+    "prec_type",
+    "rg",
+    "rg_cum",
+    "rh",
+    "rh_med",
+    "rr",
+    "rr_cum",
+    "station_altitude",
+    "station_id",
+    "station_name",
+    "suggested_pickup",
+    "suggested_pickup_period",
+    "summary_date",
+    "summary_hour",
+    "summary_time",
+    "t180",
+    "t180_max",
+    "t180_med",
+    "t180_min",
+    "v10",
+    "v10_med",
+    "vmax"
+   ]
+  ],
+  [
+   "xml/stazioni/102_week.xml",
+   [],
+   [
+    "28/12/2026 17:30:49 UTC"
+   ],
+   [
+    "bf",
+    "credit",
+    "credit_mail",
+    "credit_url",
+    "data",
+    "day",
+    "dd10_max",
+    "language",
+    "last_update",
+    "meteo_data",
+    "rg",
+    "rh_med",
+    "rr",
+    "station_altitude",
+    "station_id",
+    "station_name",
+    "suggested_pickup",
+    "suggested_pickup_period",
+    "t180_max",
+    "t180_med",
+    "t180_min",
+    "v10_max",
+    "v10_med"
+   ]
+  ],
+  [
+   "xml/stazioni/103.xml",
+   [
+    "28/12/2026 17.00 UTC"
+   ],
+   [
+    "28/12/2026 17:43:14 UTC"
+   ],
+   [
+    "bf",
+    "bf_cum",
+    "cloudiness",
+    "credit",
+    "credit_mail",
+    "credit_url",
+    "data",
+    "language",
+    "last_update",
+    "meteo_data",
+    "meteo_data_daily",
+    "observation_date",
+    "observation_hour",
+    "observation_time",
+    "prec_type",
+    "rh",
+    "rh_med",
+    "rr",
+    "rr_cum",
+    "station_altitude",
+    "station_id",
+    "station_name",
+    "suggested_pickup",
+    "suggested_pickup_period",
+    "summary_date",
+    "summary_hour",
+    "summary_time",
+    "t180",
+    "t180_max",
+    "t180_med",
+    "t180_min"
+   ]
+  ],
+  [
+   "xml/stazioni/103_week.xml",
+   [],
+   [
+    "28/12/2026 17:30:50 UTC"
+   ],
+   [
+    "bf",
+    "credit",
+    "credit_mail",
+    "credit_url",
+    "data",
+    "day",
+    "language",
+    "last_update",
+    "meteo_data",
+    "rh_med",
+    "rr",
+    "station_altitude",
+    "station_id",
+    "station_name",
+    "suggested_pickup",
+    "suggested_pickup_period",
+    "t180_max",
+    "t180_med",
+    "t180_min"
+   ]
+  ]
+ ]
+}
