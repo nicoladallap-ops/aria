@@ -1,0 +1,51 @@
+{
+ "ora": "2026-12-28T17:53",
+ "lombardia": {
+  "byte": 149615,
+  "stazioni": 153,
+  "reti": {
+   "dpcn-lombardia": 153
+  },
+  "letture": 2350,
+  "ritardo": [
+   23,
+   63,
+   103,
+   143,
+   163
+  ],
+  "campione": "{\"descr\":{\"B12101\":{\"descr\":\"TEMPERATURE/DRY-BULB TEMPERATURE\",\"unit\":\"K\"},\"B01019\":{\"descr\":\"LONG STATION OR SITE NAME\"},\"103,2000,0,0\":{\"descr\":\"2.000m above ground\"},\"254,0,0\":{\"descr\":\"Analysis or observation, istantaneous value\"}},\"data\":[{\"stat\":{\"lat\":45.71853,\"lon\":9.10037,\"net\":\"dpcn-lombardia\",\"details\":[{\"var\":\"B01019\",\"val\":\"Cant\\u00f9 Asnago\"}]},\"prod\":[{\"var\":\"B12101\",\"lev\":\"103,2000,0,0\",\"trange\":\"254,0,0\",\"val\":[{\"val\":283.85,\"ref\":\"2026-12-28T15:00:00\",\"rel\":1},{\"val\":283.05,\"re"
+ },
+ "tutto il riquadro": {
+  "byte": 956288,
+  "stazioni": 1346,
+  "reti": {
+   "open-trentino": 104,
+   "simnbo": 56,
+   "spdsra": 20,
+   "simnpr": 87,
+   "locali": 10,
+   "dpcn-piemonte": 5,
+   "dpcn-veneto": 134,
+   "dpcn-liguria": 65,
+   "dpcn-marche": 4,
+   "dpcn-lombardia": 161,
+   "dpcn-bolzanoboze": 55,
+   "agrmet": 31,
+   "urbane": 5,
+   "mnw": 417,
+   "sir-toscana": 92,
+   "marefe": 1,
+   "arpafvg": 99
+  },
+  "letture": 13584,
+  "ritardo": [
+   8,
+   53,
+   103,
+   143,
+   173
+  ],
+  "campione": "{\"descr\":{\"B12101\":{\"descr\":\"TEMPERATURE/DRY-BULB TEMPERATURE\",\"unit\":\"K\"},\"B01019\":{\"descr\":\"LONG STATION OR SITE NAME\"},\"103,2000,0,0\":{\"descr\":\"2.000m above ground\"},\"254,0,0\":{\"descr\":\"Analysis or observation, istantaneous value\"},\"0,0,900\":{\"descr\":\"Average over 15m at forecast time 0\"},\"0,0,3600\":{\"descr\":\"Average over 1h at forecast time 0\"},\"2,0,900\":{\"descr\":\"Maximum over 15m at forecast time 0\"},\"2,0,3600\":{\"descr\":\"Maximum over 1h at forecast time 0\"},\"3,0,900\":{\"descr\":\"Minimum over "
+ }
+}
