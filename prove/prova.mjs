@@ -30,6 +30,7 @@ import { sistema, FORMA } from '../sito/js/ricostruisci.js';
 import { nelModello } from '../sito/js/analisi.js';
 import { colonna, aQuota } from '../sito/js/sfondo.js';
 import { pulisci, daMeteo4, oraRoma, gradi, ricorda, daMeteotrentino, unisci } from '../sito/js/stazioni.js';
+import { leggero, tenuti, rinfresca } from '../preparazione/ritmo.mjs';
 import { cambi } from '../sito/js/fatti.js';
 import { sonda, segui, Tempo, bolla, coperchi, spintaPer } from '../sito/js/dinamica.js';
 import { scale, trame, quotaStrato } from '../sito/js/trame.js';
@@ -93,6 +94,12 @@ v('bulbo umido: 1 °C e 88 % a 500 m fanno 0,3 °C; aria satura: uguale alla tem
 // ---- tetto comune dell'umidità
 { const g = (id, UR) => ({ id, nome: id, uff: true, lat: 45.5, lon: 11, z: 50, T: 5, UR, W: 0, G: null, gr: null, P: 0, t: 0 }), [a, b, c] = pulisci([g('a', 100), g('b', 97), g('c', 80)], 0, null, () => 1010);
   v('umidità: 100 di ARPAV e 97 di una Davis valgono uguale, la lettura vera resta', a.UR === 97 && b.UR === 97 && a.q === b.q && a.letta === 100 && c.UR === 80); }
+// ---- giri chiesti ogni 5 minuti: uno ogni quarto d'ora completo, gli altri leggeri
+{
+  const M = 6e4, t = 1.7984e12, corre = passo => { let st = [], completo = 0, n = 0; for (let k = 0; k * passo < 480; k++) { const ora = t + k * passo * M; if (!leggero({ completo }, ora)) { completo = ora; n++; st = tenuti(st, ora).concat({ v: 2, t: ora }); } } return [n, st.length]; };
+  v('giri ogni 5 minuti: completo uno su tre, e nessun controllo degli errori va perso', JSON.stringify(corre(5)) === '[32,32]' && JSON.stringify(corre(14.3)) === '[34,34]'); v('prima volta, o orologio indietro: giro completo', !leggero(null, t) && !leggero({}, t) && !leggero({ completo: t + M }, t));
+  const r = rinfresca([{ id: 'a', t: t - 20 * M, T: 1 }, { id: 'b', t: t - 30 * M, T: 2 }, { id: 'c', t: t - 95 * M, T: 3 }], [{ id: 'a', t: t - 5 * M, T: 4 }, { id: 'z', t, T: 9 }], t); v('giro leggero: letture nuove, chi manca tiene la sua per un\'ora e mezza, nessuna stazione doppia', r.length === 2 && r[0].T === 4 && r[1].T === 2);
+}
 // ---- stazioni di Meteotrentino e doppioni
 { const f = (code, staz, z, lon, lat, T, W) => ({ properties: { code, staz, elevation: String(z), temperature: { data: [{ datetime: '2026-12-23T10:45:00+01', avg: '1.0' }, { datetime: '2026-12-23T11:00:00+01', avg: T }] }, humidity: { data: [] }, wind: { data: W ? [{ avg: W, max: '4', dvmed: '90' }] : [] }, precipitation: { data: [{ tot: '0.2' }, { tot: '0.0' }, { tot: '0.4' }] }, snowgauge: { data: [{ avg: '34' }] } }, geometry: { coordinates: [lon, lat] } }), zona = { lat: [44.79, 47.09], lon: [10.37, 13.1] };
   const l = daMeteotrentino({ features: [f('T0074', "Male'", 720, 10.9184, 46.3516, '-1.8', '1.0'), f('T0009', "Centa San Nicolo'", 805, 11.2342, 45.9701, '3.5'), f('T9999', 'Fuori', 100, 9, 46, '3')] }, zona), a = [{ id: '1', nome: 'Malè', uff: true, lat: 46.3517, lon: 10.9185, z: 720 }, { id: '2', nome: 'Centa Maso Uezi', uff: false, lat: 45.9735, lon: 11.2342, z: 836 }], n = unisci(a, l);

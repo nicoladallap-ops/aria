@@ -139,7 +139,7 @@ Un elenco unico da due fonti: la rete Meteo4, che comprende già ARPAV, Alto Adi
 
 **Umidità.** Il valore usato non supera mai il 97 %, come nella mappa della neve. Vicino alla saturazione i sensori non sono confrontabili: in cinque giorni di dicembre metà delle Davis non ha mai superato 97, mentre quasi tutte le ufficiali sono arrivate a 100. E 100 è troppo: quando una stazione lo segna, gli aeroporti vicini misurano in media 96-98 %. Con il tetto lo scarto dagli aeroporti passa da +1,4 a +0,2 % e le stazioni vanno più d'accordo tra loro (vapore a stazione nascosta da 0,390 a 0,377 g/kg); nella nebbia vera però si sta un po' bassi, di circa 1 %. Sulle icone resta la lettura originale.
 
-Meteo4 si legge in diretta, Meteotrentino a ogni giro di GitHub, un file solo per giro. I giri sono chiesti ogni quarto d'ora ma GitHub ne salta parecchi: il 23 dicembre 2026 tra uno e l'altro sono passati da 10 a 54 minuti. Oltre 85 minuti una lettura non si usa. Una lettura vecchia di più di 12 minuti si porta a adesso con parte del cambiamento visto dal modello: su letture di 30-70 minuti, in una notte, l'errore passa da 0,68 a 0,61 °C.
+Meteo4 si legge in diretta, Meteotrentino a ogni giro di GitHub, un file solo per giro. I giri sono chiesti ogni 5 minuti, il minimo, perché GitHub ne fa slittare o saltare parecchi: a chiederne quattro all'ora, tra il 26 e il 28 dicembre 2026 ne sono partiti due. Uno ogni quarto d'ora è completo; gli altri sono leggeri e prendono solo quello che è appena uscito (Meteotrentino, satellite, corsa nuova del modello), così a Meteo4 non si chiede più di prima e una lettura non conta tre volte. Oltre 85 minuti una lettura non si usa. Una lettura vecchia di più di 12 minuti si porta a adesso con parte del cambiamento visto dal modello: su letture di 30-70 minuti, in una notte, l'errore passa da 0,68 a 0,61 °C.
 
 ## Controllo qualità delle stazioni
 
@@ -245,7 +245,7 @@ Il numero aggiornato è nella pagina, la media di ogni giorno in `registro_error
 | `preparazione/zone_fini.py` | fatto una volta: zone fredde a 13 m e rilievo a 55 m dal terreno a 10 m |
 | `sito/fissi/` | rilievo e zone fredde a 160 m, `rilievo/` a 55 m e `zone/` a 13 m a riquadri, laghi, fiumi, località, libreria 3D, caratteri |
 | `prove/prova.mjs` | prove con soluzione nota: `node prove/prova.mjs` |
-| `.github/workflows/aggiorna.yml` | aggiornamento ogni quarto d'ora e pubblicazione |
+| `.github/workflows/aggiorna.yml` | aggiornamento (un giro chiesto ogni 5 minuti) e pubblicazione; quali giri sono completi lo decide `preparazione/ritmo.mjs` |
 
 ## Fonti
 

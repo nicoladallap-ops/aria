@@ -29,7 +29,7 @@ async function avvia() {
 async function leggiIndice() { const prima = indice?.corse; indice = await (await scarica(new URL(`indice.json?${Math.floor(Date.now() / 6e4)}`, DATI), 20000, 'no-store')).json(); if (M) { M.esclusi = indice.esclusi || {}; M.rapporti = indice.rapporti || {}; M.fissi = indice.barometri || {}; for (const k of [...M.file.keys()]) if (prima?.[k] !== indice.corse?.[k]) M.file.delete(k); } }          // un'ora rifatta con una corsa più nuova si rilegge
 /** Quote dei livelli del modello: si rileggono solo se cambiano. */
 async function leggiQuote() { if (quote === indice.quote) return; await M.quote(await (await scarica(new URL(indice.quote, DATI))).arrayBuffer()); quote = indice.quote; }
-/** Stazioni di Meteotrentino che Meteo4 non ha: le raccoglie GitHub ogni quarto d'ora. */
+/** Stazioni di Meteotrentino che Meteo4 non ha: le raccoglie GitHub a ogni giro. */
 async function trentine() { try { return (await (await scarica(new URL(`trentino.json?${Math.floor(Date.now() / 6e4)}`, DATI), 15000, 'no-store')).json()).st; } catch (e) { return []; } }
 /** Stazioni in diretta; se la diretta non risponde, l'ultima lettura salvata su GitHub. */
 let ultime = null; const copia = async (k, ms = 15000) => (await scarica(new URL(`stazioni/${k}.json`, DATI), ms, 'default', 1)).json();

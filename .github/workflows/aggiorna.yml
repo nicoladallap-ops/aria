@@ -1,8 +1,9 @@
 name: Aggiorna l'aria
 on:
   schedule:
-    - cron: "37 * * * *"      # la corsa ICON-RUC dell'ora è pronta circa 35 minuti dopo
-    - cron: "7,22,52 * * * *"  # negli altri quarti d'ora: solo una nuova fotografia delle stazioni
+    # ogni 5 minuti, il minimo che GitHub accetta: è una richiesta, molti giri slittano o saltano (a chiederne 4 all'ora ne partivano 2).
+    # Mai ai minuti tondi, i più affollati. Di completi se ne fa al massimo uno ogni quarto d'ora, gli altri sono leggeri: vedi preparazione/ritmo.mjs
+    - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -37,6 +38,9 @@ jobs:
           restore-keys: |
             dati-v2-
             dati-v1-
+      - name: Giro completo o leggero
+        if: github.event_name == 'schedule'
+        run: node preparazione/ritmo.mjs | tee -a "$GITHUB_ENV"
       - name: Prove del motore
         if: github.event_name == 'push'
         run: node prove/prova.mjs
@@ -48,6 +52,7 @@ jobs:
           wait $S || echo "satellite non aggiornato"
           cat /tmp/satellite.txt
       - name: Previsione a piu' modelli
+        if: env.LEGGERO != '1'
         run: python preparazione/previsione.py || echo "miscela non aggiornata, resta quella di prima"
       - name: Stazioni, controllo degli errori e indice
         run: node preparazione/giro.mjs
