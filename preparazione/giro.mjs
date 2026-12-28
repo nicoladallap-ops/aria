@@ -5,6 +5,7 @@ import fs from 'fs';
 import zlib from 'zlib';
 import { Motore, ZONA, prepara, correzioni, campi, ventoA10, ventoFine, rms } from '../sito/js/motore.js';
 import { daMeteo4, daMeteotrentino, unisci, conPrima } from '../sito/js/stazioni.js';
+import { leggiReti } from '../sito/js/reti.js';
 import { impara, giudica, conNumero, rapporti, barometri } from '../sito/js/qualita.js';
 import { nubi } from './nubi.mjs';
 import { aeroporti } from './aeroporti.mjs';
@@ -18,7 +19,13 @@ const TRENTINO = 'https://www.meteotrentino.it/wp-content/uploads/jsonfiles/mapp
 async function trentino() { for (let k = 0; k < 2; k++) try { const r = await fetch(TRENTINO, { signal: AbortSignal.timeout(30000), headers: { 'user-agent': 'aria-3d (github.com/nicoladallap-ops/aria, un giro ogni 5 minuti)' } }); if (!r.ok) throw new Error(r.status); return daMeteotrentino(await r.json(), ZONA).filter(s => T0 - s.t < 90 * 6e4); } catch (e) { console.log('Meteotrentino:', String(e.message || e)); } const v = ultime(); if (v.length) console.log('Meteotrentino: non risponde, restano le', v.length, 'letture del giro prima'); return v; }
 /** Se il sito non risponde, le letture del giro prima finché non sono troppo vecchie: senza, sessanta stazioni sparirebbero fino al giro dopo. */
 function ultime() { try { return JSON.parse(fs.readFileSync(D + 'trentino.json')).st.filter(s => T0 - s.t < 90 * 6e4); } catch (e) { return []; } }
-let g = LEGGERO ? null : await leggi(); if (g) { const mt = await trentino(), prima = new Map(g.map(s => [s.id, s.t])), piu = unisci(g, mt, true), fresche = g.filter(s => s.t !== prima.get(s.id)).length; g.push(...piu); fs.writeFileSync(D + 'trentino.json', JSON.stringify({ t: T0, st: mt })); console.log('Meteotrentino:', mt.length, 'stazioni,', piu.length, 'non erano in Meteo4,', fresche, 'più fresche che in Meteo4'); }
+/** ARPAV e Alto Adige alla fonte, come fa la pagina: così le istantanee e i controlli degli errori usano le stesse letture. */
+const json = async u => { for (let k = 1; ; k++) try { const r = await fetch(u, { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'aria-3d (github.com/nicoladallap-ops/aria, un giro ogni quarto d\'ora)' } }); if (!r.ok) throw new Error(r.status); return await r.json(); } catch (e) { if (k > 1) throw e; } };
+let g = null; if (!LEGGERO) {
+  const [m4, mt, [arpav, bolzano]] = await Promise.all([leggi(), trentino(), leggiReti(json, ZONA)]), ore = new Map((m4 || []).map(s => [s.id, s.t])); g = m4 || []; if (mt.length) fs.writeFileSync(D + 'trentino.json', JSON.stringify({ t: T0, st: mt }));
+  for (const [rete, l] of [['Meteotrentino', mt], ['ARPAV', arpav], ['Meteo Alto Adige', bolzano]]) { const piu = unisci(g, l, true); g.push(...piu); console.log(`${rete}: ${l.length} stazioni, ${piu.length} non erano in Meteo4, ${g.filter(s => s.rete === rete && ore.has(s.id) && s.t !== ore.get(s.id)).length} più fresche che in Meteo4`); }
+  if (g.length < 41) { console.log('nessuna rete risponde'); g = null; }
+}
 if (g) { const u = fs.readdirSync(D + 'stazioni').filter(f => /^\d{12}\.json$/.test(f)).sort().at(-1), n = g.length; try { if (u) g = conPrima(g, JSON.parse(fs.readFileSync(D + 'stazioni/' + u)).st, T0); } catch (e) { /* si va avanti con quelle di adesso */ } if (g.length > n) console.log('mancavano per un giro:', g.length - n); fs.writeFileSync(`${D}stazioni/${chi(T0)}.json`, JSON.stringify({ t: T0, st: g })); console.log('istantanea:', g.length, 'stazioni'); }
 if (LEGGERO) { const note = ultime(), st = note.length ? rinfresca(note, await trentino(), T0) : []; if (st.length) { fs.writeFileSync(D + 'trentino.json', JSON.stringify({ t: T0, st })); console.log('giro leggero: Meteotrentino,', st.filter(s => !note.some(x => x.id === s.id && x.t === s.t)).length, 'letture nuove su', st.length); } }
 for (const f of fs.readdirSync(D + 'stazioni')) { const k = f.slice(0, 12), t = Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), +k.slice(8, 10), +k.slice(10, 12)); if (T0 - t > ORE_ISTANTANEE * 36e5) fs.unlinkSync(D + 'stazioni/' + f); }
