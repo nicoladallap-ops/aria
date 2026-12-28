@@ -7,7 +7,7 @@ for k in ("temperature", "humidity", "wind", "precipitation", "snowgauge"):
 print({k: (v if not isinstance(v, (dict, list)) else type(v).__name__) for k, v in F[0]["properties"].items()})
 p = [f["properties"]["name"] if "name" in f["properties"] else f["properties"].get("staz") for f in F]; print([x for x in p if x and "ergine" in x])
 v = r.headers.get("last-modified"); print(time.strftime("%H:%M:%S", time.gmtime()), "modificato", v)
-for i in range(16):
+for i in range(0):
     time.sleep(60); h = requests.head(U, headers=H, timeout=40); m = h.headers.get("last-modified")
     if m != v: v = m; j = requests.get(U, headers=H, timeout=40).json(); print(time.strftime("%H:%M:%S", time.gmtime()), "modificato", m, "ultime", collections.Counter(f["properties"]["temperature"]["data"][-1]["datetime"] for f in j["features"] if (f["properties"].get("temperature") or {}).get("data")).most_common(3), flush=True)
 print("fine", time.strftime("%H:%M:%S", time.gmtime()))
