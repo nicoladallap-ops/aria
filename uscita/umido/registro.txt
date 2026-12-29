@@ -1,0 +1,44 @@
+dati del sito 7487 kB
+foto 11
+pallone Rivolto 2026-12-21 00:00:00 484616
+pallone Rivolto 2026-12-21 12:00:00 535784
+pallone Rivolto 2026-12-22 00:00:00 489296
+pallone Rivolto 2026-12-22 12:00:00 502244
+pallone Rivolto 2026-12-23 00:00:00 492026
+pallone Rivolto 2026-12-23 12:00:00 508640
+pallone Rivolto 2026-12-24 00:00:00 407084
+pallone Rivolto 2026-12-24 12:00:00 458720
+pallone Rivolto 2026-12-25 00:00:00 437426
+pallone Rivolto 2026-12-25 12:00:00 424166
+pallone Rivolto 2026-12-26 00:00:00 460904
+pallone Rivolto 2026-12-26 12:00:00 499982
+pallone Rivolto 2026-12-27 00:00:00 492806
+pallone Rivolto 2026-12-27 12:00:00 461606
+no o.edu/wsgi/sounding?datetime=2026-12-28+00%3A00%3A00&id=16045&src=UNKNOWN&type=TEXT%3ALIST HTTP Error 503: Too Busy
+no uwyo.edu/wsgi/sounding?datetime=2026-12-28+00%3A00%3A00&id=16045&src=BUFR&type=TEXT%3ALIST HTTP Error 503: Too Busy
+no uwyo.edu/wsgi/sounding?datetime=2026-12-28+00%3A00%3A00&id=16045&src=FM35&type=TEXT%3ALIST HTTP Error 503: Too Busy
+pallone Rivolto 2026-12-28 00:00:00 None
+no o.edu/wsgi/sounding?datetime=2026-12-28+12%3A00%3A00&id=16045&src=UNKNOWN&type=TEXT%3ALIST HTTP Error 503: Too Busy
+no uwyo.edu/wsgi/sounding?datetime=2026-12-28+12%3A00%3A00&id=16045&src=BUFR&type=TEXT%3ALIST HTTP Error 503: Too Busy
+no uwyo.edu/wsgi/sounding?datetime=2026-12-28+12%3A00%3A00&id=16045&src=FM35&type=TEXT%3ALIST HTTP Error 503: Too Busy
+pallone Rivolto 2026-12-28 12:00:00 None
+pallone Rivolto 2026-12-29 00:00:00 467612
+pallone Rivolto 2026-12-29 12:00:00 471902
+pallone SanPietro 2026-12-21 00:00:00 5384
+pallone SanPietro 2026-12-21 12:00:00 5930
+pallone SanPietro 2026-12-22 00:00:00 5150
+pallone SanPietro 2026-12-22 12:00:00 5228
+pallone SanPietro 2026-12-23 00:00:00 6710
+pallone SanPietro 2026-12-23 12:00:00 5618
+pallone SanPietro 2026-12-24 00:00:00 5540
+pallone SanPietro 2026-12-24 12:00:00 5696
+pallone SanPietro 2026-12-25 00:00:00 5618
+pallone SanPietro 2026-12-25 12:00:00 5072
+pallone SanPietro 2026-12-26 00:00:00 5150
+pallone SanPietro 2026-12-26 12:00:00 5150
+pallone SanPietro 2026-12-27 00:00:00 6242
+pallone SanPietro 2026-12-27 12:00:00 5696
+pallone SanPietro 2026-12-28 00:00:00 5930
+pallone SanPietro 2026-12-28 12:00:00 5930
+pallone SanPietro 2026-12-29 00:00:00 5150
+pallone SanPietro 2026-12-29 12:00:00 4760
