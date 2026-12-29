@@ -1,0 +1,24 @@
+2025-11-01 ['LIPX', 'LIPO', 'LIPL', 'LIPH', 'LIPS', 'LIPZ'] 6 ok
+2025-11-01 ['LIPA', 'LIPI', 'LIPQ', 'LIPB', 'LIPE', 'LIPU'] 0 HTTP Error 502: Bad Gateway b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'
+2025-11-01 ['LIPA', 'LIPI', 'LIPQ', 'LIPB', 'LIPE', 'LIPU'] 1 HTTP Error 502: Bad Gateway b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'
+2025-11-01 ['LIPA', 'LIPI', 'LIPQ', 'LIPB', 'LIPE', 'LIPU'] 6 ok
+2025-11-01 ['LIML', 'LIMC', 'LIME', 'LIPR', 'LIPK', 'LIPC'] 6 ok
+2025-11-01 ['LIMP', 'LIMS', 'LJLJ', 'LOWK', 'LOWI'] 5 ok
+2026-01-01 ['LIPX', 'LIPO', 'LIPL', 'LIPH', 'LIPS', 'LIPZ'] 6 ok
+2026-01-01 ['LIPA', 'LIPI', 'LIPQ', 'LIPB', 'LIPE', 'LIPU'] 6 ok
+2026-01-01 ['LIML', 'LIMC', 'LIME', 'LIPR', 'LIPK', 'LIPC'] 6 ok
+2026-01-01 ['LIMP', 'LIMS', 'LJLJ', 'LOWK', 'LOWI'] 0 IncompleteRead(229427 bytes read) b''
+2026-01-01 ['LIMP', 'LIMS', 'LJLJ', 'LOWK', 'LOWI'] 1 HTTP Error 502: Bad Gateway b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'
+2026-01-01 ['LIMP', 'LIMS', 'LJLJ', 'LOWK', 'LOWI'] 2 HTTP Error 502: Bad Gateway b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'
+2026-01-01 ['LIMP', 'LIMS', 'LJLJ', 'LOWK', 'LOWI'] 3 HTTP Error 502: Bad Gateway b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'
+2026-11-01 ['LIPX', 'LIPO', 'LIPL', 'LIPH', 'LIPS', 'LIPZ'] 0 HTTP Error 502: Bad Gateway b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'
+2026-11-01 ['LIPX', 'LIPO', 'LIPL', 'LIPH', 'LIPS', 'LIPZ'] 1 HTTP Error 502: Bad Gateway b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'
+2026-11-01 ['LIPX', 'LIPO', 'LIPL', 'LIPH', 'LIPS', 'LIPZ'] 2 HTTP Error 502: Bad Gateway b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'
+2026-11-01 ['LIPX', 'LIPO', 'LIPL', 'LIPH', 'LIPS', 'LIPZ'] 3 HTTP Error 502: Bad Gateway b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'
+2026-11-01 ['LIPA', 'LIPI', 'LIPQ', 'LIPB', 'LIPE', 'LIPU'] 0 HTTP Error 502: Bad Gateway b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'
+2026-11-01 ['LIPA', 'LIPI', 'LIPQ', 'LIPB', 'LIPE', 'LIPU'] 1 HTTP Error 502: Bad Gateway b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'
+2026-11-01 ['LIPA', 'LIPI', 'LIPQ', 'LIPB', 'LIPE', 'LIPU'] 2 HTTP Error 502: Bad Gateway b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'
+2026-11-01 ['LIPA', 'LIPI', 'LIPQ', 'LIPB', 'LIPE', 'LIPU'] 6 ok
+2026-11-01 ['LIML', 'LIMC', 'LIME', 'LIPR', 'LIPK', 'LIPC'] 0 HTTP Error 502: Bad Gateway b'<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n'
+2026-11-01 ['LIML', 'LIMC', 'LIME', 'LIPR', 'LIPK', 'LIPC'] 6 ok
+2026-11-01 ['LIMP', 'LIMS', 'LJLJ', 'LOWK', 'LOWI'] 5 ok
