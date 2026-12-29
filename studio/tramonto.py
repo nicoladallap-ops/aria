@@ -2,7 +2,7 @@
 import json, os, sys, time, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-O = Path("uscita/tramonto2"); O.mkdir(parents=True, exist_ok=True); UA = {"User-Agent": "aria-3d (studio, github.com/nicoladallap-ops/aria)"}; adesso = datetime.now(timezone.utc)
+O = Path("uscita/sera"); O.mkdir(parents=True, exist_ok=True); UA = {"User-Agent": "aria-3d (studio, github.com/nicoladallap-ops/aria)"}; adesso = datetime.now(timezone.utc)
 def g(u, prove=3, t=60):
     for k in range(prove):
         try: return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t).read()
@@ -20,7 +20,7 @@ for nome, u in (("metar", "https://aviationweather.gov/api/data/metar?bbox=44.0,
     if b: (O / f"{nome}.json").write_bytes(b)
     print(nome, len(b or b""), flush=True)
 sys.path.insert(0, "preparazione"); import satellite as sat
-(O / "foto").mkdir(exist_ok=True); t = datetime(2026, 12, 29, 15, 0, tzinfo=timezone.utc); n = 0
+(O / "foto").mkdir(exist_ok=True); t = datetime(2026, 12, 29, 15, 50, tzinfo=timezone.utc); n = 0
 while t <= adesso - timedelta(minutes=21):
     f = {}
     for k in "IGN":
