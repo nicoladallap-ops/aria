@@ -1,6 +1,13 @@
-202610100330 20 103 s
-202610200330 40 202 s
-no 2026-10-29 03:30:00+00:00 The read operation timed out
-no 2026-11-25 00:30:00+00:00 The read operation timed out
-no 2026-11-27 00:30:00+00:00 The read operation timed out
-fatto 161
+metar 44521
+0 di 630 2 s
+60 di 630 102 s
+120 di 630 251 s
+180 di 630 329 s
+240 di 630 403 s
+300 di 630 494 s
+360 di 630 569 s
+420 di 630 641 s
+480 di 630 748 s
+540 di 630 833 s
+600 di 630 919 s
+fatto 630
