@@ -206,7 +206,8 @@ def principale(ore_avanti=4, ore_tenute=12):
     inizio = datetime.strptime(corsa, "%Y-%m-%dT%H").replace(tzinfo=timezone.utc); print("modello", modello, "corsa", corsa)
     segno = cartella / "ultima_corsa.txt"; mancano = [h for h in range(ore_avanti + 1) if not (USCITA / f"{adesso + timedelta(hours=h):%Y%m%d%H}.bin").exists()]
     gr = Griglia(modello, corsa, cartella); liv, z = quote_livelli(modello, corsa, gr, cartella); t0 = time.time()
-    if segno.exists() and segno.read_text() == f"{modello} {corsa}" and not mancano:
+    fatta = f"{modello} {corsa}, moto verticale intero"          # corsa e contenuto: se cambia il contenuto si riscaricano le ore vicine, e quelle passate restano, perché la pagina legge anche i file di prima
+    if segno.exists() and segno.read_text() == fatta and not mancano:
         print("già scaricata")
         if modello == "icon-d2-ruc":
             try: lontane(adesso, gr, liv, z, cartella)
@@ -230,7 +231,7 @@ def principale(ore_avanti=4, ore_tenute=12):
         try: lontane(adesso, gr, liv, z, cartella)
         except Exception as e: print("  ore lontane non aggiornate:", type(e).__name__, e)
     print(f"  scaricato in {time.time() - t0:.0f} s")
-    cartella.mkdir(parents=True, exist_ok=True); segno.write_text(f"{modello} {corsa}")
+    cartella.mkdir(parents=True, exist_ok=True); segno.write_text(fatta)
     for f in USCITA.glob("??????????.bin"):
         if datetime.strptime(f.stem, "%Y%m%d%H").replace(tzinfo=timezone.utc) < adesso - timedelta(hours=ore_tenute + 1): f.unlink()
     return 0
