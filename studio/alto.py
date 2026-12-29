@@ -2,7 +2,7 @@
 import os, shutil, sys, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-O = Path("uscita/alto"); shutil.rmtree(O, ignore_errors=True); O.mkdir(parents=True); sys.path.insert(0, "preparazione"); sys.path.insert(0, "studio")
+O = Path("uscita/alto"); O.mkdir(parents=True, exist_ok=True); sys.path.insert(0, "preparazione"); sys.path.insert(0, "studio")
 import scarica_sfondo as vecchio, scarica_nuovo as nuovo
 for nome, S in (("prima", vecchio), ("nuovo", nuovo)):
     S.USCITA = O / nome; cart = Path("/tmp/cache_" + nome); c = S.corse("icon-d2-ruc")[-2]; gr = S.Griglia("icon-d2-ruc", c, cart); liv, z = S.quote_livelli("icon-d2-ruc", c, gr, cart); t = time.time()
