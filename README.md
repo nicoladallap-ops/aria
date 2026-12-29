@@ -139,13 +139,15 @@ Un elenco unico: la rete Meteo4, che comprende le amatoriali, ARPAV, Alto Adige 
 
 | Rete | Chi la legge | Che cosa dà |
 |---|---|---|
-| ARPAV | la pagina, a ogni aggiornamento | temperatura, pioggia del giorno e neve ogni 10 minuti; umidità e vento dell'ultima ora piena (o quelli di Meteo4, se più recenti) |
+| ARPAV | la pagina, a ogni aggiornamento; umidità e vento attraverso la raccolta | tutto, ogni 10 minuti |
 | Meteo Alto Adige | la pagina, a ogni aggiornamento | tutto, ogni 10 minuti |
 | Meteotrentino | la pagina, attraverso il ponte: il suo sito non permette a un'altra pagina di leggere il file con tutte le stazioni | tutto, quasi sempre ogni 30 minuti |
 
-Il ponte è un programma di venti righe su Cloudflare (`ponte/ponte.js`): passa quel file così com'è, solo a questa pagina, e lo chiede a Meteotrentino al massimo ogni due minuti. Se non risponde c'è la copia che GitHub fa a ogni giro.
+Il ponte è un piccolo programma su Cloudflare (`ponte/ponte.js`): passa quel file così com'è, solo a questa pagina, e lo chiede a Meteotrentino al massimo ogni due minuti. Se non risponde c'è la copia che GitHub fa a ogni giro.
 
-Alle 00:33 del 29 dicembre l'età mediana delle letture era 13 minuti per ARPAV, 13 per l'Alto Adige e 3 per Meteotrentino; in Meteo4, nello stesso momento, 32 minuti per tutte e tre. Quando si apre la scheda di una stazione ARPAV o di Meteotrentino si chiede alla sua rete l'ultima lettura di quella sola: umidità e vento diventano di pochi minuti fa.
+La raccolta sta nello stesso programma. Umidità e vento di tutte le stazioni insieme ARPAV li dà solo all'ora piena; ogni 10 minuti li dà una stazione alla volta, in una tabella di due giorni da mezzo megabyte, che rifà tra il minuto 3 e il minuto 5 di ogni decina con le letture di 5-15 minuti prima. La raccolta legge le 185 tabelle appena sono rifatte, una volta per tutti i visitatori e solo mentre qualcuno guarda la pagina: ci mette una decina di secondi e ne passa le ultime righe, 5 KB in tutto. Dice anche tra quanto ci sarà qualcosa di nuovo, e la pagina torna a leggere allora. Chi arriva quando non c'è nessun altro vede per una ventina di secondi i valori dell'ora piena; se la raccolta non risponde restano quelli. A parità di ora i valori sono gli stessi: alle 9 del 29 dicembre 2026 vento uguale in 159 stazioni su 159, umidità in 173 su 173.
+
+Alle 00:33 del 29 dicembre l'età mediana delle letture era 13 minuti per ARPAV, 13 per l'Alto Adige e 3 per Meteotrentino; in Meteo4, nello stesso momento, 32 minuti per tutte e tre. Quando si apre la scheda di una stazione di Meteotrentino si chiede alla rete l'ultima lettura di quella sola, che arriva ogni 10-15 minuti; per una dell'ARPAV si fa solo se la raccolta non ha risposto.
 
 L'umidità misurata a un'altra ora non si mette insieme alla temperatura di adesso: resta il vapore di allora, e l'umidità si ricalcola. Dalle reti entrano anche le stazioni che in Meteo4 non ci sono: 63 trentine (nei loro posti, il 23 dicembre, la mappa sbagliava di 1,8 °C) e una dozzina tra ARPAV e Alto Adige, quasi tutte in quota. La stessa stazione si riconosce da posto, quota e nome e non entra due volte; il codice resta quello di Meteo4, perché la storia della stazione è sotto quello. Dodici stazioni che in Meteo4 sono nel posto o alla quota sbagliata (Cittadella a 8 km, Crosara a 20 m invece di 429) prendono quelli dati dalla loro rete. Se Meteo4 non risponde si va avanti con le reti. Una stazione ufficiale non torna a una lettura più vecchia di quella che aveva: serve ogni notte, perché dopo mezzanotte l'elenco delle ultime temperature di ARPAV riparte vuoto per circa un quarto d'ora.
 
@@ -256,7 +258,7 @@ Il numero aggiornato è nella pagina, la media di ogni giorno in `registro_error
 | `sito/js/` | lettura delle stazioni (`stazioni`, `reti`), motore (`analisi`, `ricostruisci`, `flusso`, `dinamica`, `fatti`, `qualita`, `miscela`, `pioggia`, `moto`, `temporali`, `pressione`, `foto`, `nubi`, `satellite`) e pagina (`vista`, `nuvole`, `teli`, `trame`, `grafici`, `icone`, `spiega`, `cerca`, `app`) |
 | `preparazione/zone_fini.py` | fatto una volta: zone fredde a 13 m e rilievo a 55 m dal terreno a 10 m |
 | `sito/fissi/` | rilievo e zone fredde a 160 m, `rilievo/` a 55 m e `zone/` a 13 m a riquadri, laghi, fiumi, località, libreria 3D, caratteri |
-| `ponte/ponte.js` | il ponte per il file di Meteotrentino: sta sul Cloudflare di Nicola, con il nome `ponte-stazioni`; questo è il testo pubblicato lì |
+| `ponte/ponte.js` | il ponte per il file di Meteotrentino e la raccolta delle tabelle ARPAV: sta sul Cloudflare di Nicola, con il nome `ponte-stazioni`; questo è il testo pubblicato lì |
 | `prove/prova.mjs` | prove con soluzione nota: `node prove/prova.mjs` |
 | `.github/workflows/aggiorna.yml` | aggiornamento (un giro chiesto ogni 5 minuti) e pubblicazione; quali giri sono completi lo decide `preparazione/ritmo.mjs` |
 

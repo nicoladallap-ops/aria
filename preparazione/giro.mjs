@@ -5,7 +5,7 @@ import fs from 'fs';
 import zlib from 'zlib';
 import { Motore, ZONA, prepara, correzioni, campi, ventoA10, ventoFine, rms } from '../sito/js/motore.js';
 import { daMeteo4, daMeteotrentino, unisci, conPrima } from '../sito/js/stazioni.js';
-import { leggiReti } from '../sito/js/reti.js';
+import { leggiReti, RACCOLTA } from '../sito/js/reti.js';
 import { impara, giudica, conNumero, rapporti, barometri } from '../sito/js/qualita.js';
 import { nubi } from './nubi.mjs';
 import { aeroporti } from './aeroporti.mjs';
@@ -19,10 +19,12 @@ const TRENTINO = 'https://www.meteotrentino.it/wp-content/uploads/jsonfiles/mapp
 async function trentino() { for (let k = 0; k < 2; k++) try { const r = await fetch(TRENTINO, { signal: AbortSignal.timeout(30000), headers: { 'user-agent': 'aria-3d (github.com/nicoladallap-ops/aria, un giro ogni 5 minuti)' } }); if (!r.ok) throw new Error(r.status); return daMeteotrentino(await r.json(), ZONA).filter(s => T0 - s.t < 90 * 6e4); } catch (e) { console.log('Meteotrentino:', String(e.message || e)); } const v = ultime(); if (v.length) console.log('Meteotrentino: non risponde, restano le', v.length, 'letture del giro prima'); return v; }
 /** Se il sito non risponde, le letture del giro prima finché non sono troppo vecchie: senza, sessanta stazioni sparirebbero fino al giro dopo. */
 function ultime() { try { return JSON.parse(fs.readFileSync(D + 'trentino.json')).st.filter(s => T0 - s.t < 90 * 6e4); } catch (e) { return []; } }
-/** ARPAV e Alto Adige alla fonte, come fa la pagina: così le istantanee e i controlli degli errori usano le stesse letture. */
-const json = async u => { for (let k = 1; ; k++) try { const r = await fetch(u, { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'aria-3d (github.com/nicoladallap-ops/aria, un giro ogni quarto d\'ora)' } }); if (!r.ok) throw new Error(r.status); return await r.json(); } catch (e) { if (k > 1) throw e; } };
+/** ARPAV e Alto Adige alla fonte, come fa la pagina: così le istantanee e i controlli degli errori usano le stesse letture. La raccolta dell'ARPAV (ponte/ponte.js) risponde solo a chi viene dal sito. */
+const json = async u => { for (let k = 1; ; k++) try { const r = await fetch(u, { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'aria-3d (github.com/nicoladallap-ops/aria, un giro ogni quarto d\'ora)', ...(u === RACCOLTA && { origin: 'https://nicoladallap-ops.github.io' }) } }); if (!r.ok) throw new Error(r.status); return await r.json(); } catch (e) { if (k > 1) throw e; } };
+/** La raccolta legge le tabelle dell'ARPAV solo quando qualcuno la chiama, e ci mette un quarto di minuto: si aspetta che abbia finito. */
+const raccogli = async () => { for (let k = 0; k < 6 && (await json(RACCOLTA).catch(() => null))?.lavora; k++) await new Promise(poi => setTimeout(poi, 6000)); };
 let g = null; if (!LEGGERO) {
-  const [m4, mt, [arpav, bolzano]] = await Promise.all([leggi(), trentino(), leggiReti(json, ZONA)]), ore = new Map((m4 || []).map(s => [s.id, s.t])); g = m4 || []; if (mt.length) fs.writeFileSync(D + 'trentino.json', JSON.stringify({ t: T0, st: mt }));
+  await raccogli(); const [m4, mt, [arpav, bolzano]] = await Promise.all([leggi(), trentino(), leggiReti(json, ZONA)]), ore = new Map((m4 || []).map(s => [s.id, s.t])); g = m4 || []; if (mt.length) fs.writeFileSync(D + 'trentino.json', JSON.stringify({ t: T0, st: mt }));
   for (const [rete, l] of [['Meteotrentino', mt], ['ARPAV', arpav], ['Meteo Alto Adige', bolzano]]) { const piu = unisci(g, l, true); g.push(...piu); console.log(`${rete}: ${l.length} stazioni, ${piu.length} non erano in Meteo4, ${g.filter(s => s.rete === rete && ore.has(s.id) && s.t !== ore.get(s.id)).length} più fresche che in Meteo4`); }
   if (g.length < 41) { console.log('nessuna rete risponde'); g = null; }
 }

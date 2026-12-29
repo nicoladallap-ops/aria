@@ -1,7 +1,9 @@
 // Le reti ufficiali lette alla fonte. ARPAV e Meteo Alto Adige lasciano leggere i loro servizi anche a un'altra pagina, e lì le letture arrivano prima che in Meteo4.
+// Umidità e vento di tutte le stazioni insieme ARPAV li dà solo all'ora piena; ogni 10 minuti li dà una stazione alla volta: li raccoglie per tutti il ponte.
 // A parità di ora i valori sono gli stessi: il 28 dicembre 2026 la temperatura era uguale in 212 stazioni su 212 dell'ARPAV e in 90 su 90 dell'Alto Adige.
 // Meteotrentino invece il file con tutte le stazioni lo dà solo al suo sito: alla pagina lo passa il ponte (ponte/ponte.js), e una copia la fa GitHub (preparazione/giro.mjs).
-import { accentato, compatta } from './stazioni.js';
+import { accentato, compatta, rinnova } from './stazioni.js';
+export const RACCOLTA = 'https://ponte-stazioni.nicola-dallap.workers.dev/arpav';
 const ARPAV = 'https://api.arpa.veneto.it/REST/v1/', BOLZANO = 'https://geoservices.buergernetz.bz.it/services/meteo/v1/', oraria = c => `${ARPAV}meteo_meteogrammi?rete=MGRAMMI&coordcd=${c}&orario=0`;
 const num = v => { const x = parseFloat(v); return Number.isFinite(x) ? x : null; }, kmh = v => v == null ? null : +(v * 3.6).toFixed(1), ms = s => { const t = Date.parse(s); return Number.isFinite(t) ? t : null; };
 /** ARPAV scrive sempre l'ora solare, senza dirlo: 2026-12-28T23:30:00. */
@@ -32,13 +34,16 @@ export function daBolzano(sensori, stazioni, zona) {
   return out;
 }
 let posti = null;          // l'elenco delle stazioni dell'Alto Adige cambia pochissimo: si legge una volta sola
-/** Le due reti insieme: una lista di letture per ciascuna, vuota se non risponde. prendi(indirizzo) dà il JSON. */
-export function leggiReti(prendi, zona) {
-  const prova = async (nome, f) => { try { return await f(); } catch (e) { console.warn(nome, 'non risponde:', e.message || e); return []; } };
-  return Promise.all([
-    prova('ARPAV', async () => { const [T, UR, V, ultime] = await Promise.all([18, 19, 12].map(oraria).concat(`${ARPAV}meteo_ultime24ore`).map((u, i) => i ? prendi(u).catch(() => null) : prendi(u))); return daArpav(ultime, { T, UR, V }, zona); }),
+/** Le due reti insieme: una lista di letture per ciascuna, vuota se non risponde, e tra quanti secondi l'ARPAV avrà umidità e vento nuovi. prendi(indirizzo) dà il JSON. */
+export async function leggiReti(prendi, zona) {
+  let tra = null; const prova = async (nome, f) => { try { return await f(); } catch (e) { console.warn(nome, 'non risponde:', e.message || e); return []; } };
+  const reti = await Promise.all([
+    prova('ARPAV', async () => {
+      const [T, UR, V, ultime, r] = await Promise.all([18, 19, 12].map(oraria).concat(`${ARPAV}meteo_ultime24ore`, RACCOLTA).map((u, i) => i ? prendi(u).catch(() => null) : prendi(u))), l = daArpav(ultime, { T, UR, V }, zona), S = new Map(l.map(s => [s.id, s]));
+      for (const x of daRaccolta(r)) if (S.has(x.id)) rinnova(S.get(x.id), x); tra = r?.tra ?? null; return l;
+    }),
     prova('Alto Adige', async () => { const [s, p] = await Promise.all([prendi(`${BOLZANO}sensors`), posti ?? prendi(`${BOLZANO}stations`)]); posti = p; return daBolzano(s, p, zona); })
-  ]);
+  ]); return [...reti, tra];
 }
 /** ARPAV, una stazione sola: tutte le misure degli ultimi due giorni, ogni 10 minuti (la pioggia ogni 5). */
 export function unaArpav(j, id) {
@@ -46,13 +51,15 @@ export function unaArpav(j, id) {
   const fine = k => U[k] ? Math.max(...U[k].keys()) : null, s = vuota(id, '', 'ARPAV'), t = fine('T'), tU = fine('UR'), tW = fine('W'), tR = fine('mm'); if (t) { s.T = U.T.get(t); s.t = t; } if (tU) { s.UR = U.UR.get(tU); s.tU = tU; s.TU = U.T?.get(tU) ?? null; } if (tW) { s.W = kmh(U.W.get(tW)); s.tW = tW; s.gr = s.W ? U.gr?.get(tW) ?? null : null; }
   if (tR) { const zero = Math.floor((tR + 36e5 - 1) / 864e5) * 864e5 - 36e5, l = [...U.mm]; s.R = +l.filter(e => e[0] > zero).reduce((a, e) => a + e[1], 0).toFixed(1); s.tR = tR; s.P = +(l.filter(e => e[0] > tR - 15 * 6e4).reduce((a, e) => a + e[1], 0) * 4).toFixed(1); } return compatta(s);
 }
+/** ARPAV, tutte le stazioni ogni 10 minuti: le stesse tabelle, lette una per una dalla raccolta (ponte/ponte.js) che ne passa le ultime righe. La pioggia del giorno lì non c'è intera: resta quella dell'elenco. */
+export const daRaccolta = j => Object.entries(j?.st || {}).map(([cod, righe]) => { const s = unaArpav({ data: righe.map(([nome_sensore, dataora, valore]) => ({ nome_sensore, dataora, valore })) }, 'A' + cod); s.R = null; delete s.tR; return s; });
 /** Meteotrentino, una stazione sola: tutte le misure dell'ultima ora, dalla più recente. Le caselle vuote sono istanti in cui quel sensore non misura. */
 export function unaTrento(j, id) {
   const l = (j?.features || []).map(f => f.properties).map(p => ({ t: ms(String(p.datetime || '').replace(/([+-]\d\d)$/, '$1:00')), T: num(p['ta(°C)']), UR: num(p['umid(%)']), W: num(p['vvmed(m/s)']), G: num(p['vvmax(m/s)']), gr: num(p['dvmed(gN)']), mm: num(p['prec(mm)']), HS: num(p['hs(cm)']) })).filter(p => p.t).sort((a, b) => b.t - a.t);
   const primo = k => l.find(p => p[k] != null), s = vuota(id, '', 'Meteotrentino'), T = primo('T'), U = primo('UR'), W = primo('W'), pr = l.filter(p => p.mm != null).slice(0, 3); if (T) { s.T = T.T; s.t = T.t; } if (U) { s.UR = U.UR; s.tU = U.t; s.TU = U.T; } if (W) { s.W = kmh(W.W); s.G = kmh(W.G); s.gr = s.W ? W.gr : null; s.tW = W.t; }
   if (pr.length === 3) s.P = +(pr.reduce((a, p) => a + p.mm, 0) * 4).toFixed(1); s.HS = primo('HS')?.HS ?? null; return compatta(s);
 }
-/** L'ultima lettura di una stazione sola, chiesta alla sua rete quando se ne apre la scheda. Per ARPAV umidità e vento sono di pochi minuti fa invece che dell'ultima ora piena; per Meteotrentino, che rifà il file ogni quarto d'ora con le letture di ogni mezz'ora, sono quelle di ogni quarto d'ora. L'Alto Adige dà già tutto insieme. */
+/** L'ultima lettura di una stazione sola, chiesta alla sua rete quando se ne apre la scheda. Per Meteotrentino, che rifà il file ogni quarto d'ora con le letture di ogni mezz'ora, sono quelle di ogni quarto d'ora, e il vento ogni 10 minuti. Per ARPAV serve quando la raccolta non risponde. L'Alto Adige dà già tutto insieme. */
 export async function ultimaDi({ cod, seq }, prendi) {
   if (/^A\d/.test(cod) && seq) return unaArpav(await prendi(`${ARPAV}meteo_meteogrammi_tabella?codseqst=${seq}`), cod);
   return /^T\d/.test(cod) ? unaTrento(await prendi(`https://dati.meteotrentino.it/service.asmx/datiRealtimeUnaStazione?stazione=${cod}&h=1`), cod) : null;
