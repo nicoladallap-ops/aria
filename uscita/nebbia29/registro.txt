@@ -1,0 +1,5 @@
+dati del sito 64 23951 kB
+stazioni ARPAV 235
+tabelle 235 con visibilita' 12 con radiazione 131 altri sensori ['Altezza neve', 'Livello idrometrico 1', 'Livello idrometrico a pressione', 'Livello idrometrico a valle', 'Portata', 'Temperatura suolo a -10cm', 'Temperatura suolo a -20cm', 'Temperatura suolo a -30cm', 'Temperatura suolo a 0cm']
+metar 8577
+foto 154
