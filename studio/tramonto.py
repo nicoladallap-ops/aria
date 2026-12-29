@@ -1,31 +1,19 @@
-"""Nebbia al tramonto, 29 dicembre 2026: la cartella dati del sito, le immagini dalle 13:20 UTC a adesso con tutti e due i falsi colori (luce e buio), i bollettini degli aeroporti."""
-import json, os, sys, time, urllib.request
+"""Quanto vale di suo, di notte e senza nubi, il segnale delle gocce (10,5 - 3,8 micron) in ogni casella: sabbia, ghiaia, città e boschi non sono uguali.
+Due immagini a notte dal 1 ottobre al 21 dicembre 2026, solo la zona della mappa: verde e rosso di «Fog» e infrarosso, in un file solo."""
+import sys, time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-O = Path("uscita/garda2"); O.mkdir(parents=True, exist_ok=True); UA = {"User-Agent": "aria-3d (studio, github.com/nicoladallap-ops/aria)"}; adesso = datetime.now(timezone.utc)
-def g(u, prove=3, t=60):
-    for k in range(prove):
-        try: return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t).read()
-        except Exception as e: err = e; time.sleep(4)
-    print("no", u[-90:], err, flush=True); return None
-s = "https://nicoladallap-ops.github.io/aria/dati/"; ix = json.loads(g(s + "indice.json")); D = O / "dati"; D.mkdir(exist_ok=True); (D / "indice.json").write_text(json.dumps(ix))
-def salva(p):
-    b = g(s + p)
-    if b: (D / p).parent.mkdir(parents=True, exist_ok=True); (D / p).write_bytes(b)
-    return len(b or b"")
-vic = [k for k in ix["sfondi"] if -4.5 * 3600 < (datetime.strptime(k, "%Y%m%d%H").replace(tzinfo=timezone.utc) - adesso).total_seconds() < 5 * 3600]
-print("dati del sito", sum(map(salva, [ix["quote"]] + [f"sfondo/{k}.bin" for k in vic] + [f"nubi/{k}.bin" for k in ix["nubi"]["tempi"]] + [f"stazioni/{k}.json" for k in ix["istantanee"][-9:]] + ["qualita.json", "trentino.json"])) // 1000, "kB", flush=True)
-for nome, u in (("metar", "https://aviationweather.gov/api/data/metar?bbox=44.0,9.0,47.2,13.8&format=json&hours=8"), ("raccolta", "https://ponte-stazioni.nicola-dallap.workers.dev/arpav")):
-    b = g(u, prove=2)
-    if b: (O / f"{nome}.json").write_bytes(b)
-    print(nome, len(b or b""), flush=True)
-sys.path.insert(0, "preparazione"); import satellite as sat
-(O / "foto").mkdir(exist_ok=True); t = datetime(2026, 12, 29, 20, 50, tzinfo=timezone.utc); n = 0
-while t <= adesso - timedelta(minutes=21):
-    f = {}
-    for k in "IGN":
-        try: f[k] = sat.chiedi(sat.STRATI[k], t)
-        except Exception as e: print("foto", t, k, str(e)[:80], flush=True)
-    if "I" in f: sat.scrivi(O / "foto" / (t.strftime("%Y%m%d%H%M") + ".bin"), t, f); n += 1; print(t, "".join(f), flush=True)
-    t += timedelta(minutes=10)
-print("foto", n, flush=True)
+import numpy as np
+O = Path("uscita/fondo"); O.mkdir(parents=True, exist_ok=True); sys.path.insert(0, "preparazione"); import satellite as sat
+Y0, Y1 = round((44.7 - sat.LAT0) / sat.DLAT), round((47.1 - sat.LAT0) / sat.DLAT); X0, X1 = round((10.2 - sat.LON0) / sat.DLON), round((13.2 - sat.LON0) / sat.DLON)
+tempi, verde, rosso, ir = [], [], [], []; t = datetime(2026, 10, 1, 0, 30, tzinfo=timezone.utc); inizio = time.time()
+while t < datetime(2026, 12, 22, tzinfo=timezone.utc) and time.time() - inizio < 40 * 60:
+    for ore in (0, 3):
+        u = t + timedelta(hours=ore)
+        try: n, i = sat.chiedi(sat.STRATI["N"], u), sat.chiedi(sat.STRATI["I"], u)
+        except Exception as e: print("no", u, str(e)[:80], flush=True); continue
+        tempi.append(u.strftime("%Y%m%d%H%M")); verde.append(n[Y0:Y1, X0:X1, 1]); rosso.append(n[Y0:Y1, X0:X1, 0]); ir.append(i[Y0:Y1, X0:X1, 0])
+    t += timedelta(days=1)
+    if len(tempi) % 20 == 0: print(tempi[-1], len(tempi), round(time.time() - inizio), "s", flush=True)
+np.savez_compressed(O / "notti.npz", tempi=np.array(tempi), verde=np.array(verde), rosso=np.array(rosso), ir=np.array(ir), lat0=sat.LAT0 + Y0 * sat.DLAT, lon0=sat.LON0 + X0 * sat.DLON, dlat=sat.DLAT, dlon=sat.DLON)
+print("fatto", len(tempi), flush=True)
