@@ -12,7 +12,7 @@ import { fondo } from './dinamica.js';
 import { colonna } from './sfondo.js';
 import { mappe, inUnPunto, inversione } from './temporali.js';
 import { alMare } from './pressione.js';
-import { cielo, velatura, inUnPunto as cieloQui } from './nubi.js';
+import { cielo, posa, velatura, inUnPunto as cieloQui } from './nubi.js';
 import { leggiImmagine, applica, elabora, campoQuota, quotaDiPartenza, quotaAttorno, impacca } from './satellite.js';
 import { scaricaFoto, guarda, luogo, DIECI } from './foto.js';
 import { prove, conTerra, piuAvanti } from './terra.js';
@@ -69,7 +69,7 @@ function leggiNuove(ms) { leggo ??= piuNuove().catch(e => { console.warn('satell
 /** Le nubi viste dal satellite entrano nello sfondo S che vale all'ora t: per adesso e per dopo si porta avanti l'ultima immagine, per le ore passate si prende la più vicina. Senza immagini restano quelle del modello. Poi quello che si misura da terra (terra.js): g sono le letture delle stazioni a quell'ora, null per le ore dopo. */
 async function conNubi(S, t, g = null) {
   const l = salvato ? salvato.nubi?.map(x => x.k) : indice?.nubi?.tempi; if (!S) return S; let k = null; for (const x of l || []) if (k == null || Math.abs(daChiave(x) - t) < Math.abs(daChiave(k) - t)) k = x; const nuova = !salvato && fresca && (k == null || Math.abs(fresca.t - t) < Math.abs(daChiave(k) - t)), eta = nuova ? (t - fresca.t) / 36e5 : k ? (t - daChiave(k)) / 36e5 : 99; if (eta > 12 || eta < -.5) return S;
-  try { const P = nuova ? fresca : await elaborata(k); if (!P) return S; const X = applica(S, P, t); return g ? conTerra(X, prove(g, scali(t), t, M.esclusi)) : piuAvanti(X, E0?.S, (t - E0?.t) / 36e5); } catch (e) { console.warn('satellite:', e.message); return S; }
+  try { const P = nuova ? fresca : await elaborata(k); if (!P) return S; const X = posa(applica(S, P, t)); return g ? conTerra(X, prove(g, scali(t), t, M.esclusi)) : piuAvanti(X, E0?.S, (t - E0?.t) / 36e5); } catch (e) { console.warn('satellite:', e.message); return S; }
 }
 const vento = A => ({ G: { nx: A.G.nx, ny: A.G.ny, nz: A.G.nz, lon0: A.G.lon0, lat0: A.G.lat0, dlon: A.G.dlon, dlat: A.G.dlat, zc: A.G.zc.slice(), vol: A.G.vol.slice(), k0: A.G.k0.slice() }, u: A.u.slice(), v: A.v.slice(), w: A.w.slice() });
 function mandaCampi(quale, A, altro = {}) { const tr = trame(A), v = vento(A); manda({ tipo: 'campi', quale, trame: tr, vento: v, scala, ...altro }, [tr.a.buffer, tr.b.buffer, v.u.buffer, v.v.buffer, v.w.buffer, v.G.vol.buffer, v.G.k0.buffer, v.G.zc.buffer]); }
@@ -88,7 +88,7 @@ function pelleModello(S) { const n = S.g.nx * S.g.ny, d = new Uint16Array(n * 4)
 /** A che quota viaggiano le nubi alte, misurato nell'ultima ora: quota, cima, vento e, per confronto, la quota che darebbe la sola temperatura. null se non ce ne sono o se il moto non si legge. */
 function moto(p) {
   const l = salvato ? null : indice?.nubi?.riquadri; if (!l?.length || !E?.S.sat || E.t - l[l.length - 1][0] > 2 * 36e5) return null; let s = null; const v = p ? l.map(q => [q, Math.hypot((q[1] - p.lat) * 111.2, (q[2] - p.lon) * 77.4)]).filter(x => x[1] < 70).sort((a, b) => a[1] - b[1]).slice(0, 4).map(x => x[0]) : l; if (!v.length) return null;
-  const med = i => { const a = v.map(q => q[i]).sort((x, y) => x - y); return a[a.length >> 1]; }; s = { z: med(3), da: med(4), a: med(5), u: med(6), v: med(7), temp: med(8), T: med(9), n: v.length }; const c = colonna(E.S, med(1), med(2)); s.cima = velatura(c.z, c.p, c.T, c.z.length, s.z)[1]; return s;
+  const med = i => { const a = v.map(q => q[i]).sort((x, y) => x - y); return a[a.length >> 1]; }; s = { z: med(3), da: med(4), a: med(5), u: med(6), v: med(7), temp: med(8), T: med(9), n: v.length }; const c = colonna(E.S, med(1), med(2)); s.cima = c.veloA > 0 ? c.veloA : velatura(c.z, c.p, c.T, c.z.length, s.z)[1]; return s;
 }
 /** La temperatura com'è stata letta: per la mappa quella vecchia di mezz'ora si porta a adesso, sull'icona va la misura. */
 const misurata = s => s.T == null ? null : s.mis ?? s.T;

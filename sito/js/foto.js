@@ -14,6 +14,9 @@ export const DIECI = 6e5;
 export const indirizzo = (strato, t, g = RETE) => VISTA + new URLSearchParams({ service: 'WMS', version: '1.1.1', request: 'GetMap', layers: strato, styles: '', srs: 'EPSG:4326', bbox: [g.lon0 - g.dlon / 2, g.lat0 - g.dlat / 2, g.lon0 + (g.W - .5) * g.dlon, g.lat0 + (g.H - .5) * g.dlat].map(x => x.toFixed(4)).join(','), width: g.W, height: g.H, format: 'image/png', transparent: 'true', time: new Date(t).toISOString().slice(0, 16) + ':00Z' });
 /** Sole, in gradi, all'ora dell'immagine: fino a qui si guarda quella al buio, sopra quella con la luce. La nebbia del 25 dicembre 2026 nella prima è netta fino a 4,3 gradi e sparisce a 6,9; nella seconda è già tre volte più chiara dei campi a 5,6. */
 export const PASSAGGIO = 5.2;
+/** Un suolo di pianura a 0,6 micron vale da 20 a 50, e 98 volte su 100 meno di 65 (1561 cieli sereni agli aeroporti, da febbraio ad agosto 2026); la nebbia sottile, verso sera, scende fino a 75. In mezzo non si può dire: vale quello che si era visto prima. Dal 22 al 29 dicembre 2026, dove da qui in giù si diceva suolo c'era nebbia 3 volte su 100, tra 65 e 90 una su quattro.
+    Al buio: finché il sole è sopra 1 grado la sua luce copre il segnale delle gocce a 3,8 micron, e un sereno non vale. */
+const CHIARO = 65, BUIO = 1;
 /** Con il sole basso EUMETSAT scurisce «Cloud Type» poco per volta: qui si torna alla luce piena. */
 export const luce = s => fra((s - 3.4) / 6.2, .25, 1);
 /** Gradi °C dal grigio dell'infrarosso. */
@@ -49,13 +52,13 @@ export function decidi(v, r, vis, nir, n12, n38, s, tg, td, t3, t5, hs) {
     // 1,38 micron: il vapore nasconde suolo e nubi basse, restano i cirri (e la neve in alta quota, dove di vapore ce n'è poco). 0,6: tutto quello che è chiaro. 1,6: le gocce riflettono quanto a 0,6, il ghiaccio e la neve molto meno
     const q = vis / Math.max(1, nir), neve = q > 1.3 && vis > 110, alto = t < t5 ? 16 : r > (neve ? 90 + 70 * fra((hs - 1200) / 1500, 0, 1) : 78) && (freddo > 2 || r > 130) ? 8 : 0;
     if (alto) { const e = s > 6.5 ? sottoIlVelo(vis, v) : 0; return alto + (vis < 66 && nir < 112 && freddo < 8 ? 0 : e > SICURO && (hs < 900 || nir > 125) ? 4 : e < -SICURO ? 5 : 3); }          // sui monti la neve è chiara come una nube, ma a 1,6 micron è scura
-    if (nir > 108 && vis > 78 && q > .62 && q < 1.35) return t > t3 ? 1 : 2; if (t < t3 && freddo > 9 && !(neve && freddo < 14)) return 19; return neve || vis < 90 ? 0 : 3;
+    if (nir > 108 && vis > 78 && q > .62 && q < 1.35) return t > t3 ? 1 : 2; if (t < t3 && freddo > 9 && !(neve && freddo < 14)) return 19; return neve || vis < (hs < 900 ? CHIARO : 90) ? 0 : 3;
   }
   if (t < t5) return 19; if (n12 == null) return 3;
   // 12,3 meno 10,5 micron: molto negativo sotto i cirri sottili, ma anche con tanto vapore: la soglia scende con la rugiada, e nelle notti afose resta solo la temperatura. Il vapore fa anche sembrare il suolo più freddo
   // 10,5 meno 3,8: alto dove ci sono gocce; con temperature molto basse è solo rumore
   // La neve sui monti, di notte, è più fredda dell'aria di 5-10 °C e a 3,8 micron somiglia alle gocce: lì ci vuole un segnale più netto (le notti serene del 22 e 23 dicembre 2026 sopra i 2000 m vedeva nubi medie una volta su dieci)
-  const m = fra((hs - 900) / 900, 0, 1), netto = freddo - .25 * Math.max(0, td - 4); if (n12 < 82 - 8 * Math.max(0, td - 6) && netto > 4) return 8 + (n38 > 110 + 30 * m && t > t3 ? 1 : 3); if (n38 > 100 + 40 * m) return t > t3 ? 1 : 2; if (t < t3 - 4 * m && freddo > 9 + 3 * m) return 19; return n38 < 60 && netto < 6 || n38 < 40 && netto < 9 ? 0 : 3;
+  const m = fra((hs - 900) / 900, 0, 1), netto = freddo - .25 * Math.max(0, td - 4); if (n12 < 82 - 8 * Math.max(0, td - 6) && netto > 4) return 8 + (n38 > 110 + 30 * m && t > t3 ? 1 : 3); if (n38 > 100 + 40 * m) return t > t3 ? 1 : 2; if (t < t3 - 4 * m && freddo > 9 + 3 * m) return 19; return s <= BUIO && (n38 < 60 && netto < 6 || n38 < 40 && netto < 9) ? 0 : 3;
 }
 /** Con un'inversione forte a 3000 m può essere più mite che nella nebbia, e la sola temperatura la farebbe sembrare una nube media: il 26 dicembre 2026, con +1 °C a 3000 m e nebbia a -0,2, tutta la pianura risultava coperta a 3100 m.
     Ritorna sotto quale temperatura t una nube di gocce è media: a 3000 m, o più in basso se la nube può essere quella fredda vicino al suolo e tra 2500 e 5000 m l'aria del modello è asciutta. Una nebbia al satellite sembra fino a 4 °C più fredda dell'aria. k: colonna dello sfondo S. */

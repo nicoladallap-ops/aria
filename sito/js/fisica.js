@@ -1,6 +1,9 @@
 // Fisica dell'aria: poche formule, tutte in unità leggibili (°C, hPa, g/kg, m, m/s).
 export const G = 9.80665, RD = 287.05, CP = 1004.7, LV = 2.5e6, K = RD / CP;
 export const saturo = t => 6.112 * Math.exp(17.67 * t / (t + 243.5));                                  // hPa
+export const gelo = t => 6.112 * Math.exp(22.46 * t / (t + 272.62));                                 // hPa, sopra il ghiaccio
+/** Umidità rispetto al ghiaccio (%), da quella rispetto all'acqua. Conta con il freddo: a −27 °C un'aria al 77 % è già satura per una nube di ghiaccio. Sopra −10 °C null. */
+export const sulGhiaccio = (t, ur) => t > -10 ? null : Math.min(100, ur * saturo(t) / gelo(t));
 export const vapore = (t, ur, p) => { const e = Math.min(ur, 100) / 100 * saturo(t); return 622 * e / (p - 0.378 * e); };   // g/kg
 export const umidita = (t, q, p) => 100 * q * p / (622 + 0.378 * q) / saturo(t);                       // %
 export const rugiada = (q, p) => { const l = Math.log(Math.max(1e-4, q) * p / (622 + 0.378 * q) / 6.112); return 243.5 * l / (17.67 - l); };
