@@ -33,13 +33,13 @@ async function leggiQuote() { if (quote === indice.quote) return; await M.quote(
 /** Le stazioni di Meteotrentino, dal loro file: lo passa il ponte (ponte/ponte.js), perché il loro sito non lo lascia leggere a un'altra pagina. Se il ponte non risponde c'è la copia che GitHub rifà a ogni giro. */
 async function trentine() { const buone = daMeteotrentino(await json(PONTE, 8000).catch(() => null), ZONA); if (buone.length > 40) return buone; try { return (await json(new URL(`trentino.json?${Math.floor(Date.now() / 6e4)}`, DATI), 15000)).st; } catch (e) { return []; } }
 /** Stazioni in diretta: Meteo4 per tutte, e per quelle ufficiali anche la loro rete, che arriva prima. Basta che risponda qualcuno; se non risponde nessuno, l'ultima lettura salvata su GitHub.
-    La raccolta dell'ARPAV dice tra quanto avrà letture nuove: la pagina torna a leggere allora. Se sta ancora lavorando si torna dopo 20 secondi, non più di tre volte di fila, e a Meteo4 non si chiede di nuovo. */
+    Se la raccolta dell'ARPAV sta ancora lavorando la pagina torna a leggere dopo 20 secondi, non più di tre volte di fila; a Meteo4 intanto non si chiede di nuovo. */
 let ultime = null, quattro = { t: 0, j: null }, subito = 0; const meteo4 = async () => { if (Math.abs(adesso() - quattro.t) > 4 * 6e4) { const j = await json(DIRETTA, 25000); quattro = { t: adesso(), j }; } return daMeteo4(quattro.j, ZONA); }; const copia = async (k, ms = 15000) => (await scarica(new URL(`stazioni/${k}.json`, DATI), ms, 'default', 1)).json(), json = async (u, ms) => (await scarica(u, ms, 'no-store', 1)).json();
 const singole = new Map();          // le letture chieste dalla pagina per una stazione sola, quando se ne apre la scheda
 async function stazioni() {
   const prima = ultime ?? copia(indice.istantanee.at(-1)).then(o => o.st).catch(() => null);
-  const [g, mt, [arpav, bolzano, tra]] = await Promise.all([meteo4().catch(() => []), trentine(), leggiReti(u => json(u, 8000), ZONA)]); for (const l of [mt, arpav, bolzano]) g.push(...unisci(g, l, true));
-  subito = tra != null && tra < 60 ? subito + 1 : 0; if (tra != null && subito < 4) manda({ tipo: 'torna', tra });
+  const [g, mt, [arpav, bolzano, lavora]] = await Promise.all([meteo4().catch(() => []), trentine(), leggiReti(u => json(u, 8000), ZONA)]); for (const l of [mt, arpav, bolzano]) g.push(...unisci(g, l, true));
+  subito = lavora ? subito + 1 : 0; if (lavora && subito < 4) manda({ tipo: 'torna' });
   for (const s of g) { const x = singole.get(s.id); if (x && adesso() - x.t < 36e5) rinnova(s, x); }
   if (g.length > 40) { ultime = conPrima(g, await prima, adesso()); dirette = [...dirette.slice(-15), { t: adesso(), st: ultime }]; return { g: ultime, t: adesso(), viva: true }; }
   const k = indice.istantanee.at(-1); if (!k) throw new Error('nessuna stazione'); const o = await (await scarica(new URL(`stazioni/${k}.json`, DATI))).json(); return { g: o.st, t: o.t, viva: false };

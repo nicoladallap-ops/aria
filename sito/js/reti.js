@@ -4,6 +4,8 @@
 // Meteotrentino invece il file con tutte le stazioni lo dà solo al suo sito: alla pagina lo passa il ponte (ponte/ponte.js), e una copia la fa GitHub (preparazione/giro.mjs).
 import { accentato, compatta, rinnova } from './stazioni.js';
 export const RACCOLTA = 'https://ponte-stazioni.nicola-dallap.workers.dev/arpav';
+/** Le reti danno letture nuove sempre agli stessi minuti di ogni decina: al 2 l'Alto Adige e Meteotrentino, al 5 umidità e vento dell'ARPAV, al 6 e mezzo le sue temperature. La pagina legge quando si apre e poi subito dopo ogni volta: qui il primo di questi momenti dopo t. */
+const PRONTE = [140, 400]; export const prossimaLettura = t => { const s = t / 1e3 % 600; return t + ((PRONTE.find(p => p > s) ?? 600 + PRONTE[0]) - s) * 1e3; };
 const ARPAV = 'https://api.arpa.veneto.it/REST/v1/', BOLZANO = 'https://geoservices.buergernetz.bz.it/services/meteo/v1/', oraria = c => `${ARPAV}meteo_meteogrammi?rete=MGRAMMI&coordcd=${c}&orario=0`;
 const num = v => { const x = parseFloat(v); return Number.isFinite(x) ? x : null; }, kmh = v => v == null ? null : +(v * 3.6).toFixed(1), ms = s => { const t = Date.parse(s); return Number.isFinite(t) ? t : null; };
 /** ARPAV scrive sempre l'ora solare, senza dirlo: 2026-12-28T23:30:00. */
@@ -34,16 +36,16 @@ export function daBolzano(sensori, stazioni, zona) {
   return out;
 }
 let posti = null;          // l'elenco delle stazioni dell'Alto Adige cambia pochissimo: si legge una volta sola
-/** Le due reti insieme: una lista di letture per ciascuna, vuota se non risponde, e tra quanti secondi l'ARPAV avrà umidità e vento nuovi. prendi(indirizzo) dà il JSON. */
+/** Le due reti insieme: una lista di letture per ciascuna, vuota se non risponde, e se la raccolta sta ancora leggendo le tabelle dell'ARPAV. prendi(indirizzo) dà il JSON. */
 export async function leggiReti(prendi, zona) {
-  let tra = null; const prova = async (nome, f) => { try { return await f(); } catch (e) { console.warn(nome, 'non risponde:', e.message || e); return []; } };
+  let lavora = false; const prova = async (nome, f) => { try { return await f(); } catch (e) { console.warn(nome, 'non risponde:', e.message || e); return []; } };
   const reti = await Promise.all([
     prova('ARPAV', async () => {
       const [T, UR, V, ultime, r] = await Promise.all([18, 19, 12].map(oraria).concat(`${ARPAV}meteo_ultime24ore`, RACCOLTA).map((u, i) => i ? prendi(u).catch(() => null) : prendi(u))), l = daArpav(ultime, { T, UR, V }, zona), S = new Map(l.map(s => [s.id, s]));
-      for (const x of daRaccolta(r)) if (S.has(x.id)) rinnova(S.get(x.id), x); tra = r?.tra ?? null; return l;
+      for (const x of daRaccolta(r)) if (S.has(x.id)) rinnova(S.get(x.id), x); lavora = !!r?.lavora; return l;
     }),
     prova('Alto Adige', async () => { const [s, p] = await Promise.all([prendi(`${BOLZANO}sensors`), posti ?? prendi(`${BOLZANO}stations`)]); posti = p; return daBolzano(s, p, zona); })
-  ]); return [...reti, tra];
+  ]); return [...reti, lavora];
 }
 /** ARPAV, una stazione sola: tutte le misure degli ultimi due giorni, ogni 10 minuti (la pioggia ogni 5). */
 export function unaArpav(j, id) {

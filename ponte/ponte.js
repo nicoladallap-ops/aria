@@ -1,6 +1,6 @@
 // Il ponte: un piccolo programma sul Cloudflare di Nicola, https://ponte-stazioni.nicola-dallap.workers.dev
 // Dà alla pagina «Nowcasting meteo4», e solo a lei, le letture che da sola non potrebbe avere, o avrebbe tardi (dati CC BY 4.0):
-//   /trentino  il file di Meteotrentino con le ultime letture di tutte le sue stazioni, che il loro sito non lascia leggere a un'altra pagina. Al massimo una volta ogni due minuti.
+//   /trentino  il file di Meteotrentino con le ultime letture di tutte le sue stazioni, che il loro sito non lascia leggere a un'altra pagina. Al massimo una volta ogni due minuti, più una appena lo rifà (minuti 2, 17, 32 e 47).
 //   /arpav     vento e umidità dell'ARPAV. Di tutte le stazioni insieme l'ARPAV li dà solo all'ora piena; ogni 10 minuti li dà una stazione alla volta, in una tabella di due giorni.
 //              La raccolta legge quelle tabelle una volta per tutti, appena l'ARPAV le ha rifatte e solo mentre qualcuno guarda la pagina, e ne tiene le ultime righe.
 // Legge soltanto da lì: non prende indirizzi da fuori e non registra chi lo usa.
@@ -16,9 +16,10 @@ export default {
     if (richiesta.headers.get('origin') !== SITO) return dai('solo per il sito Nowcasting meteo4', 403);
     try {
       if (via === '/arpav') return dai(await env.RACCOLTA.getByName('arpav', { locationHint: 'weur' }).leggi(), 200, { ...TESTO, 'cache-control': 'no-store' });
-      const r = await fetch(TRENTINO, { cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 120, '300-599': 0 } }, headers: CHI, signal: AbortSignal.timeout(12000) });
+      const manca = (1025 - Date.now() / 1000 % 900) % 900;          // secondi al prossimo file: la copia che si tiene non dura oltre
+      const r = await fetch(TRENTINO, { cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': Math.ceil(Math.min(120, manca)), '300-599': 0 } }, headers: CHI, signal: AbortSignal.timeout(12000) });
       if (!r.ok) { await r.body?.cancel(); return dai(`Meteotrentino risponde ${r.status}`, 502); }
-      return dai(r.body, 200, { ...TESTO, 'cache-control': 'public, max-age=60', 'x-file-del': r.headers.get('last-modified') || '', 'access-control-expose-headers': 'x-file-del' });
+      return dai(r.body, 200, { ...TESTO, 'cache-control': 'no-store', 'x-file-del': r.headers.get('last-modified') || '', 'access-control-expose-headers': 'x-file-del' });
     } catch (e) { console.log(via, e.name, e.message); return dai(`non risponde: ${e.name}`, 504); }
   }
 };
@@ -41,12 +42,12 @@ async function elenco() {
 const LOTTO = 44, INSIEME = 6;          // il piano gratuito permette 50 richieste per ogni sveglia, sei alla volta
 /** La raccolta lavora a sveglie: ognuna legge un lotto di stazioni e punta la prossima. Finito il giro si riparte dopo il prossimo aggiornamento dell'ARPAV, se negli ultimi 12 minuti qualcuno ha chiesto; se no si dorme. */
 export class Raccolta extends DurableObject {
-  /** Le ultime righe di ogni stazione, e com'è andato l'ultimo giro. tra: i secondi dopo i quali ci sarà qualcosa di nuovo. */
+  /** Le ultime righe di ogni stazione, e com'è andato l'ultimo giro. lavora: ne sta facendo un altro, conviene tornare tra poco. */
   async leggi() {
     const S = this.ctx.storage, ora = Date.now(), c = await S.get(['st', 'fatto', 'dopo', 'visto', 'giro']), dopo = c.get('dopo') ?? 0, lavora = c.has('giro') || ora >= dopo;
     if (ora - (c.get('visto') ?? 0) > M) await S.put('visto', ora);
     if (!this.desta && await S.getAlarm() == null) await S.setAlarm(lavora ? ora : dopo);
-    return JSON.stringify({ fatto: c.get('fatto') ?? null, lavora, tra: lavora ? 20 : Math.ceil((dopo - ora) / 1000) + 25, st: c.get('st') ?? {} });
+    return JSON.stringify({ fatto: c.get('fatto') ?? null, lavora, st: c.get('st') ?? {} });
   }
   async alarm() {
     const S = this.ctx.storage; this.desta = true;
