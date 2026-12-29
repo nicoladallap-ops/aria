@@ -34,7 +34,7 @@ def una(corsa, passo, f):
         c = [r[(p, k, liv[k])] for k in alti]
         if any(x is None for x in c): raise FileNotFoundError(p)
         c = np.array(c); c = c - 273.15 if p == "T" else 1000 * c if p == "QV" else c; q = np.clip(np.round(c * s), -32000, 32000).astype("int16"); out[p] = np.diff(q, axis=-1, prepend=np.int16(0))
-    out["CLC"] = np.array([np.clip(np.nan_to_num(nubi[k]), 0, 100) for k in alti]).astype("uint8"); np.savez_compressed(f, **out)
+    out["CLC"] = np.array([np.clip(np.nan_to_num(nubi.get(k, np.zeros((S.G["ny"], S.G["nx"])))), 0, 100) for k in alti]).astype("uint8"); np.savez_compressed(f, **out)
 note = set(corse); t0 = time.time(); fatti = 0; V0 = datetime(2026, 12, 28, 21, tzinfo=timezone.utc)
 for v in (V0 + timedelta(hours=h) for h in range(0, 17)):
     if v > adesso + timedelta(hours=1): break
@@ -46,39 +46,15 @@ for v in (V0 + timedelta(hours=h) for h in range(0, 17)):
         except Exception as e: print("manca", v, L, type(e).__name__, str(e)[:80])
 print("ore di modello", fatti, f"in {time.time() - t0:.0f} s", flush=True)
 
-# ---- satellite: le immagini della pagina che mancavano, e il vapore
-cap = (g("https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetCapabilities", t=120) or b"").decode("utf8", "replace"); nomi = sorted(set(re.findall(r"<Name>((?:mtg|msg)[^<]+)</Name>", cap))); print("strati", len(nomi), [n for n in nomi if re.search(r"wv|water|vap|amv|airmass|cth|ctt|cloud", n, re.I)][:80], flush=True)
-(O / "foto").mkdir(exist_ok=True); t = datetime(2026, 12, 29, 9, 40, tzinfo=timezone.utc); n = 0
-while t <= adesso - timedelta(minutes=22):
-    try: sat.scrivi(O / "foto" / (t.strftime("%Y%m%d%H%M") + ".bin"), t, {k: sat.chiedi(sat.STRATI[k], t) for k in sat.quali(t)}); n += 1
-    except Exception as e: print("foto", t, str(e)[:80])
-    t += timedelta(minutes=10)
-print("foto", n, flush=True)
-vap = [x for x in nomi if re.fullmatch(r"(mtg_fd|msg_fes|msg_rss):(wv.*|.*wv\d+.*)", x)]; print("vapore", vap)
-for lay in vap[:5]:
-    d = O / "vapore" / lay.replace(":", "_"); d.mkdir(parents=True, exist_ok=True); t = datetime(2026, 12, 28, 21, 0, tzinfo=timezone.utc); n = 0; err = 0
-    while t <= adesso - timedelta(minutes=30) and err < 5:
-        try: a = sat.chiedi(lay, t); np.savez_compressed(d / (t.strftime("%Y%m%d%H%M") + ".npz"), a=a[:, :, :3] if (a[:, :, 0] != a[:, :, 1]).any() else a[:, :, 0]); n += 1
-        except Exception as e: err += 1; print(lay, t, str(e)[:80])
-        t += timedelta(minutes=60)
-    print(lay, n, flush=True)
-
-# ---- palloni
-for st, nome in ((16045, "Rivolto"), (11120, "Innsbruck"), (16064, "Novara"), (10868, "Monaco"), (16144, "S.Pietro Capofiume")):
-    for q in ("2026-12-28 12:00:00", "2026-12-29 00:00:00", "2026-12-29 12:00:00"):
-        b = g("https://weather.uwyo.edu/wsgi/sounding?" + urllib.parse.urlencode(dict(datetime=q, id=st, src="UNKNOWN", type="TEXT:LIST")), prove=2, t=90); p = re.findall(r"<PRE>(.*?)</PRE>", (b or b"").decode("utf8", "replace"), re.S | re.I)
-        if p: (O / f"pallone_{nome}_{q[:13].replace(' ', '_')}.txt").write_text(p[0])
-        print("pallone", nome, q, len(p[0]) if p else None, flush=True); time.sleep(1.5)
-
-# ---- che cosa tiene Open-Meteo delle corse passate
-for pre in ("data_spatial/", "data_spatial/dwd_icon_d2/", "data_spatial/dwd_icon_d2/2026/12/", "data_run/", "data_spatial/dwd_icon_d2_ruc/"):
-    b = g("https://openmeteo.s3.amazonaws.com/?list-type=2&delimiter=/&max-keys=300&prefix=" + pre) or b""; print(pre, re.findall(r"<Prefix>([^<]+)</Prefix>", b.decode("utf8", "replace"))[:70], re.findall(r"<Key>([^<]+)</Key>", b.decode("utf8", "replace"))[:10], flush=True)
-
-# ---- la cartella dati del sito
-s = "https://nicoladallap-ops.github.io/aria/dati/"; ix = json.loads(g(s + "indice.json")); D = O / "dati"; D.mkdir(exist_ok=True); (D / "indice.json").write_text(json.dumps(ix))
-def salva(p):
-    b = g(s + p)
-    if b: (D / p).parent.mkdir(parents=True, exist_ok=True); (D / p).write_bytes(b)
-    return len(b or b"")
-print("dati del sito", sum(map(salva, [ix["quote"]] + [f"sfondo/{k}.bin" for k in ix["sfondi"]] + [f"nubi/{k}.bin" for k in ix["nubi"]["tempi"]] + [f"stazioni/{k}.json" for k in ix["istantanee"]] + ["qualita.json", "trentino.json"])) // 1000, "kB")
+# ---- che cosa tiene Open-Meteo delle corse passate, sui livelli del modello
+def elenco(pre, n=1000):
+    b = (g(f"https://openmeteo.s3.amazonaws.com/?list-type=2&delimiter=/&max-keys={n}&prefix=" + pre) or b"").decode("utf8", "replace"); return re.findall(r"<Prefix>([^<]+)</Prefix>", b)[1:], re.findall(r"<Key>([^<]+)</Key>", b)
+for m in ("dwd_icon_d2_ruc_native_model_level", "dwd_icon_d2_native_model_level", "dwd_icon_d2_ruc_native", "italia_meteo_arpae_icon_2i", "meteoswiss_icon_ch1"):
+    q = f"data_spatial/{m}/"; giu = []
+    for _ in range(4):
+        d, f = elenco(q); giu.append((q, [x[len(q):] for x in d][:40], [x[len(q):] for x in f][:6]))
+        if not d: break
+        q = d[-1]
+    for x in giu: print(*x, flush=True)
+    d, f = elenco(f"data_run/{m}/"); print("data_run", m, [x.split("/")[-2] for x in d][:400], flush=True)
 import shutil; shutil.rmtree(cart, ignore_errors=True)
