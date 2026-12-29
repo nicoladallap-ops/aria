@@ -61,7 +61,7 @@ async function piuNuove() {
   const una = async t => { try { return await scaricaFoto(t); } catch (e) { return null; } }, ultima = await una(ult) || (P && P.t >= ult - DIECI ? null : await una(ult - DIECI)); if (!ultima) return false;
   // se l'ultima già pronta è di più di 40 minuti prima si guarda anche in mezzo, ogni mezz'ora: così si sa che cosa c'era sotto alle nubi arrivate dopo
   const prima = []; for (let t = ultima.t - 3 * DIECI; P && t > P.t + DIECI && prima.length < 3; t -= 3 * DIECI) prima.unshift(t); const F = [...(await Promise.all(prima.map(una))).filter(Boolean), ultima], R = riquadri();
-  for (const f of F) { const S = await M.sfondo(f.t, byteSfondo, indice.sfondi); if (!S?.nubi) continue; const q = guarda(f, S), si = P?.larga?.si; P = elabora(q, P, campoQuota(R.filter(x => Math.abs(f.t - x.t) < 100 * 6e4), quotaDiPartenza(q, S)), luogo(S)); if (si) P.larga = { z: quotaAttorno(P), si }; }
+  for (const f of F) { const S = await M.sfondo(f.t, byteSfondo, indice.sfondi); if (!S?.nubi) continue; const q = guarda(f, S), l = P?.larga; P = elabora(q, P, campoQuota(R.filter(x => Math.abs(f.t - x.t) < 100 * 6e4), quotaDiPartenza(q, S)), luogo(S)); if (l) P.larga = { ...l, z: quotaAttorno(P) }; }
   if (!P || P === fresca || P.t !== ultima.t) return false; fresca = P; return true;
 }
 /** Una lettura alla volta; chi aspetta non aspetta più di ms, e se arriva dopo la pagina si aggiorna da sola. */

@@ -1,6 +1,6 @@
 // Nubi viste dal satellite MTG. foto.js dice, casella per casella, che cosa c'è in alto e che cosa si vede sotto; qui ogni nube torna sopra il suo posto (il satellite guarda di sbieco), si cerca a che quota viaggiano quelle alte
 // e si tiene a mente l'ultima cosa vista a ogni piano: quando sopra la nebbia passano cumuli o velature, la nebbia resta. Nella pagina l'immagine si porta all'ora mostrata e si unisce al modello, che conta sempre di più andando avanti.
-// Due cose che il satellite da solo sbaglia: le nubi ferme contro una catena di monti, che il vento porterebbe avanti e invece lì si dissolvono (arrivi), e la nebbia: di notte è fredda quasi come il suolo, e sotto nubi più alte non si vede. Quella la decide terra.js, con quello che si misura al suolo.
+// Due cose che il satellite da solo sbaglia: le nubi ferme sopra una catena di monti, che il vento porterebbe avanti e invece da una parte si dissolvono e dall'altra si riformano di continuo (arrivi), e la nebbia: di notte è fredda quasi come il suolo, e sotto nubi più alte non si vede. Quella la decide terra.js, con quello che si misura al suolo.
 import { leggiFile, colonna, aQuota } from './sfondo.js';
 import { sole } from './fisica.js';
 import { attesa } from './terra.js';
@@ -17,8 +17,8 @@ const PASSO = 12, larga = P => [Math.floor((P.W - 1) / PASSO) + 1, Math.floor((P
 const dalNodo = (f, nx, ny, X, Y) => { X = fra(X / PASSO, 0, nx - 1.001); Y = fra(Y / PASSO, 0, ny - 1.001); const i = X | 0, j = Y | 0, a = X - i, b = Y - j, k = j * nx + i; return (f[k] * (1 - a) + f[k + 1] * a) * (1 - b) + (f[k + nx] * (1 - a) + f[k + nx + 1] * a) * b; };
 /** Quante caselle ci sono da qui al bordo utile dell'immagine. A nord se ne perdono di più: il satellite guarda da sud, e una nube alta gli appare spostata di una decina di km. */
 const alBordo = (P, X, Y) => Math.min(X - 2, Y - 2, P.W - 3 - X, P.H - 10 - Y);
-/** Quanto ci si fida del vento per far arrivare le nubi alte, da 0 (non arriva niente) a 1: con meno del 30 % di arrivi giusti nell'ultima ora niente, sopra il 60 in pieno. */
-const FIDUCIA = [.3, .6], NOTTE = -5, GIORNO = 10;
+/** Quanto ci si fida del vento per far arrivare le nubi alte e per portarle via, da 0 (restano dove sono) a 1: con meno del 30 % di arrivi giusti nell'ultima ora niente, sopra il 60 in pieno; per le partenze 20 e 50. */
+const FIDUCIA = [[.3, .6], [.2, .5]], NOTTE = -5, GIORNO = 10;
 
 /** Di quante caselle, verso est e verso nord, appare spostata una nube per ogni km di quota: il satellite sta sopra l'equatore e la vede di sbieco. */
 export function sbieco(lat, lon, g) {
@@ -103,26 +103,29 @@ export function quotaAttorno(P) {
 function correnti(S, P, z) { const [nx, ny] = larga(P), U = new Float32Array(nx * ny), V = new Float32Array(nx * ny); let c; for (let k = 0; k < nx * ny; k++) { const i = k % nx, j = (k - i) / nx, lat = P.lat0 + j * PASSO * P.dlat; c = colonna(S, lat, P.lon0 + i * PASSO * P.dlon, c); U[k] = aQuota(c, z[k], 'u') / (kx(lat) * P.dlon); V[k] = aQuota(c, z[k], 'v') / (KY * P.dlat); } return { U, V }; }
 /** Quanta parte del cielo attorno a ogni casella ha nubi alte (riquadro di 5 × 5). */
 function coperta(P) { const { W, H, A } = P, a = new Float32Array(W * H), o = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, n = 0; for (let i = Math.max(0, x - 2); i <= Math.min(W - 1, x + 2); i++) { n++; if (A[y * W + i] > 0) s++; } a[y * W + x] = s / n; } for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0, n = 0; for (let j = Math.max(0, y - 2); j <= Math.min(H - 1, y + 2); j++) { n++; s += a[j * W + x]; } o[y * W + x] = s / n; } return o; }
-/** Le nubi alte arrivano davvero dove le porterebbe il vento? Contro una catena di monti no: salendo si formano, scendendo si dissolvono, e il bordo resta dov'è anche con 100 km/h. Lo dice l'ultima ora di immagini: per ogni punto sereno dove il vento
-    portava nubi si guarda se sono arrivate. F: immagini elaborate dalla più nuova; S: sfondo a quell'ora. Ritorna, sulla maglia larga, z (quota delle nubi alte attorno) e si (0-1, quanto fidarsi del vento). Dove non c'è niente da misurare vale il vento.
+/** Le nubi alte arrivano davvero dove le porterebbe il vento, e se ne vanno davvero da dove le porterebbe via? Sopra una catena di monti no: salendo si formano, scendendo si dissolvono, e il bordo resta dov'è anche con 100 km/h. Vale per lo stau, che non passa la cresta,
+    e per le nubi d'onda sottovento, che cominciano di netto dove l'aria risale. Lo dice l'ultima ora di immagini: per ogni punto sereno dove il vento portava nubi si guarda se sono arrivate, per ogni punto coperto dove portava sereno se si è aperto.
+    F: immagini elaborate dalla più nuova; S: sfondo a quell'ora. Ritorna, sulla maglia larga, z (quota delle nubi alte attorno), si e va (0-1, quanto fidarsi del vento che le porta e che le toglie). Dove non c'è niente da misurare vale il vento.
     Controllato su immagini mai usate per scegliere la regola, dalle 00:50 alle 01:40 del 24 dicembre 2026, con le nubi che cominciavano a scavalcare il confine: 40 minuti dopo, nubi di troppo sul 5 % delle caselle invece che sul 19.
-    Il pomeriggio prima, con il fronte che passava davvero, giuste quanto prima. */
+    Il pomeriggio prima, con il fronte che passava davvero, giuste quanto prima.
+    Le partenze, su cinque giorni (22-25 e 29 dicembre 2026): dove il vento toglieva la nube, dopo 40 minuti c'era ancora 56 volte su 100, il 23 con il fronte 14, il 29 con l'onda sulle Alpi 74. Con va le caselle giuste passano da 87,7 a 89,5 % dopo 40 minuti e da 80,8 a 83,2 dopo due ore;
+    il 29 da 78 a 86 e da 55 a 76. */
 export function arrivi(F, S) {
-  const P = F[0], { W, H } = P, [nx, ny] = larga(P), z = quotaAttorno(P), { U, V } = correnti(S, P, z), cop = new Map(), C = q => { if (!cop.has(q)) cop.set(q, coperta(q)); return cop.get(q); }, B = 4, bx = Math.ceil(W / B), by = Math.ceil(H / B), num = new Float32Array(bx * by), den = new Float32Array(bx * by); let coppie = 0;
+  const P = F[0], { W, H } = P, [nx, ny] = larga(P), z = quotaAttorno(P), { U, V } = correnti(S, P, z), cop = new Map(), C = q => { if (!cop.has(q)) cop.set(q, coperta(q)); return cop.get(q); }, B = 4, bx = Math.ceil(W / B), by = Math.ceil(H / B), conti = [0, 1].map(() => [new Float32Array(bx * by), new Float32Array(bx * by)]); let coppie = 0;          // arrivi e partenze
   for (const b of F) { if (P.t - b.t > 31 * 6e4) continue; for (const a of F) {
     const dt = (b.t - a.t) / 1000; if (dt < 19 * 60 || dt > 61 * 60) continue; coppie++; const Ca = C(a), Cb = C(b);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (alBordo(P, x, y) < 0) continue; const X = x - dalNodo(U, nx, ny, x, y) * dt, Y = y - dalNodo(V, nx, ny, x, y) * dt; if (alBordo(P, X, Y) < 0) continue; const i = X | 0, j = Y | 0, f = X - i, g = Y - j, q = j * W + i, k = y * W + x, atteso = (Ca[q] * (1 - f) + Ca[q + 1] * f) * (1 - g) + (Ca[q + W] * (1 - f) + Ca[q + W + 1] * f) * g - Ca[k]; if (atteso < .1) continue; const o = (y / B | 0) * bx + (x / B | 0); num[o] += atteso * (Cb[k] - Ca[k]); den[o] += atteso * atteso; }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (alBordo(P, x, y) < 0) continue; const X = x - dalNodo(U, nx, ny, x, y) * dt, Y = y - dalNodo(V, nx, ny, x, y) * dt; if (alBordo(P, X, Y) < 0) continue; const i = X | 0, j = Y | 0, f = X - i, g = Y - j, q = j * W + i, k = y * W + x, atteso = (Ca[q] * (1 - f) + Ca[q + 1] * f) * (1 - g) + (Ca[q + W] * (1 - f) + Ca[q + W + 1] * f) * g - Ca[k]; if (Math.abs(atteso) < .1) continue; const o = (y / B | 0) * bx + (x / B | 0), [num, den] = conti[atteso > 0 ? 0 : 1]; num[o] += atteso * (Cb[k] - Ca[k]); den[o] += atteso * atteso; }
   } }
-  if (!coppie) return { z, si: new Float32Array(nx * ny).fill(1) }; const D = [25, 70, 250], POCO = .004 * coppie * B * B;          // prima i dintorni, poi sempre più lontano: vale il primo raggio che ha qualcosa da dire
-  const si = Float32Array.from({ length: nx * ny }, (_, k) => { const i = k % nx, j = (k - i) / nx, s = D.map(() => [0, 0, 0]); for (let q = 0; q < bx * by; q++) { const u = q % bx, v = (q - u) / bx, r2 = ((u * B + 1.5 - i * PASSO) * P.dlon * 77.4) ** 2 + ((v * B + 1.5 - j * PASSO) * P.dlat * 111.2) ** 2; D.forEach((d, m) => { if (r2 > 9 * d * d) return; const g = Math.exp(-r2 / (2 * d * d)); s[m][0] += g * num[q]; s[m][1] += g * den[q]; s[m][2] += g; }); }
-    let r = .7; for (let m = D.length - 1; m >= 0; m--) if (s[m][2] > 0) r = fra((s[m][0] / s[m][2] + POCO * r) / (s[m][1] / s[m][2] + POCO), 0, 1); return fra((r - FIDUCIA[0]) / (FIDUCIA[1] - FIDUCIA[0]), 0, 1); });
-  return { z, si };
+  if (!coppie) return { z, si: new Float32Array(nx * ny).fill(1), va: new Float32Array(nx * ny).fill(1) }; const D = [25, 70, 250], POCO = .004 * coppie * B * B;          // prima i dintorni, poi sempre più lontano: vale il primo raggio che ha qualcosa da dire
+  const [si, va] = conti.map(([num, den], c) => Float32Array.from({ length: nx * ny }, (_, k) => { const i = k % nx, j = (k - i) / nx, s = D.map(() => [0, 0, 0]); for (let q = 0; q < bx * by; q++) { const u = q % bx, v = (q - u) / bx, r2 = ((u * B + 1.5 - i * PASSO) * P.dlon * 77.4) ** 2 + ((v * B + 1.5 - j * PASSO) * P.dlat * 111.2) ** 2; D.forEach((d, m) => { if (r2 > 9 * d * d) return; const g = Math.exp(-r2 / (2 * d * d)); s[m][0] += g * num[q]; s[m][1] += g * den[q]; s[m][2] += g; }); }
+    let r = .7; for (let m = D.length - 1; m >= 0; m--) if (s[m][2] > 0) r = fra((s[m][0] / s[m][2] + POCO * r) / (s[m][1] / s[m][2] + POCO), 0, 1); const [f0, f1] = FIDUCIA[c]; return fra((r - f0) / (f1 - f0), 0, 1); }));
+  return { z, si, va };
 }
 // ---- file: stessa forma di quelli del modello, un byte per casella e differenze dai vicini
 const MIN_ = v => Math.min(1270, v), CAMPI = [['A', 0, 50, v => v], ['O', 0, 5, v => v], ['M', -50, 50, v => Number.isFinite(v) ? v : -50], ['N', 0, 5, MIN_], ['B', 0, 1, v => v], ['E', 0, 5, MIN_], ['K', -90.5, .5, v => Number.isFinite(v) ? v : -90.5], ['F', 0, 5, MIN_], ['D', 0, 5, MIN_]];
 /** Byte da comprimere per scrivere un'immagine elaborata. */
 export function impacca(P) {
-  const { W, H } = P, n = W * H, testa = new TextEncoder().encode(JSON.stringify({ tipo: 'nubi', t: P.t, griglia: { lon0: P.lon0, lat0: P.lat0, dlon: P.dlon, dlat: P.dlat, nx: W, ny: H }, ...(P.larga ? { larga: { z: Array.from(P.larga.z, v => Math.round(v / 50)), si: Array.from(P.larga.si, v => Math.round(v * 100)) } } : {}), campi: CAMPI.map(([k, a, s]) => [k, -1, W, H, a, s, 0]) })), out = new Uint8Array(4 + testa.length + CAMPI.length * n); new DataView(out.buffer).setUint32(0, testa.length, true); out.set(testa, 4); let o = 4 + testa.length;
+  const { W, H } = P, n = W * H, testa = new TextEncoder().encode(JSON.stringify({ tipo: 'nubi', t: P.t, griglia: { lon0: P.lon0, lat0: P.lat0, dlon: P.dlon, dlat: P.dlat, nx: W, ny: H }, ...(P.larga ? { larga: { z: Array.from(P.larga.z, v => Math.round(v / 50)), si: Array.from(P.larga.si, v => Math.round(v * 100)), ...(P.larga.va ? { va: Array.from(P.larga.va, v => Math.round(v * 100)) } : {}) } } : {}), campi: CAMPI.map(([k, a, s]) => [k, -1, W, H, a, s, 0]) })), out = new Uint8Array(4 + testa.length + CAMPI.length * n); new DataView(out.buffer).setUint32(0, testa.length, true); out.set(testa, 4); let o = 4 + testa.length;
   for (const [k, a, s, f] of CAMPI) { const v = Uint8Array.from(P[k], x => fra(Math.round((f(x) - a) / s), 0, 255)); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; out[o + i] = v[i] - (x ? v[i - 1] : 0) - (y ? v[i - W] : 0) + (x && y ? v[i - W - 1] : 0); } o += n; }
   return out;
 }
@@ -130,7 +133,7 @@ export function impacca(P) {
 export async function leggiImmagine(buf) {
   const t = await leggiFile(buf), g = t.griglia, f = k => t.c[k]?.[-1].f, o = { t: t.t, W: g.nx, H: g.ny, lon0: g.lon0, lat0: g.lat0, dlon: g.dlon, dlat: g.dlat }, mai = v => v >= 1270 ? MAI : v;
   if (f('IR')) { const tre = p => f(p + 'R') ? [f(p + 'R'), f(p + 'G'), f(p + 'B')] : null; return { ...o, ir: f('IR'), giorno: tre('G'), notte: tre('N') }; }
-  return f('F') ? { ...o, A: f('A'), O: f('O') || new Float32Array(g.nx * g.ny).fill(100), M: f('M').map(v => v < 0 ? NaN : v), N: f('N').map(mai), B: f('B'), E: f('E').map(mai), K: f('K').map(v => v <= -90 ? NaN : v), F: f('F').map(mai), D: f('D'), larga: t.larga ? { z: Float32Array.from(t.larga.z, v => v * 50), si: Float32Array.from(t.larga.si, v => v / 100) } : null } : null;
+  return f('F') ? { ...o, A: f('A'), O: f('O') || new Float32Array(g.nx * g.ny).fill(100), M: f('M').map(v => v < 0 ? NaN : v), N: f('N').map(mai), B: f('B'), E: f('E').map(mai), K: f('K').map(v => v <= -90 ? NaN : v), F: f('F').map(mai), D: f('D'), larga: t.larga ? { z: Float32Array.from(t.larga.z, v => v * 50), si: Float32Array.from(t.larga.si, v => v / 100), va: t.larga.va ? Float32Array.from(t.larga.va, v => v / 100) : null } : null } : null;
 }
 
 /** Quanto cielo copre il modello a ogni piano (%): basse sotto MEDIA, medie fino ad ALTA, alte; t, nei primi 160 m dal suolo: la sua nebbia, o quasi. Se il file non ha la copertura per livello, quello che non è basso vale sia medio sia alto, e le basse valgono anche per la nebbia. */
@@ -148,12 +151,12 @@ export function applica(S, P, t) {
   if (!S.nubi || !S.nubiBasse) return S;
   const g = S.g, n = g.nx * g.ny, h = (t - P.t) / 36e5, { W, H } = P, N = k => new Float32Array(n).fill(k), nubi = N(0), basse = N(0), medie = N(0), zMedie = N(NaN), pMedie = N(0), alte = N(0), zAlte = N(NaN), pAlte = N(0), alteTot = N(0), spesse = N(NaN), libero = N(0), tBasse = N(NaN), era = N(0), orlo = N(1), pBasse = N(0), etaBasse = N(NaN), diretta = N(0), nebbiaL = N(0), dt = Math.abs(h) < .1 ? 0 : h * 3600, mod = delModello(S);
   const luce = Array.from({ length: 80 }, (_, k) => sole(P.t - k * 6e5, g.lat0 + g.dlat * g.ny / 2, g.lon0 + g.dlon * g.nx / 2) > 5 ? 1 : 0);          // era giorno, k decine di minuti prima dell'immagine?
-  const [lx, ly] = larga(P), si = dt > 0 ? P.larga?.si : null, vA = dt ? correnti(S, P, P.larga?.z ?? quotaAttorno(P)) : null, passi = Math.min(18, Math.ceil(Math.abs(dt) / 600));
-  // da dove viene la nube che adesso sta in (x, y): si torna indietro con il vento alla sua quota, a passi di dieci minuti. Dove adesso è sereno e il vento ultimamente non faceva arrivare niente, si torna indietro meno, o per niente.
+  const [lx, ly] = larga(P), si = dt > 0 ? P.larga?.si : null, va = dt > 0 ? P.larga?.va : null, vA = dt ? correnti(S, P, P.larga?.z ?? quotaAttorno(P)) : null, passi = Math.min(18, Math.ceil(Math.abs(dt) / 600));
+  // da dove viene la nube che adesso sta in (x, y): si torna indietro con il vento alla sua quota, a passi di dieci minuti. Dove adesso è sereno e il vento ultimamente non faceva arrivare niente, si torna indietro meno, o per niente; lo stesso dove c'è una nube e il vento ultimamente non la portava via.
   // fuori: quante caselle oltre il bordo dell'immagine
   const viene = (x, y, { U, V }, C) => {
-    let X = x, Y = y, fuori = 0, c = 0, m = 0; const x0 = Math.round(x), y0 = Math.round(y); if (si) for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) { const a = x0 + p, b = y0 + q; if (a >= 0 && b >= 0 && a < W && b < H) { m++; if (C[b * W + a] > 0) c++; } } const arriva = si && c < m / 2;
-    for (let k = 0; k < passi; k++) { const f = dt / passi * (arriva ? dalNodo(si, lx, ly, X, Y) : 1), u = dalNodo(U, lx, ly, X, Y) * f, v = dalNodo(V, lx, ly, X, Y) * f, qui = Math.max(0, alBordo(P, X, Y)), poi = alBordo(P, X - u, Y - v), e = poi >= 0 ? 1 : qui / (qui - poi); X -= u * e; Y -= v * e; fuori += (1 - e) * Math.hypot(u, v); } return [Math.round(X), Math.round(Y), fuori];
+    let X = x, Y = y, fuori = 0, c = 0, m = 0; const x0 = Math.round(x), y0 = Math.round(y); if (si) for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) { const a = x0 + p, b = y0 + q; if (a >= 0 && b >= 0 && a < W && b < H) { m++; if (C[b * W + a] > 0) c++; } } const quanto = c < m / 2 ? si : va;
+    for (let k = 0; k < passi; k++) { const f = dt / passi * (quanto ? dalNodo(quanto, lx, ly, X, Y) : 1), u = dalNodo(U, lx, ly, X, Y) * f, v = dalNodo(V, lx, ly, X, Y) * f, qui = Math.max(0, alBordo(P, X, Y)), poi = alBordo(P, X - u, Y - v), e = poi >= 0 ? 1 : qui / (qui - poi); X -= u * e; Y -= v * e; fuori += (1 - e) * Math.hypot(u, v); } return [Math.round(X), Math.round(Y), fuori];
   };
   for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) {
     const o = j * g.nx + i, x = (g.lon0 + i * g.dlon - P.lon0) / P.dlon, y = (g.lat0 + j * g.dlat - P.lat0) / P.dlat, attorno = (X, Y, f) => { for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const a = X + p, b = Y + q; if (a >= 0 && b >= 0 && a < W && b < H) f(b * W + a, p, q); } };
