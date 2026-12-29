@@ -7,8 +7,9 @@ const MIN = 6e4, fra = (x, a, b) => Math.max(a, Math.min(b, x)), prob = l => 1 /
 export const serena = h => { const s = Math.sin(h * Math.PI / 180); return s > .03 ? 1098 * s * Math.exp(-.059 / s) : 0; };
 /** Quanta nebbia è una visibilità, in metri: 1 sotto i 1000, 0 sopra i 3000. */
 export const quanta = vis => fra(Math.log(3000 / Math.max(vis, 1)) / Math.log(3), 0, 1);
-/** Quanto è probabile la nebbia in un punto, come logaritmo del rapporto. era: la nebbia vista dal satellite, che si dimentica con le ore; visto: il suolo visto di giorno; mod: le nubi del modello nei primi 160 m, tutti da 0 a 1; scarto: gradi tra la temperatura e la rugiada. */
-export const PESI = { base: -1.9, era: 2, visto: -1.35, mod: 2.55, scarto: -2.2 };
+/** Quanto è probabile la nebbia in un punto, come logaritmo del rapporto. era: la nebbia vista dal satellite, che si dimentica con le ore; visto: il suolo visto di giorno; mod: le nubi del modello nei primi 160 m, tutti da 0 a 1; scarto: gradi tra la temperatura e la rugiada.
+    I pesi stanno in mezzo tra quelli di sei giorni di nebbia con il satellite (22-29 dicembre 2026) e quelli di due inverni di aeroporti con ICON-D2, dove la nebbia del modello con l'aria satura era vera 4 volte su 10. */
+export const PESI = { base: -2.2, era: 2, visto: -1.35, mod: 2.35, scarto: -1.8 };
 export const attesa = (era, visto, mod) => PESI.base + PESI.era * era + PESI.visto * visto + PESI.mod * mod;
 /** Fin dove vale una misura: chilometri, e metri di dislivello. */
 const KM = { nebbia: 20, cielo: 30, sole: 12, umidita: 8 }, DZ = 80, RUMORE = .3;
@@ -32,15 +33,17 @@ export function prove(st, scali, t, esclusi = {}) {
   }
   return out;
 }
-/** Quanto due posti si somigliano: di meno con la distanza (km) e con il dislivello. */
-const simili = (km, dz, L) => Math.exp(-km / L - (dz / DZ) ** 2);
+/** Quanto vale in un posto quello che si misura in un altro: di meno con la distanza (km) e con il dislivello. */
+const vicini = (km, dz, L) => Math.exp(-km / L - (dz / DZ) ** 2);
+/** Quanto si somigliano gli scarti in due posti. Più di metà è locale, il resto è il tipo di giornata, che vale per tutta la pianura: con le stesse premesse, in due inverni di aeroporti, la nebbia c'era 17 volte su 100 se non ce n'era in nessun altro e 75 se ce n'era in più di metà. */
+const simili = (km, dz, L) => (.6 * Math.exp(-km / L) + .4 * Math.exp(-km / 100)) * Math.exp(-((dz / DZ) ** 2));
 /** Porta sulla maglia dello sfondo gli scarti d misurati in pochi punti (interpolazione ottimale): vicino a una misura la correzione è quasi tutta, lontano svanisce, e tante misure vicine tra loro contano come una. O: [{ lat, lon, z, d, p }], con p quanto conta ognuna, da 0 a 1; L: chilometri. */
 function distendi(S, O, L) {
   const g = S.g, n = O.length, out = new Float32Array(g.nx * g.ny); if (!n) return out; const ky = 111.2, kx = ky * Math.cos((g.lat0 + g.dlat * g.ny / 2) * Math.PI / 180), X = O.map(o => o.lon * kx), Y = O.map(o => o.lat * ky), A = Array.from({ length: n }, (_, i) => Float64Array.from({ length: n }, (_, j) => simili(Math.hypot(X[i] - X[j], Y[i] - Y[j]), O[i].z - O[j].z, L) + (i === j ? RUMORE / O[i].p : 0))), c = O.map(o => o.d);
   // Cholesky: A = B Bᵀ, poi due sostituzioni
   for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) { let v = A[i][j]; for (let k = 0; k < j; k++) v -= A[i][k] * A[j][k]; A[i][j] = i === j ? Math.sqrt(Math.max(1e-9, v)) : v / A[j][j]; }
   for (let i = 0; i < n; i++) { let v = c[i]; for (let k = 0; k < i; k++) v -= A[i][k] * c[k]; c[i] = v / A[i][i]; } for (let i = n - 1; i >= 0; i--) { let v = c[i]; for (let k = i + 1; k < n; k++) v -= A[k][i] * c[k]; c[i] = v / A[i][i]; }
-  for (let o = 0; o < out.length; o++) { const x = (g.lon0 + o % g.nx * g.dlon) * kx, y = (g.lat0 + (o / g.nx | 0) * g.dlat) * ky, h = S.hs[o]; let v = 0; for (let i = 0; i < n; i++) { const dz = h - O[i].z; if (dz > 260 || dz < -260) continue; const km = Math.hypot(x - X[i], y - Y[i]); if (km < 5 * L) v += c[i] * simili(km, dz, L); } out[o] = v; } return out;
+  for (let o = 0; o < out.length; o++) { const x = (g.lon0 + o % g.nx * g.dlon) * kx, y = (g.lat0 + (o / g.nx | 0) * g.dlat) * ky, h = S.hs[o]; let v = 0; for (let i = 0; i < n; i++) { const dz = h - O[i].z; if (dz > 260 || dz < -260) continue; v += c[i] * simili(Math.hypot(x - X[i], y - Y[i]), dz, L); } out[o] = v; } return out;
 }
 /** Porta nello sfondo S, dopo applica, quello che si misura da terra (P, da prove). Dove una misura non è d'accordo con quello che ci si aspettava, si corregge anche attorno, sempre meno più lontano e a quote diverse; dove è d'accordo non cambia niente.
     Aggiunge: scartoN e scartoP, la somma pesata degli scarti misurati lì vicino e il suo peso; nebbiaD e basseD, di quanto cambiano la probabilità della nebbia e le nubi basse (0-1); terra (0-1), quanto è vicina una misura di nebbia. Cambia nubiBasse e nubi, ma non dove il satellite le vede bene (diretta). */
@@ -48,7 +51,7 @@ export function conTerra(S, P) {
   if (!S.nebbiaL || !P?.length) return S; const g = S.g, n = g.nx * g.ny, scartoN = new Float32Array(n), scartoP = new Float32Array(n), terra = new Float32Array(n), kx = 111.2 * Math.cos((g.lat0 + g.dlat * g.ny / 2) * Math.PI / 180);
   // una stazione in fondo a una valle stretta sta più in basso del terreno liscio del modello: vale la quota che il modello dà a quel posto
   P = P.map(o => ({ ...o, z: Math.max(o.z, inPunto(S, S.hs, o.lat, o.lon)) }));
-  const spargi = (o, L, f) => { const i0 = (o.lon - g.lon0) / g.dlon, j0 = (o.lat - g.lat0) / g.dlat, a = Math.ceil(3.5 * L / (g.dlon * kx)), b = Math.ceil(3.5 * L / (g.dlat * 111.2)); for (let j = Math.max(0, Math.ceil(j0 - b)); j <= Math.min(g.ny - 1, j0 + b); j++) for (let i = Math.max(0, Math.ceil(i0 - a)); i <= Math.min(g.nx - 1, i0 + a); i++) { const k = j * g.nx + i, w = simili(Math.hypot((i - i0) * g.dlon * kx, (j - j0) * g.dlat * 111.2), S.hs[k] - o.z, L); if (w > .003) f(k, w); } };
+  const spargi = (o, L, f) => { const i0 = (o.lon - g.lon0) / g.dlon, j0 = (o.lat - g.lat0) / g.dlat, a = Math.ceil(3.5 * L / (g.dlon * kx)), b = Math.ceil(3.5 * L / (g.dlat * 111.2)); for (let j = Math.max(0, Math.ceil(j0 - b)); j <= Math.min(g.ny - 1, j0 + b); j++) for (let i = Math.max(0, Math.ceil(i0 - a)); i <= Math.min(g.nx - 1, i0 + a); i++) { const k = j * g.nx + i, w = vicini(Math.hypot((i - i0) * g.dlon * kx, (j - j0) * g.dlat * 111.2), S.hs[k] - o.z, L); if (w > .003) f(k, w); } };
   for (const o of P) { if (o.scarto != null) spargi(o, KM.umidita, (k, w) => { scartoN[k] += w * o.ps * o.scarto; scartoP[k] += w * o.ps; }); if (o.kn === KM.nebbia) spargi(o, KM.nebbia, (k, w) => { terra[k] = Math.max(terra[k], w * o.pn); }); }
   const N = [], B = []; for (const o of P) {
     if (o.nebbia != null) { const p = inPunto(S, scartoP, o.lat, o.lon), s = o.scarto ?? (p > .02 ? inPunto(S, scartoN, o.lat, o.lon) / p : .5); N.push({ ...o, p: o.pn, d: o.nebbia - prob(inPunto(S, S.nebbiaL, o.lat, o.lon) + PESI.scarto * Math.min(3, s)) }); }

@@ -76,7 +76,7 @@ export function nuvole(Z, R, P, T, n, h, c) {
     if (z == null && mod && !bassi.length) for (const m of mod) if (m[1] < MEDIE && m[0] > out[out.length - 1][1] + 150) out.push([m[0], m[1], 'modello']);
     // dove la nebbia non c'è la nube comincia più in alto: almeno 100 m, e non sotto la quota dove l'aria del suolo, salendo, condensa. Se così non resta niente, e il satellite non la vede, non c'è nemmeno quella
     if (p != null && !nota && out[0][0] - h < 90 && (h < 1000 || out[0][1] - h < 700)) { const b = h + Math.max(100, 1900 * (1 - Math.min(1, R[0]))); if (out[0][1] >= b + 60) out[0][0] = b; else if (z != null) out[0] = [Math.max(h + 100, out[0][1] - 60), Math.max(h + 160, out[0][1]), out[0][2]]; else { out.shift(); if (!out.length) senza(); } }
-    if (nota && out.length) { if (out[0][0] - h > 100) out.unshift([h, Math.min(h + SOTTILE, out[0][0] - 40), chiSuolo]); else out[0][0] = h; }
+    if (nota && out.length) { if (out[0][0] - h > 250) out.unshift([h, Math.min(h + SOTTILE, out[0][0] - 40), chiSuolo]); else out[0][0] = h; }
   } else if (nota && h < 1000) foschia = [h, h + SOTTILE, chiSuolo];
   const cima = () => out.length ? out[out.length - 1][1] : h, M = mod ? mod.filter(s => s[1] >= MEDIE && s[0] < ALTE) : [];
   if (mod ? medie >= 50 : false) {
