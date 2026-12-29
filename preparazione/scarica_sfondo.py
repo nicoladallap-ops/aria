@@ -18,6 +18,7 @@ G = {"lon0": 10.32, "dlon": 0.03, "nx": 96, "lat0": 44.72, "dlat": 0.02, "ny": 1
 QUOTE = [10, 36, 76, 126, 185, 250, 322, 402, 490, 586, 688, 798, 915, 1040, 1170, 1310, 1600, 1900, 2250, 2650, 3100, 3700, 4400, 5200, 6100, 7100, 8100, 9200, 10400, 11800, 13400, 15200]
 PASSO_ALTO = 3                       # sopra i 4000 m bastano un punto ogni tre; fino a 15 km perché i temporali estivi arrivano lì
 NUBI_FINO = 13000                    # più in alto non si cercano nubi
+ONDA_FINO = 14000                    # il moto verticale si tiene intero fin qui, a tutte le quote: le onde sopra le Alpi sono strisce larghe 10-15 km, e un punto ogni tre le sbiadiva e le metteva fuori posto
 SUPERFICIE = ["T_2M", "TD_2M", "U_10M", "V_10M", "PS", "CLCT", "CLCL"]
 sess = requests.Session(); sess.headers["User-Agent"] = "aria-3d (uso personale, un giro all'ora)"
 sess.mount("https://", requests.adapters.HTTPAdapter(pool_connections=16, pool_maxsize=16))
@@ -137,8 +138,8 @@ def fette(liv, z):
 
 def una_ora(modello, corsa, passo, gr, liv, z):
     inizio = datetime.strptime(corsa, "%Y-%m-%dT%H").replace(tzinfo=timezone.utc); valida = inizio + timedelta(hours=passo)
-    bassi = [k for k in range(len(liv)) if np.median(z[k]) - np.median(z[0]) < 4000]
-    lavori = [(p, k, liv[k]) for p in ("T", "QV", "U", "V") for k in range(len(liv))] + [("W", k, liv[k]) for k in bassi[4::3] + [k for k in range(len(liv)) if k not in bassi][1::3]] + [(p, None, None) for p in SUPERFICIE]
+    bassi = [k for k in range(len(liv)) if np.median(z[k]) - np.median(z[0]) < 4000]; onda = [k for k in range(len(liv)) if k not in bassi and np.median(z[k]) <= ONDA_FINO]
+    lavori = [(p, k, liv[k]) for p in ("T", "QV", "U", "V") for k in range(len(liv))] + [("W", k, liv[k]) for k in bassi[4::3] + onda] + [(p, None, None) for p in SUPERFICIE]
     fetta = fette(liv, z); lavori += [("CLC", ("clc", j), j) for j in fetta]
     def fai(l):
         p, k, lv = l
@@ -154,7 +155,7 @@ def una_ora(modello, corsa, passo, gr, liv, z):
         if p in ("T", "T_2M", "TD_2M"): v = v - 273.15
         elif p == "QV": v = 1000 * np.clip(v, 0, None)
         elif p == "PS": p, v = "PSR", v / 100 / (1 - 2.25577e-5 * gr.suolo) ** 5.25588
-        if k is not None and k not in bassi: v = v[::PASSO_ALTO, ::PASSO_ALTO]
+        if k is not None and k not in bassi and p != "W": v = v[::PASSO_ALTO, ::PASSO_ALTO]
         campi.append((p, -1 if k is None else k, v, p == "W"))
     campi += [("CLC", k, np.round(np.clip(v, 0, 100) / 4) * 4, False) for k, v in sorted(nubi.items())]          # copertura di ogni livello (%), a passi di 4: basta, e il file resta piccolo
     nome = USCITA / f"{valida:%Y%m%d%H}.bin"
