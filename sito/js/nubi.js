@@ -1,8 +1,8 @@
 // Nubi nella colonna d'aria. Quanto cielo è coperto lo dicono il satellite e il modello (satellite.js); a che quota comincia una nube lo dice l'umidità della colonna,
 // che vicino al suolo è corretta dalle stazioni: c'è nube dove l'aria è satura. La cima delle nubi basse è dove la colonna ha la temperatura vista dal satellite.
-import { saturo, gelo } from './fisica.js';
+import { saturo, gelo, rugiadaUR } from './fisica.js';
 import { colonna, aQuota } from './sfondo.js';
-import { nebbiaIn } from './terra.js';
+import { nebbiaIn, SECCA } from './terra.js';
 const fra = (x, a, b) => Math.max(a, Math.min(b, x));
 /** Da qui in su (circa 400 hPa) sono velature: si vedono, ma non fanno da base delle nubi. */
 export const ALTE = 7000, MEDIE = 3000;
@@ -80,14 +80,15 @@ export function nuvole(Z, R, P, T, n, h, c) {
   const alSuolo = n > 0 && Z[0] - h < 80, p = n > 0 ? nebbiaIn(c, R[0]) : null, s = basse >= 50 ? strato(Z, R, P, n, h, tot, basse) : null, z = s && Number.isFinite(c.tBasse) ? cimaDa(Z, T, R, n, h, c.tBasse) : null;
   // dove tra 100 m dal suolo e 3000 m sul mare l'aria è asciutta lassù una nube non ci sta. Se il satellite l'ha vista davvero, adesso o da poco, e l'aria al suolo è umida, allora è nebbia: a terra c'era 31 volte su 33 (22-29 dicembre 2026). Se l'ha solo intuita sotto un velo, non c'è.
   // Non è nebbia se la cima è più fredda di 5 °C dell'aria al suolo (con una nube bassa vista bene c'era nebbia 5 volte su 72, sotto i 4 °C 178 su 194), né vicino a uno strumento che misura il contrario: la sera del 29 a Portogruaro la cima era a 0 °C, il suolo a 6 e si vedeva a 32 km
-  let u = 0; for (let i = 0; i < n && Z[i] < MEDIE; i++) if (Z[i] - h > 100 && R[i] > u) u = R[i]; const asciutto = basse >= 50 && p != null && u < UMIDA, aTerra = asciutto && c.era >= .5 && R[0] >= UMIDA && (c.nebbiaD ?? 0) > -.25 && !(T[0] - c.tBasse > 5) && !(c.terra > .55 && p < .35);
+  // svanita: di notte il satellite ha la vista libera e la nube bassa che c'era non la vede più. Può restare solo una nebbia troppo sottile per lui: dipende da quanto tempo fa si vedeva, da quanto è vicina quella che si vede ancora (resta) e dall'aria al suolo, che per una nebbia deve essere satura
+  let u = 0; for (let i = 0; i < n && Z[i] < MEDIE; i++) if (Z[i] - h > 100 && R[i] > u) u = R[i]; const svanita = c.persa > .5 && p != null && c.resta < SECCA * Math.min(2, T[0] - rugiadaUR(T[0], 100 * Math.min(1, R[0]))), asciutto = basse >= 50 && p != null && u < UMIDA, aTerra = !svanita && asciutto && c.era >= .5 && R[0] >= UMIDA && (c.nebbiaD ?? 0) > -.25 && !(T[0] - c.tBasse > 5) && !(c.terra > .55 && p < .35);
   // se il satellite vede bene la nube bassa, a dire se tocca terra è soprattutto la colonna d'aria: dove è satura fin dal suolo era nebbia 178 volte su 233, dove comincia più in alto 16 su 80 (aeroporti e visibilimetri, dicembre 2026).
   // Vicino a uno strumento (terra) decide lui, qualunque sia la base che dà il modello: la sera del 29 dicembre a Tribano la metteva a 500 m e si vedeva a 146 m
-  const nota = aTerra || (c.diretta > .5 && z != null ? ((s.base <= z - 60 ? s.base : Math.max(h, z - 250)) - h < 90 ? p >= .35 : p >= .5 && c.terra > .4) : p >= .5), secca = p == null ? alSuolo && R[0] < .88 : !nota, suolo = x => x && x[0] - h <= 60 && x[1] - h < 700, nebbiaMod = mod && !secca ? mod.find(suolo) : null;
+  const nota = aTerra || (!svanita && c.diretta > .5 && z != null ? ((s.base <= z - 60 ? s.base : Math.max(h, z - 250)) - h < 90 ? p >= .35 : p >= .5 && c.terra > .4) : p >= .5), secca = p == null ? alSuolo && R[0] < .88 : !nota, suolo = x => x && x[0] - h <= 60 && x[1] - h < 700, nebbiaMod = mod && !secca ? mod.find(suolo) : null;
   const chi = c.pBasse > .3 ? c.etaBasse > 14 ? 'memoria' : 'satellite' : 'modello', chiSuolo = c.terra >= .4 && c.nebbiaD > -.1 ? 'terra' : c.era >= .5 ? c.etaBasse > 14 ? 'memoria' : 'satellite' : 'modello';
   const senza = () => { basse = 0; tot = 100 * (1 - (1 - medie / 100) * (1 - (c.alteTot ?? 0) / 100)); };
   if (sat && c.alte >= 40 && c.zAlte > 0) velo = c.veloA > 0 ? [c.veloDa, c.veloA] : velatura(Z, P, T, n, c.zAlte);
-  if (asciutto && !nota && !(c.diretta > .5)) senza();
+  if (svanita || asciutto && !nota && !(c.diretta > .5)) senza();
   if (basse >= 50) {
     // il satellite a volte dice solo che sotto un velo c'è un'altra nube, non a che quota: è lo strato del modello, se ne ha uno, altrimenti dove l'aria è più umida, fino a 5000 m. Nebbia solo se è nota
     const cieca = z == null && mod && chi !== 'modello' && !nebbiaMod && !nota, bassi = cieca ? mod.filter(m => m[0] < 5000) : [];

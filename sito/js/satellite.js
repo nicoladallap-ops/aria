@@ -3,7 +3,7 @@
 // Due cose che il satellite da solo sbaglia: le nubi ferme sopra una catena di monti, che il vento porterebbe avanti e invece da una parte si dissolvono e dall'altra si riformano di continuo (arrivi), e la nebbia: di notte è fredda quasi come il suolo, e sotto nubi più alte non si vede. Quella la decide terra.js, con quello che si misura al suolo.
 import { leggiFile, colonna, aQuota } from './sfondo.js';
 import { sole } from './fisica.js';
-import { attesa } from './terra.js';
+import { attesa, resiste } from './terra.js';
 const RT = 6371, DS = 42164, LS = -.28 * Math.PI / 180, PI = Math.PI / 180, KY = 111200, kx = lat => KY * Math.cos(lat * PI), fra = (x, a, b) => Math.max(a, Math.min(b, x));
 /** Da questa quota in su una nube è alta: viaggia con il vento in quota e nasconde quello che c'è sotto. Sotto MEDIA conta come bassa. */
 export const ALTA = 5000, MEDIA = 3000;
@@ -18,7 +18,7 @@ const dalNodo = (f, nx, ny, X, Y) => { X = fra(X / PASSO, 0, nx - 1.001); Y = fr
 /** Quante caselle ci sono da qui al bordo utile dell'immagine. A nord se ne perdono di più: il satellite guarda da sud, e una nube alta gli appare spostata di una decina di km. */
 const alBordo = (P, X, Y) => Math.min(X - 2, Y - 2, P.W - 3 - X, P.H - 10 - Y);
 /** Quanto ci si fida del vento per far arrivare le nubi alte e per portarle via, da 0 (restano dove sono) a 1: con meno del 30 % di arrivi giusti nell'ultima ora niente, sopra il 60 in pieno; per le partenze 20 e 50. */
-const FIDUCIA = [[.3, .6], [.2, .5]], CREPUSCOLO = 5.2, DUBBIO = 25, GIORNO = 10;
+const FIDUCIA = [[.3, .6], [.2, .5]], CREPUSCOLO = 5.2, DUBBIO = 15, GIORNO = 10;
 
 /** Di quante caselle, verso est e verso nord, appare spostata una nube per ogni km di quota: il satellite sta sopra l'equatore e la vede di sbieco. */
 export function sbieco(lat, lon, g) {
@@ -78,10 +78,11 @@ const NEBBIA = 600, MAI = 1e4;
 /** Dall'immagine guardata a quella che serve, un piano alla volta. A: quota delle nubi alte (0 dove non ci sono). M: quota delle nubi medie (0 dove non ci sono, NaN mai viste) e N minuti da quando si è visto quel piano.
     B: l'ultima cosa vista sotto i 3000 m (0 sereno, 100 nube bassa, 255 mai visto), E minuti da allora, K temperatura della cima. F: minuti da quando si è vista nebbia, con niente sopra; ripartono da mai appena si rivede il suolo.
     O: quanto sono spesse le nubi alte (%), da una velatura che si vede appena a una coltre.
-    D: da quanti minuti, al buio, si vede il suolo senza nubi basse nelle caselle accanto (0 di giorno, al massimo 120; dove una nube copre la vista il conto si ferma). Una nebbia sottile di notte va e viene: per toglierla un solo sguardo non basta, ci vuole il suolo visto per 25 minuti di fila.
+    D: da quanti minuti, al buio, si vede il suolo senza nubi basse nelle caselle accanto (0 di giorno, al massimo 120; dove una nube copre la vista il conto si ferma). Una nebbia sottile di notte va e viene: per toglierla un solo sguardo non basta, ci vogliono due immagini di fila.
+    L: 1 dove in questa immagine si vede bene fino in basso, 0 dove qualcosa copre.
     prima: la stessa cosa per l'immagine precedente; quota: funzione di campoQuota; qui: quello che ne dice il modello (luogo in foto.js). */
 export function elabora(q, prima, quota, qui = { suolo: () => 0, mezza: () => 0, opaca: () => 1 }) {
-  const { W, H } = q, n = W * H, r = raddrizza(q, quota), CREDE = 60, X = v => new Float32Array(n).fill(v), M = X(NaN), N = X(MAI), B = X(255), E = X(MAI), K = X(NaN), F = X(MAI), O = X(0), dt = prima ? (q.t - prima.t) / 6e4 : 0, serene = new Uint8Array(n), notte = Array.from({ length: H }, (_, y) => sole(q.t, q.lat0 + y * q.dlat, q.lon0 + q.dlon * W / 2) <= CREPUSCOLO);
+  const { W, H } = q, n = W * H, r = raddrizza(q, quota), CREDE = 60, X = v => new Float32Array(n).fill(v), M = X(NaN), N = X(MAI), B = X(255), E = X(MAI), K = X(NaN), F = X(MAI), O = X(0), L = X(0), dt = prima ? (q.t - prima.t) / 6e4 : 0, serene = new Uint8Array(n), notte = Array.from({ length: H }, (_, y) => sole(q.t, q.lat0 + y * q.dlat, q.lon0 + q.dlon * W / 2) <= CREPUSCOLO);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const o = y * W + x, v = r.V[o], lat = q.lat0 + y * q.dlat, lon = q.lon0 + x * q.dlon; if (prima) { M[o] = prima.M[o]; N[o] = Math.min(MAI, prima.N[o] + dt); B[o] = prima.B[o]; E[o] = Math.min(MAI, prima.E[o] + dt); K[o] = prima.K[o]; F[o] = Math.min(MAI, prima.F[o] + dt); }
     if (v === 0) serene[o] = 1; if (v === 0 && notte[y] && prima?.B[o] === 100 && prima.E[o] < 240 && (prima.D?.[o] ?? 0) + dt < DUBBIO) { M[o] = 0; N[o] = 0; } else if (v === 0) { M[o] = 0; N[o] = 0; B[o] = 0; E[o] = 0; K[o] = NaN; F[o] = MAI; } else if (v === 1) { M[o] = 0; N[o] = 0; B[o] = 100; E[o] = 0; K[o] = r.T[o]; if (r.Q[o] - qui.suolo(lat, lon) < NEBBIA) F[o] = 0; } else if (v === 2) { M[o] = r.Q[o]; N[o] = 0; } else if (v === 5) { if (B[o] !== 100 || E[o] > CREDE) { B[o] = 0; E[o] = 0; K[o] = NaN; F[o] = MAI; } }          // sotto un velo sembra sereno: vale se nell'ultima ora non si è vista bene una nube bassa
@@ -90,9 +91,9 @@ export function elabora(q, prima, quota, qui = { suolo: () => 0, mezza: () => 0,
       const era = M[o] > 0 && N[o] <= 60, m = era ? M[o] : B[o] === 100 && E[o] <= 180 ? 0 : qui.mezza(lat, lon); if (m) { M[o] = m; N[o] = 0; } else { if (B[o] !== 100 || E[o] > 180) K[o] = NaN; B[o] = 100; E[o] = 0; }
     }
   }
-  for (let o = 0; o < n; o++) if (r.A[o] > 0) O[o] = 100 * qui.opaca(q.lat0 + (o / W | 0) * q.dlat, q.lon0 + o % W * q.dlon, r.A[o], r.C[o], B[o] === 100 ? K[o] : NaN);
+  for (let o = 0; o < n; o++) if (!(r.A[o] > 0)) L[o] = r.V[o] === 2 || r.V[o] === 6 ? 0 : 1; else O[o] = 100 * qui.opaca(q.lat0 + (o / W | 0) * q.dlat, q.lon0 + o % W * q.dlon, r.A[o], r.C[o], B[o] === 100 ? K[o] : NaN);
   const D = new Float32Array(n); for (let y = 0; y < H; y++) { if (!notte[y]) continue; for (let x = 0; x < W; x++) { const o = y * W + x; if (!serene[o]) { D[o] = r.V[o] === 1 ? 0 : prima?.D?.[o] ?? 0; continue; } let nube = false; for (let b = Math.max(0, y - 1); b <= Math.min(H - 1, y + 1); b++) for (let a = Math.max(0, x - 1); a <= Math.min(W - 1, x + 1); a++) if (B[b * W + a] === 100 && E[b * W + a] === 0) nube = true; if (!nube) D[o] = Math.min(120, (prima?.D?.[o] ?? 0) + Math.min(35, dt)); } }
-  return { t: q.t, W, H, lon0: q.lon0, lat0: q.lat0, dlon: q.dlon, dlat: q.dlat, A: r.A, O, M, N, B, E, K, F, D };
+  return { t: q.t, W, H, lon0: q.lon0, lat0: q.lat0, dlon: q.dlon, dlat: q.dlat, A: r.A, O, M, N, B, E, K, F, D, L };
 }
 /** Quota delle nubi alte attorno a ogni nodo della maglia larga: media di quelle entro un centinaio di km, e un poco di tutte. */
 export function quotaAttorno(P) {
@@ -122,18 +123,18 @@ export function arrivi(F, S) {
   return { z, si, va };
 }
 // ---- file: stessa forma di quelli del modello, un byte per casella e differenze dai vicini
-const MIN_ = v => Math.min(1270, v), CAMPI = [['A', 0, 50, v => v], ['O', 0, 5, v => v], ['M', -50, 50, v => Number.isFinite(v) ? v : -50], ['N', 0, 5, MIN_], ['B', 0, 1, v => v], ['E', 0, 5, MIN_], ['K', -90.5, .5, v => Number.isFinite(v) ? v : -90.5], ['F', 0, 5, MIN_], ['D', 0, 5, MIN_]];
+const MIN_ = v => Math.min(1270, v), CAMPI = [['A', 0, 50, v => v], ['O', 0, 5, v => v], ['M', -50, 50, v => Number.isFinite(v) ? v : -50], ['N', 0, 5, MIN_], ['B', 0, 1, v => v], ['E', 0, 5, MIN_], ['K', -90.5, .5, v => Number.isFinite(v) ? v : -90.5], ['F', 0, 5, MIN_], ['D', 0, 5, MIN_], ['L', 0, 1, v => v]];
 /** Byte da comprimere per scrivere un'immagine elaborata. */
 export function impacca(P) {
   const { W, H } = P, n = W * H, testa = new TextEncoder().encode(JSON.stringify({ tipo: 'nubi', t: P.t, griglia: { lon0: P.lon0, lat0: P.lat0, dlon: P.dlon, dlat: P.dlat, nx: W, ny: H }, ...(P.larga ? { larga: { z: Array.from(P.larga.z, v => Math.round(v / 50)), si: Array.from(P.larga.si, v => Math.round(v * 100)), ...(P.larga.va ? { va: Array.from(P.larga.va, v => Math.round(v * 100)) } : {}) } } : {}), campi: CAMPI.map(([k, a, s]) => [k, -1, W, H, a, s, 0]) })), out = new Uint8Array(4 + testa.length + CAMPI.length * n); new DataView(out.buffer).setUint32(0, testa.length, true); out.set(testa, 4); let o = 4 + testa.length;
-  for (const [k, a, s, f] of CAMPI) { const v = Uint8Array.from(P[k], x => fra(Math.round((f(x) - a) / s), 0, 255)); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; out[o + i] = v[i] - (x ? v[i - 1] : 0) - (y ? v[i - W] : 0) + (x && y ? v[i - W - 1] : 0); } o += n; }
+  for (const [k, a, s, f] of CAMPI) { const v = Uint8Array.from(P[k] ?? new Uint8Array(n).fill(1), x => fra(Math.round((f(x) - a) / s), 0, 255)); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; out[o + i] = v[i] - (x ? v[i - 1] : 0) - (y ? v[i - W] : 0) + (x && y ? v[i - W - 1] : 0); } o += n; }
   return out;
 }
 /** Legge un'immagine elaborata; null se è scritta con un formato di prima. Quelle grezze, con i colori ancora da interpretare, tornano come foto: { ir, giorno, notte }. */
 export async function leggiImmagine(buf) {
   const t = await leggiFile(buf), g = t.griglia, f = k => t.c[k]?.[-1].f, o = { t: t.t, W: g.nx, H: g.ny, lon0: g.lon0, lat0: g.lat0, dlon: g.dlon, dlat: g.dlat }, mai = v => v >= 1270 ? MAI : v;
   if (f('IR')) { const tre = p => f(p + 'R') ? [f(p + 'R'), f(p + 'G'), f(p + 'B')] : null; return { ...o, ir: f('IR'), giorno: tre('G'), notte: tre('N') }; }
-  return f('F') ? { ...o, A: f('A'), O: f('O') || new Float32Array(g.nx * g.ny).fill(100), M: f('M').map(v => v < 0 ? NaN : v), N: f('N').map(mai), B: f('B'), E: f('E').map(mai), K: f('K').map(v => v <= -90 ? NaN : v), F: f('F').map(mai), D: f('D'), larga: t.larga ? { z: Float32Array.from(t.larga.z, v => v * 50), si: Float32Array.from(t.larga.si, v => v / 100), va: t.larga.va ? Float32Array.from(t.larga.va, v => v / 100) : null } : null } : null;
+  return f('F') ? { ...o, A: f('A'), O: f('O') || new Float32Array(g.nx * g.ny).fill(100), M: f('M').map(v => v < 0 ? NaN : v), N: f('N').map(mai), B: f('B'), E: f('E').map(mai), K: f('K').map(v => v <= -90 ? NaN : v), F: f('F').map(mai), D: f('D'), L: f('L') || null, larga: t.larga ? { z: Float32Array.from(t.larga.z, v => v * 50), si: Float32Array.from(t.larga.si, v => v / 100), va: t.larga.va ? Float32Array.from(t.larga.va, v => v / 100) : null } : null } : null;
 }
 
 /** Quanto cielo copre il modello a ogni piano (%): basse sotto MEDIA, medie fino ad ALTA, alte; t, nei primi 160 m dal suolo: la sua nebbia, o quasi. Se il file non ha la copertura per livello, quello che non è basso vale sia medio sia alto, e le basse valgono anche per la nebbia. */
@@ -144,12 +145,18 @@ function delModello(S) {
 }
 /** Dall'infrarosso alla vista: alla luce una velatura è circa due volte e mezza più spessa che nell'infrarosso. Se nell'infrarosso ferma il 6 % copre il 14, se ne ferma il 30 copre il 57, il 60 l'89. */
 const ALLA_VISTA = 2.4;
+/** Quanti km ci sono da ogni casella alla nube bassa più vicina che si vede in questo momento (99 se non ce n'è): due passate, avanti e indietro. */
+export function lontana(P) {
+  const { W, H } = P, kx = P.dlon * 77.4, ky = P.dlat * 111.2, kd = Math.hypot(kx, ky), D = new Float32Array(W * H).fill(99); for (let o = 0; o < W * H; o++) if (P.B[o] === 100 && P.E[o] === 0) D[o] = 0;
+  const passa = (y, x, dy) => { const o = y * W + x, r = o + dy * W, su = y + dy >= 0 && y + dy < H; let d = D[o]; if (su) { d = Math.min(d, D[r] + ky); if (x > 0) d = Math.min(d, D[r - 1] + kd); if (x < W - 1) d = Math.min(d, D[r + 1] + kd); } D[o] = d; };
+  for (const [da, a, p] of [[0, H, 1], [H - 1, -1, -1]]) for (let y = da; y !== a; y += p) { for (let x = 0; x < W; x++) passa(y, x, -p); for (let x = 1; x < W; x++) D[y * W + x] = Math.min(D[y * W + x], D[y * W + x - 1] + kx); for (let x = W - 2; x >= 0; x--) D[y * W + x] = Math.min(D[y * W + x], D[y * W + x + 1] + kx); } return D;
+}
 /** Mette nello sfondo S, all'ora t, le nubi viste nell'immagine P, un piano alla volta. Cambia nubi e nubiBasse (%), e aggiunge: medie (%), zMedie (m, la cima vista) e pMedie, quanto conta l'immagine per loro; alte (%), zAlte e pAlte, lo stesso per quelle alte viste dal satellite; alteTot, le alte con il modello dove l'immagine non arriva;
     spesse (0-1) quanto coprono davvero quelle alte: poco se sono velature sottili; in nubi contano così;
-    pBasse quanto conta l'immagine per le basse e etaBasse da quanti minuti non si vedono, perché coperte; libero (0-1) dove sotto si è visto sereno, tBasse la temperatura della cima bassa, era (0-1) la nebbia vista prima che la coprissero nubi più alte, orlo (0-1) quanto le nubi alte vengono da dentro l'immagine e non da oltre il bordo; basseMod, medieMod, alteMod e nubiMod quelle del solo modello; diretta (0-1) quanto il satellite vede bene là sotto in questo momento; nebbiaL quanto ci si aspetta la nebbia prima di guardare le misure da terra (attesa, in terra.js). */
+    pBasse quanto conta l'immagine per le basse e etaBasse da quanti minuti non si vedono, perché coperte; libero (0-1) dove sotto si è visto sereno, tBasse la temperatura della cima bassa, era (0-1) la nebbia vista prima che la coprissero nubi più alte, orlo (0-1) quanto le nubi alte vengono da dentro l'immagine e non da oltre il bordo; basseMod, medieMod, alteMod e nubiMod quelle del solo modello; diretta (0-1) quanto il satellite vede bene là sotto in questo momento; persa (0-1) dove, di notte, si ricorda una nube bassa che nell'ultima immagine, senza niente sopra, non si vede più, e resta quanto è probabile che ci sia ancora (resiste); nebbiaL quanto ci si aspetta la nebbia prima di guardare le misure da terra (attesa, in terra.js). */
 export function applica(S, P, t) {
   if (!S.nubi || !S.nubiBasse) return S;
-  const g = S.g, n = g.nx * g.ny, h = (t - P.t) / 36e5, { W, H } = P, N = k => new Float32Array(n).fill(k), nubi = N(0), basse = N(0), medie = N(0), zMedie = N(NaN), pMedie = N(0), alte = N(0), zAlte = N(NaN), pAlte = N(0), alteTot = N(0), spesse = N(NaN), libero = N(0), tBasse = N(NaN), era = N(0), orlo = N(1), pBasse = N(0), etaBasse = N(NaN), diretta = N(0), nebbiaL = N(0), dt = Math.abs(h) < .1 ? 0 : h * 3600, mod = delModello(S);
+  const g = S.g, n = g.nx * g.ny, h = (t - P.t) / 36e5, { W, H } = P, N = k => new Float32Array(n).fill(k), nubi = N(0), basse = N(0), medie = N(0), zMedie = N(NaN), pMedie = N(0), alte = N(0), zAlte = N(NaN), pAlte = N(0), alteTot = N(0), spesse = N(NaN), libero = N(0), tBasse = N(NaN), era = N(0), orlo = N(1), pBasse = N(0), etaBasse = N(NaN), diretta = N(0), persa = N(0), resta = N(9), nebbiaL = N(0), dt = Math.abs(h) < .1 ? 0 : h * 3600, mod = delModello(S);
   const luce = Array.from({ length: 80 }, (_, k) => sole(P.t - k * 6e5, g.lat0 + g.dlat * g.ny / 2, g.lon0 + g.dlon * g.nx / 2) > 5 ? 1 : 0);          // era giorno, k decine di minuti prima dell'immagine?
   const [lx, ly] = larga(P), si = dt > 0 ? P.larga?.si : null, va = dt > 0 ? P.larga?.va : null, vA = dt ? correnti(S, P, P.larga?.z ?? quotaAttorno(P)) : null, passi = Math.min(18, Math.ceil(Math.abs(dt) / 600));
   // da dove viene la nube che adesso sta in (x, y): si torna indietro con il vento alla sua quota, a passi di dieci minuti. Dove adesso è sereno e il vento ultimamente non faceva arrivare niente, si torna indietro meno, o per niente; lo stesso dove c'è una nube e il vento ultimamente non la portava via.
@@ -158,6 +165,7 @@ export function applica(S, P, t) {
     let X = x, Y = y, fuori = 0, c = 0, m = 0; const x0 = Math.round(x), y0 = Math.round(y); if (si) for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) { const a = x0 + p, b = y0 + q; if (a >= 0 && b >= 0 && a < W && b < H) { m++; if (C[b * W + a] > 0) c++; } } const quanto = c < m / 2 ? si : va;
     for (let k = 0; k < passi; k++) { const f = dt / passi * (quanto ? dalNodo(quanto, lx, ly, X, Y) : 1), u = dalNodo(U, lx, ly, X, Y) * f, v = dalNodo(V, lx, ly, X, Y) * f, qui = Math.max(0, alBordo(P, X, Y)), poi = alBordo(P, X - u, Y - v), e = poi >= 0 ? 1 : qui / (qui - poi); X -= u * e; Y -= v * e; fuori += (1 - e) * Math.hypot(u, v); } return [Math.round(X), Math.round(Y), fuori];
   };
+  const nera = Array.from({ length: g.ny }, (_, j) => sole(P.t, g.lat0 + j * g.dlat, g.lon0 + g.dlon * g.nx / 2) <= 1), via = nera.some(x => x) ? lontana(P) : null;          // l'immagine è di notte piena? Finché c'è luce le gocce a 3,8 micron non si vedono, e una nube che sparisce non vuol dire niente
   for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) {
     const o = j * g.nx + i, x = (g.lon0 + i * g.dlon - P.lon0) / P.dlon, y = (g.lat0 + j * g.dlat - P.lat0) / P.dlat, attorno = (X, Y, f) => { for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const a = X + p, b = Y + q; if (a >= 0 && b >= 0 && a < W && b < H) f(b * W + a, p, q); } };
     // alte. Con il vento forte la nube può venire da oltre il bordo dell'immagine: vale quello che c'è al bordo, sempre meno più viene da lontano (un terzo dopo 100 km), e il modello subentra piano
@@ -165,11 +173,11 @@ export function applica(S, P, t) {
     // medie: ferme, dove si sono viste; coperte da nubi alte valgono l'ultima volta che si sono viste, e presto il modello
     let me = 0, zm = 0, wM = 0; m = 0; attorno(Math.round(x), Math.round(y), k => { m++; if (!Number.isFinite(P.M[k])) return; const w = vale.medie(Math.abs(h) + P.N[k] / 60); wM += w; if (P.M[k] > 0) { me += w; zm += w * P.M[k]; } }); if (me > 0) zMedie[o] = zm / me; me = wM > 0 ? me / wM : 0; wM = m ? wM / m : 0;
     // basse: ferme, dove si è visto sotto; più tempo è passato, più conta il modello
-    let b = 0, noto = 0, eta = 0, k0 = NaN, d0 = 99, ne = 0, di = 0, lu = 0; attorno(Math.round(x), Math.round(y), (k, p, q) => { if (P.F[k] < MAI) ne += vale.basse(Math.abs(h) + P.F[k] / 60); if (P.B[k] >= 255) return; noto++; eta += P.E[k]; if (P.E[k] <= 15 && !(P.A[k] > 0) && (P.B[k] === 0 || Number.isFinite(P.K[k]))) di++; if (P.B[k] === 0) lu += luce[Math.min(79, Math.round(P.E[k] / 10))]; if (P.B[k] === 100) b++; if (Number.isFinite(P.K[k]) && Math.abs(p) + Math.abs(q) < d0) { d0 = Math.abs(p) + Math.abs(q); k0 = P.K[k]; } });
-    const wB = noto ? noto / 9 * vale.basse(Math.abs(h) + eta / noto / 60) : 0; b = noto ? b / noto : 0; era[o] = ne / 9; pBasse[o] = wB; if (noto) etaBasse[o] = eta / noto; diretta[o] = di / 9 * vale.basse(Math.abs(h)); nebbiaL[o] = attesa(era[o], noto ? wB * lu / noto : 0, mod.t[o] / 100);
+    let b = 0, noto = 0, eta = 0, k0 = NaN, d0 = 99, ne = 0, di = 0, lu = 0, pe = 0, re = 0; attorno(Math.round(x), Math.round(y), (k, p, q) => { const persa_ = nera[j] && P.B[k] === 100 && P.E[k] > 5 && !(P.A[k] > 0) && (!P.L || P.L[k] > 0), l = persa_ ? resiste(P.E[k] + Math.abs(h) * 60, via[k], P.D[k] > 0) : 9; if (persa_) { pe++; re += l; } if (P.F[k] < MAI) ne += vale.basse(Math.abs(h) + P.F[k] / 60) / (1 + Math.exp(-l)); if (P.B[k] >= 255) return; noto++; eta += P.E[k]; if (P.E[k] <= 15 && !(P.A[k] > 0) && (P.B[k] === 0 || Number.isFinite(P.K[k]))) di++; if (P.B[k] === 0) lu += luce[Math.min(79, Math.round(P.E[k] / 10))]; if (P.B[k] === 100) b++; if (Number.isFinite(P.K[k]) && Math.abs(p) + Math.abs(q) < d0) { d0 = Math.abs(p) + Math.abs(q); k0 = P.K[k]; } });
+    const wB = noto ? noto / 9 * vale.basse(Math.abs(h) + eta / noto / 60) : 0; b = noto ? b / noto : 0; era[o] = ne / 9; pBasse[o] = wB; if (noto) etaBasse[o] = eta / noto; diretta[o] = di / 9 * vale.basse(Math.abs(h)); persa[o] = pe / 9; if (pe) resta[o] = re / pe; nebbiaL[o] = attesa(era[o], noto ? wB * lu / noto : 0, mod.t[o] / 100);
     const B = wB * b + (1 - wB) * mod.b[o] / 100, Q = wM * me + (1 - wM) * mod.m[o] / 100, R = wA * a * (spesse[o] || 0) + (1 - wA) * mod.a[o] / 100; basse[o] = 100 * B; medie[o] = 100 * Q; pMedie[o] = wM; alteTot[o] = 100 * R; nubi[o] = 100 * (1 - (1 - B) * (1 - Q) * (1 - R)); alte[o] = 100 * a; pAlte[o] = wA; libero[o] = wB * (1 - b); if (wB > .3) tBasse[o] = k0; orlo[o] = dentro;
   }
-  return Object.assign(S, { nubiMod: S.nubi, basseMod: mod.b, medieMod: mod.m, alteMod: mod.a, nubi, nubiBasse: basse, medie, zMedie, pMedie, alte, zAlte, pAlte, alteTot, spesse, pBasse, etaBasse, libero, tBasse, era, orlo, diretta, nebbiaL, nebbiaD: N(0), scartoN: N(0), scartoP: N(0), terra: N(0), notte: sole(t, 45.9, 11.7) < GIORNO, sat: { t: P.t, ore: h } });
+  return Object.assign(S, { nubiMod: S.nubi, basseMod: mod.b, medieMod: mod.m, alteMod: mod.a, nubi, nubiBasse: basse, medie, zMedie, pMedie, alte, zAlte, pAlte, alteTot, spesse, pBasse, etaBasse, libero, tBasse, era, orlo, diretta, persa, resta, nebbiaL, nebbiaD: N(0), scartoN: N(0), scartoP: N(0), terra: N(0), notte: sole(t, 45.9, 11.7) < GIORNO, sat: { t: P.t, ore: h } });
 }
 /** Quanto il modello aveva ragione, confrontato con un'immagine: caselle uguali, di troppo e mancanti (%), per tutte le nubi e per quelle basse dove si vede sotto. S: sfondo prima di applica. */
 export function verifica(S, P) {

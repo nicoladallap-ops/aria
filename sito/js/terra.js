@@ -11,6 +11,9 @@ export const quanta = vis => fra(Math.log(3000 / Math.max(vis, 1)) / Math.log(3)
     I pesi stanno in mezzo tra quelli di sei giorni di nebbia con il satellite (22-29 dicembre 2026) e quelli di due inverni di aeroporti con ICON-D2, dove la nebbia del modello con l'aria satura era vera 4 volte su 10. */
 export const PESI = { base: -2.2, era: 2, visto: -1.35, mod: 2.35, scarto: -1.8 };
 export const attesa = (era, visto, mod) => PESI.base + PESI.era * era + PESI.visto * visto + PESI.mod * mod;
+/** Di notte il satellite ha la vista libera e una nube bassa di poco prima non la vede più: c'è ancora? Logaritmo del rapporto tra sì e no, con l'aria al suolo satura; ogni grado che manca alla saturazione, fino a due, lo abbassa di SECCA. minuti: da quando non si vede; km: dalla nube bassa più vicina che si vede; suolo: lì adesso si vede proprio il suolo.
+    Ricavato da 343 casi agli aeroporti e ai visibilimetri, in quattordici notti d'autunno (5 novembre - 16 dicembre 2026) e sei di Natale: dopo 20 minuti c'era ancora 9 volte su 10, dopo due ore una su 10; a meno di 3 km da una nebbia che si vede 8 su 10, oltre 12 km una su 20. Così ha ragione 85-86 volte su 100. */
+export const SECCA = 1.87, resiste = (minuti, km, suolo) => 2.04 - .87 * Math.log2(fra(minuti, 10, 240) / 30) - .93 * Math.log2(fra(km, 2, 30) / 5) - (suolo ? .73 : 0);
 /** Fin dove vale una misura: chilometri, e metri di dislivello. RUMORE è la parte che cambia da un posto all'altro: per la nebbia non è un errore dello strumento, è nebbia che c'è lì e non più in là, e vale entro pochi chilometri (qui). */
 const KM = { nebbia: 20, cielo: 30, sole: 12, umidita: 8, qui: 3 }, DZ = 80, RUMORE = .3;
 /** Quanto dura una correzione: dello scarto tra quello che si misura e quello che ci si aspettava dopo un'ora resta il 63 %, dopo due il 46, dopo tre il 33 (12 visibilimetri, 28 e 29 dicembre 2026). */
