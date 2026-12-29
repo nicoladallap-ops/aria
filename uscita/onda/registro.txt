@@ -1,86 +1,30 @@
 corse 2026-12-28T12 2026-12-29T12 25
 livelli [(43, 2550), (40, 3010), (38, 3348), (35, 3900), (32, 4515), (28, 5446), (25, 6241), (22, 7133), (19, 8140), (16, 9285), (13, 10603), (11, 11603), (8, 13348)] fette 33
-manca 2026-12-28 21:00:00+00:00 1 KeyError 30
-manca 2026-12-28 21:00:00+00:00 3 KeyError 30
-manca 2026-12-28 21:00:00+00:00 6 KeyError 30
-manca 2026-12-28 21:00:00+00:00 9 KeyError 30
-manca 2026-12-28 22:00:00+00:00 1 KeyError 30
-manca 2026-12-28 23:00:00+00:00 1 KeyError 30
-manca 2026-12-29 00:00:00+00:00 1 KeyError 30
-manca 2026-12-29 00:00:00+00:00 3 KeyError 30
-manca 2026-12-29 00:00:00+00:00 6 KeyError 30
-manca 2026-12-29 00:00:00+00:00 9 KeyError 30
-manca 2026-12-29 00:00:00+00:00 12 KeyError 30
-manca 2026-12-29 01:00:00+00:00 1 KeyError 30
-manca 2026-12-29 02:00:00+00:00 1 KeyError 30
-manca 2026-12-29 03:00:00+00:00 1 KeyError 30
-manca 2026-12-29 03:00:00+00:00 3 KeyError 30
-manca 2026-12-29 03:00:00+00:00 6 KeyError 30
-manca 2026-12-29 03:00:00+00:00 9 KeyError 30
-manca 2026-12-29 03:00:00+00:00 12 KeyError 30
-manca 2026-12-29 04:00:00+00:00 1 KeyError 30
-manca 2026-12-29 05:00:00+00:00 1 KeyError 30
-manca 2026-12-29 06:00:00+00:00 1 KeyError 30
-manca 2026-12-29 06:00:00+00:00 3 KeyError 30
-manca 2026-12-29 06:00:00+00:00 6 KeyError 30
-manca 2026-12-29 06:00:00+00:00 9 KeyError 30
-manca 2026-12-29 06:00:00+00:00 12 KeyError 30
-manca 2026-12-29 07:00:00+00:00 1 KeyError 30
-manca 2026-12-29 08:00:00+00:00 1 KeyError 30
-manca 2026-12-29 08:00:00+00:00 3 KeyError 30
-manca 2026-12-29 08:00:00+00:00 6 KeyError 30
-manca 2026-12-29 08:00:00+00:00 9 KeyError 30
-manca 2026-12-29 08:00:00+00:00 12 KeyError 30
-manca 2026-12-29 09:00:00+00:00 1 KeyError 30
-manca 2026-12-29 09:00:00+00:00 3 KeyError 30
-manca 2026-12-29 09:00:00+00:00 6 KeyError 30
-manca 2026-12-29 09:00:00+00:00 9 KeyError 30
-manca 2026-12-29 09:00:00+00:00 12 KeyError 30
-manca 2026-12-29 10:00:00+00:00 1 KeyError 30
-manca 2026-12-29 10:00:00+00:00 3 KeyError 30
-manca 2026-12-29 10:00:00+00:00 6 KeyError 30
-manca 2026-12-29 10:00:00+00:00 9 KeyError 30
-manca 2026-12-29 10:00:00+00:00 12 KeyError 30
-manca 2026-12-29 11:00:00+00:00 1 KeyError 30
-manca 2026-12-29 11:00:00+00:00 3 KeyError 30
-manca 2026-12-29 11:00:00+00:00 6 KeyError 30
-manca 2026-12-29 11:00:00+00:00 9 KeyError 30
-manca 2026-12-29 11:00:00+00:00 12 KeyError 30
-manca 2026-12-29 12:00:00+00:00 1 KeyError 30
-manca 2026-12-29 12:00:00+00:00 3 KeyError 30
-manca 2026-12-29 12:00:00+00:00 6 KeyError 30
-manca 2026-12-29 12:00:00+00:00 9 KeyError 30
-manca 2026-12-29 12:00:00+00:00 12 KeyError 30
-manca 2026-12-29 13:00:00+00:00 1 KeyError 30
-ore di modello 0 in 83 s
-strati 75 ['msg_cth', 'msg_fes:cth', 'msg_fes:rgb_airmass', 'msg_fes:rgb_tropicalairmass', 'msg_fes:wv062', 'msg_iodc:cth', 'msg_iodc:rgb_airmass', 'msg_iodc:rgb_tropicalairmass', 'msg_iodc:wv062', 'mtg_fd:rgb_cloudphase', 'mtg_fd:rgb_cloudtype']
-foto 16
-vapore ['msg_fes:wv062']
-msg_fes:wv062 16
-pallone Rivolto 2026-12-28 12:00:00 187046
-pallone Rivolto 2026-12-29 00:00:00 467612
-no https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-29+12%3A00%3A00&id=16045&src=UNKNOWN&type=TEXT%3ALIST HTTP Error 400: Bad Request
-pallone Rivolto 2026-12-29 12:00:00 None
-no https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-28+12%3A00%3A00&id=11120&src=UNKNOWN&type=TEXT%3ALIST HTTP Error 400: Bad Request
-pallone Innsbruck 2026-12-28 12:00:00 None
-no https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-29+00%3A00%3A00&id=11120&src=UNKNOWN&type=TEXT%3ALIST HTTP Error 400: Bad Request
-pallone Innsbruck 2026-12-29 00:00:00 None
-no https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-29+12%3A00%3A00&id=11120&src=UNKNOWN&type=TEXT%3ALIST HTTP Error 400: Bad Request
-pallone Innsbruck 2026-12-29 12:00:00 None
-no https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-28+12%3A00%3A00&id=16064&src=UNKNOWN&type=TEXT%3ALIST HTTP Error 503: Too Busy
-pallone Novara 2026-12-28 12:00:00 None
-no https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-29+00%3A00%3A00&id=16064&src=UNKNOWN&type=TEXT%3ALIST HTTP Error 503: Too Busy
-pallone Novara 2026-12-29 00:00:00 None
-pallone Novara 2026-12-29 12:00:00 4292
-pallone Monaco 2026-12-28 12:00:00 253580
-pallone Monaco 2026-12-29 00:00:00 227216
-pallone Monaco 2026-12-29 12:00:00 129560
-pallone S.Pietro Capofiume 2026-12-28 12:00:00 5930
-pallone S.Pietro Capofiume 2026-12-29 00:00:00 5150
-pallone S.Pietro Capofiume 2026-12-29 12:00:00 4760
-data_spatial/ ['data_spatial/', 'data_spatial/cams_europe/', 'data_spatial/cams_global/', 'data_spatial/cams_global_greenhouse_gases/', 'data_spatial/chmi_aladin_central_europe_2km/', 'data_spatial/chmi_aladin_cz_1km/', 'data_spatial/cma_grapes_global/', 'data_spatial/cmc_gem_gdps_15km/', 'data_spatial/cmc_gem_gdps_15km_upper_level/', 'data_spatial/cmc_gem_geps/', 'data_spatial/cmc_gem_hrdps/', 'data_spatial/cmc_gem_hrdps_west/', 'data_spatial/cmc_gem_rdps_10km/', 'data_spatial/dmi_harmonie_arome_europe/', 'data_spatial/dwd_aicon_global_native/', 'data_spatial/dwd_ewam/', 'data_spatial/dwd_gwam/', 'data_spatial/dwd_icon_d2_eps_native/', 'data_spatial/dwd_icon_d2_native/', 'data_spatial/dwd_icon_d2_native_15min/', 'data_spatial/dwd_icon_d2_native_model_level/', 'data_spatial/dwd_icon_d2_ruc_native/', 'data_spatial/dwd_icon_d2_ruc_native_15min/', 'data_spatial/dwd_icon_d2_ruc_native_model_level/', 'data_spatial/dwd_icon_eu_eps_native/', 'data_spatial/dwd_icon_eu_native/', 'data_spatial/dwd_icon_eu_native_model_level/', 'data_spatial/dwd_icon_global_eps_native/', 'data_spatial/dwd_icon_global_native/', 'data_spatial/dwd_icon_global_native_model_level/', 'data_spatial/ecmwf_aifs025_ensemble/', 'data_spatial/ecmwf_aifs025_single/', 'data_spatial/ecmwf_aifs_europe_ensemble/', 'data_spatial/ecmwf_ec46_weekly/', 'data_spatial/ecmwf_ifs/', 'data_spatial/ecmwf_ifs025/', 'data_spatial/ecmwf_ifs025_ensemble/', 'data_spatial/ecmwf_ifs_europe_ensemble/', 'data_spatial/ecmwf_wam/', 'data_spatial/ecmwf_wam025/', 'data_spatial/geosphere_claef_austria/', 'data_spatial/italia_meteo_arpae_icon_2i/', 'data_spatial/jma_gsm/', 'data_spatial/jma_msm/', 'data_spatial/jma_msm_upper_level/', 'data_spatial/knmi_harmonie_arome_europe/', 'data_spatial/knmi_harmonie_arome_netherlands/', 'data_spatial/meteofrance_arome_france0025/', 'data_spatial/meteofrance_arome_france0025_15min/', 'data_spatial/meteofrance_arome_france_hd/', 'data_spatial/meteofrance_arome_france_hd_15min/', 'data_spatial/meteofrance_arpege_europe/', 'data_spatial/meteofrance_arpege_world025/', 'data_spatial/meteofrance_currents/', 'data_spatial/meteofrance_sea_surface_temperature/', 'data_spatial/meteofrance_wave/', 'data_spatial/meteoswiss_icon_ch1/', 'data_spatial/meteoswiss_icon_ch1_ensemble/', 'data_spatial/meteoswiss_icon_ch2/', 'data_spatial/meteoswiss_icon_ch2_ensemble/', 'data_spatial/metno_nordic_pp/', 'data_spatial/ncep_aigefs025/', 'data_spatial/ncep_aigfs025/', 'data_spatial/ncep_gefs025/', 'data_spatial/ncep_gefs05/', 'data_spatial/ncep_gfs013/', 'data_spatial/ncep_gfs025/', 'data_spatial/ncep_gfswave016/', 'data_spatial/ncep_gfswave025/', 'data_spatial/ncep_hgefs025_ensemble_mean/'] []
-data_spatial/dwd_icon_d2/ ['data_spatial/dwd_icon_d2/'] []
-data_spatial/dwd_icon_d2/2026/12/ ['data_spatial/dwd_icon_d2/2026/12/'] []
-data_run/ ['data_run/', 'data_run/cams_europe/', 'data_run/cams_global/', 'data_run/cams_global_greenhouse_gases/', 'data_run/chmi_aladin_central_europe_2km/', 'data_run/chmi_aladin_cz_1km/', 'data_run/cma_grapes_global/', 'data_run/cmc_gem_gdps_15km/', 'data_run/cmc_gem_gdps_15km_upper_level/', 'data_run/cmc_gem_hrdps/', 'data_run/cmc_gem_hrdps_west/', 'data_run/cmc_gem_rdps_10km/', 'data_run/dmi_harmonie_arome_europe/', 'data_run/dwd_aicon_global_native/', 'data_run/dwd_ewam/', 'data_run/dwd_gwam/', 'data_run/dwd_icon/', 'data_run/dwd_icon_d2/', 'data_run/dwd_icon_d2_15min/', 'data_run/dwd_icon_d2_native/', 'data_run/dwd_icon_d2_native_15min/', 'data_run/dwd_icon_d2_native_model_level/', 'data_run/dwd_icon_d2_ruc_native/', 'data_run/dwd_icon_d2_ruc_native_15min/', 'data_run/dwd_icon_d2_ruc_native_model_level/', 'data_run/dwd_icon_eu/', 'data_run/dwd_icon_eu_native/', 'data_run/dwd_icon_eu_native_model_level/', 'data_run/dwd_icon_global_native/', 'data_run/dwd_icon_global_native_model_level/', 'data_run/ecmwf_aifs025_single/', 'data_run/ecmwf_aifs_europe_ensemble/', 'data_run/ecmwf_aifs_europe_ensemble_mean/', 'data_run/ecmwf_ec46_ensemble_mean/', 'data_run/ecmwf_ec46_weekly/', 'data_run/ecmwf_ifs/', 'data_run/ecmwf_ifs025/', 'data_run/ecmwf_ifs_europe_ensemble/', 'data_run/ecmwf_ifs_europe_ensemble_mean/', 'data_run/ecmwf_seas5_daily_ensemble_mean/', 'data_run/ecmwf_seas5_ensemble_mean/', 'data_run/ecmwf_seas5_monthly/', 'data_run/ecmwf_wam/', 'data_run/ecmwf_wam025/', 'data_run/geosphere_arome_austria/', 'data_run/geosphere_claef_austria/', 'data_run/italia_meteo_arpae_icon_2i/', 'data_run/jma_gsm/', 'data_run/jma_msm/', 'data_run/jma_msm_upper_level/', 'data_run/knmi_harmonie_arome_europe/', 'data_run/knmi_harmonie_arome_netherlands/', 'data_run/meteofrance_arome_france0025/', 'data_run/meteofrance_arome_france0025_15min/', 'data_run/meteofrance_arome_france_hd/', 'data_run/meteofrance_arome_france_hd_15min/', 'data_run/meteofrance_arpege_europe/', 'data_run/meteofrance_arpege_world025/', 'data_run/meteofrance_currents/', 'data_run/meteofrance_sea_surface_temperature/', 'data_run/meteofrance_wave/', 'data_run/meteoswiss_icon_ch1/', 'data_run/meteoswiss_icon_ch2/', 'data_run/metno_nordic_pp/', 'data_run/ncep_aigfs025/', 'data_run/ncep_gfs013/', 'data_run/ncep_gfs025/', 'data_run/ncep_gfswave016/', 'data_run/ncep_gfswave025/', 'data_run/ncep_hgefs025_ensemble_mean/'] []
-data_spatial/dwd_icon_d2_ruc/ ['data_spatial/dwd_icon_d2_ruc/'] []
-dati del sito 23558 kB
+manca 2026-12-28 21:00:00+00:00 9 FileNotFoundError T
+manca 2026-12-29 00:00:00+00:00 12 FileNotFoundError T
+ore di modello 50 in 91 s
+data_spatial/dwd_icon_d2_ruc_native_model_level/ ['2026/'] ['in-progress.json', 'latest.json']
+data_spatial/dwd_icon_d2_ruc_native_model_level/2026/ ['12/'] []
+data_spatial/dwd_icon_d2_ruc_native_model_level/2026/12/ ['21/', '22/', '23/', '24/', '25/', '26/', '27/', '28/', '29/'] []
+data_spatial/dwd_icon_d2_ruc_native_model_level/2026/12/29/ ['0000Z/', '0100Z/', '0200Z/', '0300Z/', '0400Z/', '0500Z/', '0600Z/', '0700Z/', '0800Z/', '0900Z/', '1000Z/', '1100Z/', '1200Z/'] []
+data_run dwd_icon_d2_ruc_native_model_level ['2026']
+data_spatial/dwd_icon_d2_native_model_level/ ['2026/'] ['in-progress.json', 'latest.json']
+data_spatial/dwd_icon_d2_native_model_level/2026/ ['12/'] []
+data_spatial/dwd_icon_d2_native_model_level/2026/12/ ['21/', '22/', '23/', '24/', '25/', '26/', '27/', '28/', '29/'] []
+data_spatial/dwd_icon_d2_native_model_level/2026/12/29/ ['0000Z/', '0300Z/', '0600Z/', '0900Z/'] []
+data_run dwd_icon_d2_native_model_level ['2026']
+data_spatial/dwd_icon_d2_ruc_native/ ['2026/'] ['in-progress.json', 'latest.json']
+data_spatial/dwd_icon_d2_ruc_native/2026/ ['12/'] []
+data_spatial/dwd_icon_d2_ruc_native/2026/12/ ['21/', '22/', '23/', '24/', '25/', '26/', '27/', '28/', '29/'] []
+data_spatial/dwd_icon_d2_ruc_native/2026/12/29/ ['0000Z/', '0100Z/', '0200Z/', '0300Z/', '0400Z/', '0500Z/', '0600Z/', '0700Z/', '0800Z/', '0900Z/', '1000Z/', '1100Z/', '1200Z/'] []
+data_run dwd_icon_d2_ruc_native ['2026']
+data_spatial/italia_meteo_arpae_icon_2i/ ['2026/'] ['in-progress.json', 'latest.json']
+data_spatial/italia_meteo_arpae_icon_2i/2026/ ['12/'] []
+data_spatial/italia_meteo_arpae_icon_2i/2026/12/ ['21/', '22/', '23/', '24/', '25/', '26/', '27/', '28/', '29/'] []
+data_spatial/italia_meteo_arpae_icon_2i/2026/12/29/ ['0000Z/'] []
+data_run italia_meteo_arpae_icon_2i ['2026']
+data_spatial/meteoswiss_icon_ch1/ ['2026/'] ['in-progress.json', 'latest.json']
+data_spatial/meteoswiss_icon_ch1/2026/ ['12/'] []
+data_spatial/meteoswiss_icon_ch1/2026/12/ ['21/', '22/', '23/', '24/', '25/', '26/', '27/', '28/', '29/'] []
+data_spatial/meteoswiss_icon_ch1/2026/12/29/ ['0000Z/', '0300Z/', '0600Z/', '0900Z/'] []
+data_run meteoswiss_icon_ch1 ['2026']
