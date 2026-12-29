@@ -1,7 +1,7 @@
 // Il ponte: un piccolo programma sul Cloudflare di Nicola, https://ponte-stazioni.nicola-dallap.workers.dev
 // Dà alla pagina «Nowcasting meteo4», e solo a lei, le letture che da sola non potrebbe avere, o avrebbe tardi (dati CC BY 4.0):
 //   /trentino  il file di Meteotrentino con le ultime letture di tutte le sue stazioni, che il loro sito non lascia leggere a un'altra pagina. Al massimo una volta ogni due minuti, più una appena lo rifà (minuti 2, 17, 32 e 47).
-//   /arpav     vento e umidità dell'ARPAV. Di tutte le stazioni insieme l'ARPAV li dà solo all'ora piena; ogni 10 minuti li dà una stazione alla volta, in una tabella di due giorni.
+//   /arpav     vento, umidità, visibilità e radiazione dell'ARPAV. Di tutte le stazioni insieme l'ARPAV li dà solo all'ora piena; ogni 10 minuti li dà una stazione alla volta, in una tabella di due giorni.
 //              La raccolta legge quelle tabelle una volta per tutti, appena l'ARPAV le ha rifatte e solo mentre qualcuno guarda la pagina, e ne tiene le ultime righe.
 // Legge soltanto da lì: non prende indirizzi da fuori e non registra chi lo usa.
 import { DurableObject } from 'cloudflare:workers';
@@ -24,7 +24,7 @@ export default {
   }
 };
 // l'ARPAV scrive sempre l'ora solare, senza dirlo: 2026-12-29T09:30:00
-const leggiOra = s => Date.parse(`${s}+01:00`) || 0, scriviOra = t => new Date(t + 60 * M).toISOString().slice(0, 19), SERVE = /^(Temperatura aria|Umidit|Velocit|Direzione vento|Precipitazione)/;
+const leggiOra = s => Date.parse(`${s}+01:00`) || 0, scriviOra = t => new Date(t + 60 * M).toISOString().slice(0, 19), SERVE = /^(Temperatura aria|Umidit|Velocit|Direzione vento|Precipitazione|Visibilit|Radiazione solare globale)/;
 const json = async via => { const r = await fetch(ARPAV + via, { headers: CHI, signal: AbortSignal.timeout(10000) }); if (!r.ok) { await r.body?.cancel(); throw new Error(`l'ARPAV risponde ${r.status}`); } return (await r.json()).data || []; };
 /** Di una stazione le righe degli ultimi 20 minuti di ogni sensore che serve, [sensore, ora, valore], e quando l'ARPAV ha rifatto la sua tabella. */
 async function tabella(seq) {

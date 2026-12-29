@@ -29,9 +29,10 @@ export function daMeteotrentino(j, zona) {
   const out = [], ultima = a => { const d = a?.data; return d?.length ? d[d.length - 1] : null; };
   for (const { properties: p, geometry: g } of j?.features || []) {
     const lon = num(g?.coordinates?.[0]), lat = num(g?.coordinates?.[1]), z = num(p.elevation); if (lat == null || lon == null || z == null || lat < zona.lat[0] || lat > zona.lat[1] || lon < zona.lon[0] || lon > zona.lon[1]) continue;
-    const T = ultima(p.temperature), U = ultima(p.humidity), V = ultima(p.wind), H = ultima(p.snowgauge), pr = (p.precipitation?.data || []).slice(-3), t = Date.parse(String((T || V || U)?.datetime || '').replace(/([+-]\d\d)$/, '$1:00')); if (!Number.isFinite(t)) continue;
+    const T = ultima(p.temperature), U = ultima(p.humidity), V = ultima(p.wind), H = ultima(p.snowgauge), S = ultima(p.radiation), pr = (p.precipitation?.data || []).slice(-3), t = Date.parse(String((T || V || U)?.datetime || '').replace(/([+-]\d\d)$/, '$1:00')); if (!Number.isFinite(t)) continue;
     const km = x => { const v = num(x); return v == null ? null : +(v * 3.6).toFixed(1); }, W = km(V?.avg);
-    out.push({ id: String(p.code), nome: accentato(p.staz), uff: true, rete: 'Meteotrentino', lat, lon, z, T: num(T?.avg), UR: num(U?.avg), PR: null, W, G: km(V?.max), gr: W ? num(V?.dvmed) : null, P: pr.length ? +(pr.reduce((a, x) => a + (num(x.tot) || 0), 0) * 12 / pr.length).toFixed(1) : null, HS: num(H?.avg), t });
+    const luce = num(S?.radsg), tS = Date.parse(String(S?.datetime || '').replace(/([+-]\d\d)$/, '$1:00'));
+    out.push({ id: String(p.code), nome: accentato(p.staz), uff: true, rete: 'Meteotrentino', lat, lon, z, T: num(T?.avg), UR: num(U?.avg), PR: null, W, G: km(V?.max), gr: W ? num(V?.dvmed) : null, P: pr.length ? +(pr.reduce((a, x) => a + (num(x.tot) || 0), 0) * 12 / pr.length).toFixed(1) : null, HS: num(H?.avg), t, ...(luce != null && Number.isFinite(tS) && { rad: luce, tS }) });
   }
   return out;
 }
@@ -44,6 +45,7 @@ export function compatta(s) {
 export function rinnova(s, x, sicura = true) {
   const finto = s.T === 0 && !s.UR && !s.vera, ora = (o, k) => o[k] ?? o.t ?? 0, meglio = (v, k) => x[v] != null && (s[v] == null || (finto && v !== 'R') || ora(x, k) > ora(s, k)) ? x : s, T = meglio('T', 't'), U = meglio('UR', 'tU'), V = meglio('W', 'tW'), R = meglio('R', 'tR'), n = { T: T.T, t: T.t, UR: U.UR, tU: ora(U, 'tU'), TU: U.tU ? U.TU ?? null : U.T, W: V.W, G: V.G, gr: V.gr, tW: ora(V, 'tW'), R: R.R, tR: ora(R, 'tR') };
   if (T === x) { n.P = x.P; if (x.PR != null) n.PR = x.PR; else if (x.t - (s.t ?? 0) > 75 * 6e4) n.PR = null; } if (sicura && (T === x || (x.T != null && x.t === s.t && x.T === s.T))) n.vera = 1; if (x.HS != null && (T === x || s.HS == null)) n.HS = x.HS; const cod = s.cod ?? x.cod ?? x.id; if (cod !== s.id) n.cod = cod; if (x.seq) n.seq = x.seq;
+  for (const [v, k] of [['vis', 'tV'], ['rad', 'tS']]) if (x[v] != null && !(s[k] >= x[k])) { n[v] = x[v]; n[k] = x[k]; }          // visibilità (m) e radiazione (W/m²), ognuna con la sua ora: le misurano solo certe stazioni
   return compatta(Object.assign(s, n));
 }
 /** Aggiunge alla prima lista le stazioni della seconda che lì non ci sono: le ritorna. La stessa stazione si riconosce dal posto e dalla quota, oppure dal nome; se ce n'è più d'una, la più vicina.

@@ -1,5 +1,5 @@
 // Le reti ufficiali lette alla fonte. ARPAV e Meteo Alto Adige lasciano leggere i loro servizi anche a un'altra pagina, e lì le letture arrivano prima che in Meteo4.
-// Umidità e vento di tutte le stazioni insieme ARPAV li dà solo all'ora piena; ogni 10 minuti li dà una stazione alla volta: li raccoglie per tutti il ponte.
+// Umidità, vento, visibilità e radiazione di tutte le stazioni insieme ARPAV li dà solo all'ora piena; ogni 10 minuti li dà una stazione alla volta: li raccoglie per tutti il ponte.
 // A parità di ora i valori sono gli stessi: il 28 dicembre 2026 la temperatura era uguale in 212 stazioni su 212 dell'ARPAV e in 90 su 90 dell'Alto Adige.
 // Meteotrentino invece il file con tutte le stazioni lo dà solo al suo sito: alla pagina lo passa il ponte (ponte/ponte.js), e una copia la fa GitHub (preparazione/giro.mjs).
 import { accentato, compatta, rinnova } from './stazioni.js';
@@ -14,23 +14,24 @@ const solare = s => ms(`${String(s || '').slice(0, 19)}+01:00`);
 const legale = s => ms(String(s || '').replace(/CEST$/, '+02:00').replace(/CET$/, '+01:00'));
 const dentro = (z, lat, lon) => lat >= z.lat[0] && lat <= z.lat[1] && lon >= z.lon[0] && lon <= z.lon[1];
 const vuota = (id, nome, rete, lat, lon, z) => ({ id, nome: accentato(nome), uff: true, rete, lat, lon, z, T: null, UR: null, PR: null, W: null, G: null, gr: null, P: null, R: null, HS: null, t: null });
-/** Da ARPAV. ultime: temperatura, pioggia del giorno e neve più recenti di tutte le stazioni, ogni 10 minuti. T, UR, V: temperatura, umidità e vento dell'ultima ora piena, che danno anche il posto di ogni stazione. */
-export function daArpav(ultime, { T, UR, V }, zona) {
+/** Da ARPAV. ultime: temperatura, pioggia del giorno e neve più recenti di tutte le stazioni, ogni 10 minuti. T, UR, V, vis: temperatura, umidità, vento e visibilità (km) dell'ultima ora piena; i primi tre danno anche il posto di ogni stazione. */
+export function daArpav(ultime, { T, UR, V, vis }, zona) {
   const S = new Map(), leggi = (j, metti) => {
     for (const x of j?.data || []) { const lat = num(x.latitudine), lon = num(x.longitudine), z = num(x.quota), t = solare(x.dataora); if (lat == null || lon == null || z == null || t == null || !dentro(zona, lat, lon)) continue; const k = x.codice_stazione; if (!S.has(k)) S.set(k, { ...vuota('A' + k, x.nome_stazione, 'ARPAV', lat, lon, z), seq: x.codseqst }); metti(S.get(k), x.valore, t); } };
   leggi(T, (s, v, t) => { v = num(v); if (v != null) { s.T = v; s.t = t; } });
   leggi(UR, (s, v, t) => { v = num(v); if (v != null) { s.UR = v; s.tU = t; s.TU = s.t === t ? s.T : null; } });
   leggi(V, (s, v, t) => { try { v = typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { v = null; } const w = kmh(num(v?.VELOCITA)); if (w != null) { s.W = w; s.gr = w ? num(v.DIREZIONE) : null; s.tW = t; } });
+  leggi(vis, (s, v, t) => { v = num(v); if (v != null) { s.vis = Math.round(v * 1000); s.tV = t; } });
   for (const x of ultime?.data || []) { const s = S.get(x.codice_stazione), t = solare(x.dataora_aggiornamento), v = num(x.ultima_temp_aria); if (!s || t == null || v == null || t < (s.t ?? 0)) continue; s.T = v; s.t = t; s.R = num(x.precipitazione); s.HS = num(x.altezza_neve); }
   return [...S.values()].map(compatta).filter(s => s.t);
 }
-/** Dall'Alto Adige. sensori: l'ultimo valore di ogni sensore, ciascuno con la sua ora (LT aria, LF umidità, WG vento, WG.BOE raffica, WR direzione, LD.RED pressione al mare, N pioggia in 5 minuti, HS neve). */
+/** Dall'Alto Adige. sensori: l'ultimo valore di ogni sensore, ciascuno con la sua ora (LT aria, LF umidità, GS radiazione, WG vento, WG.BOE raffica, WR direzione, LD.RED pressione al mare, N pioggia in 5 minuti, HS neve). */
 export function daBolzano(sensori, stazioni, zona) {
   const P = new Map((stazioni?.features || []).map(f => [f.properties.SCODE, f.properties])), S = new Map(), out = [];
   for (const x of sensori || []) { const v = num(x.VALUE), t = legale(x.DATE); if (v == null || t == null || !P.has(x.SCODE)) continue; if (!S.has(x.SCODE)) S.set(x.SCODE, {}); S.get(x.SCODE)[x.TYPE] = [v, t]; }
   for (const [k, o] of S) {
     const p = P.get(k), lat = num(p.LAT), lon = num(p.LONG), z = num(p.ALT); if ((!o.LT && !o.WG) || lat == null || lon == null || z == null || !dentro(zona, lat, lon)) continue;
-    const s = vuota('B' + k, p.NAME_I || p.NAME_D, 'Meteo Alto Adige', lat, lon, z), con = (c, t) => o[c]?.[1] === t ? o[c][0] : null; if (o.LT) [s.T, s.t] = o.LT; if (o.LF) { [s.UR, s.tU] = o.LF; s.TU = s.tU === s.t ? s.T : null; }
+    const s = vuota('B' + k, p.NAME_I || p.NAME_D, 'Meteo Alto Adige', lat, lon, z), con = (c, t) => o[c]?.[1] === t ? o[c][0] : null; if (o.LT) [s.T, s.t] = o.LT; if (o.LF) { [s.UR, s.tU] = o.LF; s.TU = s.tU === s.t ? s.T : null; } if (o.GS) { s.rad = Math.round(Math.max(0, o.GS[0])); s.tS = o.GS[1]; }
     if (o.WG) { s.W = kmh(o.WG[0]); s.tW = o.WG[1]; s.G = kmh(con('WG.BOE', s.tW)); s.gr = s.W ? con('WR', s.tW) : null; } if (s.t) { s.PR = con('LD.RED', s.t); s.HS = con('HS', s.t); const n = con('N', s.t); s.P = n == null ? null : +(n * 12).toFixed(1); } out.push(compatta(s));
   }
   return out;
@@ -41,7 +42,7 @@ export async function leggiReti(prendi, zona) {
   let lavora = false; const prova = async (nome, f) => { try { return await f(); } catch (e) { console.warn(nome, 'non risponde:', e.message || e); return []; } };
   const reti = await Promise.all([
     prova('ARPAV', async () => {
-      const [T, UR, V, ultime, r] = await Promise.all([18, 19, 12].map(oraria).concat(`${ARPAV}meteo_ultime24ore`, RACCOLTA).map((u, i) => i ? prendi(u).catch(() => null) : prendi(u))), l = daArpav(ultime, { T, UR, V }, zona), S = new Map(l.map(s => [s.id, s]));
+      const [T, UR, V, vis, ultime, r] = await Promise.all([18, 19, 12, 20059].map(oraria).concat(`${ARPAV}meteo_ultime24ore`, RACCOLTA).map((u, i) => i ? prendi(u).catch(() => null) : prendi(u))), l = daArpav(ultime, { T, UR, V, vis }, zona), S = new Map(l.map(s => [s.id, s]));
       for (const x of daRaccolta(r)) if (S.has(x.id)) rinnova(S.get(x.id), x); lavora = !!r?.lavora; return l;
     }),
     prova('Alto Adige', async () => { const [s, p] = await Promise.all([prendi(`${BOLZANO}sensors`), posti ?? prendi(`${BOLZANO}stations`)]); posti = p; return daBolzano(s, p, zona); })
@@ -49,8 +50,9 @@ export async function leggiReti(prendi, zona) {
 }
 /** ARPAV, una stazione sola: tutte le misure degli ultimi due giorni, ogni 10 minuti (la pioggia ogni 5). */
 export function unaArpav(j, id) {
-  const CHE = [['T', /^Temperatura aria/], ['UR', /^Umidit/], ['W', /^Velocit. vento/], ['gr', /^Direzione vento/], ['mm', /^Precipitazione/]], U = {}; for (const x of j?.data || []) { const k = CHE.find(c => c[1].test(x.nome_sensore))?.[0], t = solare(x.dataora), v = num(x.valore); if (k && t != null && v != null) (U[k] ??= new Map()).set(t, v); }
-  const fine = k => U[k] ? Math.max(...U[k].keys()) : null, s = vuota(id, '', 'ARPAV'), t = fine('T'), tU = fine('UR'), tW = fine('W'), tR = fine('mm'); if (t) { s.T = U.T.get(t); s.t = t; } if (tU) { s.UR = U.UR.get(tU); s.tU = tU; s.TU = U.T?.get(tU) ?? null; } if (tW) { s.W = kmh(U.W.get(tW)); s.tW = tW; s.gr = s.W ? U.gr?.get(tW) ?? null : null; }
+  const CHE = [['T', /^Temperatura aria/], ['UR', /^Umidit/], ['W', /^Velocit. vento/], ['gr', /^Direzione vento/], ['mm', /^Precipitazione/], ['vis', /^Visibilit/], ['rad', /^Radiazione solare globale/]], U = {}; for (const x of j?.data || []) { const k = CHE.find(c => c[1].test(x.nome_sensore))?.[0], t = solare(x.dataora), v = num(x.valore); if (k && t != null && v != null) (U[k] ??= new Map()).set(t, v); }
+  const fine = k => U[k] ? Math.max(...U[k].keys()) : null, s = vuota(id, '', 'ARPAV'), t = fine('T'), tU = fine('UR'), tW = fine('W'), tR = fine('mm'), tV = fine('vis'), tS = fine('rad'); if (tV) { s.vis = U.vis.get(tV); s.tV = tV; } if (tS) { s.rad = Math.round(U.rad.get(tS) * 277.8); s.tS = tS; }          // la visibilità è in metri, la radiazione da MJ/m² all'ora a W/m²
+  if (t) { s.T = U.T.get(t); s.t = t; } if (tU) { s.UR = U.UR.get(tU); s.tU = tU; s.TU = U.T?.get(tU) ?? null; } if (tW) { s.W = kmh(U.W.get(tW)); s.tW = tW; s.gr = s.W ? U.gr?.get(tW) ?? null : null; }
   if (tR) { const zero = Math.floor((tR + 36e5 - 1) / 864e5) * 864e5 - 36e5, l = [...U.mm]; s.R = +l.filter(e => e[0] > zero).reduce((a, e) => a + e[1], 0).toFixed(1); s.tR = tR; s.P = +(l.filter(e => e[0] > tR - 15 * 6e4).reduce((a, e) => a + e[1], 0) * 4).toFixed(1); } return compatta(s);
 }
 /** ARPAV, tutte le stazioni ogni 10 minuti: le stesse tabelle, lette una per una dalla raccolta (ponte/ponte.js) che ne passa le ultime righe. La pioggia del giorno lì non c'è intera: resta quella dell'elenco. */

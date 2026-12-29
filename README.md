@@ -43,9 +43,11 @@ Dove ci sono nubi lo dice il satellite MTG, con le immagini che EUMETSAT pubblic
 - **Quota delle nubi basse, dalla temperatura.** Sono quasi ferme e il moto non dice niente. La cima è dove la colonna di Aria ha la temperatura vista dal satellite ed è satura: con un'inversione la stessa temperatura si trova a più quote, e a scegliere è l'umidità. Se due quote vanno quasi altrettanto bene vale la più bassa. Quando la nube si intuisce soltanto, sotto un velo, la quota è quella dello strato di ICON-RUC.
 - **Nebbia o nube media.** Di solito basta la temperatura: più fredda dell'aria a 3000 m vuol dire media. Con un'inversione forte no: il 26 dicembre 2026 a 3000 m c'era +1 °C, più che nella nebbia, e la nebbia della pianura risultava una nube a 3100 m con la base a 800. Se vicino al suolo c'è aria abbastanza fredda e tra 2500 e 5000 m è asciutta, vale come bassa. Sulle 614 osservazioni degli aeroporti dal 22 al 25 dicembre non cambia nessun conto.
 - **Base delle basse.** Dal satellite non si vede: è il primo livello saturo della colonna, con l'umidità corretta dalle stazioni vicino al suolo.
-- **Nebbia bassa, di notte.** È fredda quasi come il suolo e il satellite può perderla. In 3D è segnata a parte, con un velo a righe, e non conta come cielo coperto. C'è dove la vede un aeroporto (attorno, per una decina di km), oppure dove il modello ha uno strato saturo che tocca il suolo e il satellite non vede il suolo libero da più di un'ora e mezza.
+- **Nebbia: la decide anche quello che si misura da terra (`terra.js`).** Di notte è fredda quasi come il suolo, e sotto altre nubi il satellite non la vede. La mattina del 29 dicembre 2026, sotto un velo spesso, la mappa metteva nebbia su quasi mezza regione mentre c'era solo in Polesine, nella bassa pianura e in Valbelluna. Adesso in ogni casella si parte da una probabilità: quella vista dal satellite (sempre meno con le ore), le nubi di ICON-RUC nei primi 160 m e i gradi che mancano alla saturazione nelle stazioni ufficiali vicine. I pesi vengono dalle osservazioni di sei giorni e cambiano poco togliendone uno. Poi si guarda dove la nebbia si misura: 12 visibilimetri dell'ARPAV, ogni 10 minuti, e gli aeroporti. Dove la misura non è d'accordo si corregge anche attorno (interpolazione ottimale degli scarti, 20 km, solo alla stessa quota); dove è d'accordo non cambia niente. Nelle ore dopo la correzione svanisce: ne resta il 63 % dopo un'ora, il 46 dopo due, il 33 dopo tre.
+- **Nubi basse che il satellite non vede bene.** Se un velo le nasconde contano anche gli aeroporti e, con il sole sopra gli 8°, i 226 radiometri delle tre reti: dove arriva almeno tre quarti della radiazione del cielo sereno non ci sono (sotto il 55 % non dice niente, in mezzo conta un po'). Poca luce può essere un velo spesso, o l'ombra di un monte. In una colonna sotto l'88 % di umidità fino a 3000 m niente nubi basse, a meno che il satellite le veda bene in quel momento. Dove la nebbia non c'è, la nube comincia almeno 100 m più in alto, e non sotto la quota a cui l'aria del suolo condensa.
+- **Nebbia sottile.** Quella che c'è ma il satellite non vede è segnata a parte in 3D, con un velo a righe, e non conta come cielo coperto.
 - **Avanti nel tempo.** Le nubi alte si spostano con il vento alla loro quota, medie e basse restano ferme, e il modello conta sempre di più. Contro una catena di monti però le nubi alte non arrivano: salendo si formano, scendendo si dissolvono, e il bordo resta sulla cresta anche con 100 km/h. Perciò a ogni immagine si guarda se nell'ultima ora sono arrivate dove il vento le avrebbe portate: dove no, non si portano avanti. Con vento forte arriva sulla mappa anche quello che sta oltre il bordo dell'immagine: lì vale il bordo, sempre meno, e subentra il modello.
-- **Aeroporti.** Visibilità, nebbia e base delle nubi dai bollettini METAR (`aeroporti.mjs`), scritti sulla mappa sopra i colori delle nubi.
+- **Aeroporti e visibilimetri.** Visibilità, nebbia e base delle nubi dai bollettini METAR (`aeroporti.mjs`), e le visibilità dell'ARPAV, scritte sulla mappa sopra i colori delle nubi.
 
 Controlli dal 22 al 25 dicembre 2026, con un'immagine di 25-34 minuti prima e senza le stazioni, che nella pagina correggono l'umidità vicino al suolo:
 
@@ -71,7 +73,20 @@ Le regole sono state scelte in parte su questi stessi giorni. Per questo sono st
 
 La soglia del vapore, di notte, è stata scelta proprio su quei giorni: con quella di dicembre quattro notti serene su dieci sembravano velate, d'estate nove su dieci; adesso 3 su cento.
 
-**Limiti.** Sotto altre nubi il guadagno sul modello è piccolo, e di notte non c'è. La nebbia sotto le nubi, di notte, resta per lo più quella del modello e circa una volta su due non c'è. Le quote degli strati alti e medi sbagliano spesso di un chilometro.
+Con le misure da terra, dal 22 al 29 dicembre 2026 (sei giorni, 1247 controlli agli aeroporti e ai visibilimetri), togliendo ogni volta la stazione dove si controlla:
+
+| | prima | con le misure da terra |
+|---|---|---|
+| Nebbia sì o no, giusta | 78 % | 86 % |
+| Nebbia dove non c'è | 22 % | 10 % |
+| Nebbia vera presa | 77 % | 81 % |
+| Con altre nubi sopra: giusta | 69 % | 85 % |
+| Con altre nubi sopra: nebbia dove non c'è | 37 % | 14 % |
+| Nube bassa o nebbia, sì o no (800, solo aeroporti) | 85 % | 90 % |
+
+Dal 22 al 25 le letture delle stazioni non ci sono più: al loro posto valgono temperatura e rugiada dello stesso aeroporto. I pesi vengono in parte da questi giorni; ricavandoli dagli altri cinque la nebbia è giusta 81 volte su 100 già senza visibilimetri vicini.
+
+**Limiti.** I sei giorni sono quasi tutti di nebbia: con pioggia o nubi basse vere i conti sono pochi. Lontano dai visibilimetri (Valbelluna, Trentino, Alto Adige) decidono umidità, satellite e modello: la mattina del 29 in Valbelluna dava nubi basse a 150 m dal suolo dove c'era nebbia. Le quote degli strati alti e medi sbagliano spesso di un chilometro.
 
 Quota delle velature: la banda della sera del 23 dicembre viaggiava, secondo il moto, a 9300-10 000 m dalle 17:30 alle 20:20 (mediana dei riquadri, 18 immagini). Controprova: a quella quota la colonna è in media 1,4 °C più fredda della temperatura mediana della banda vista dal satellite, cioè circa 200 m. Per le nubi basse, cinque radiosondaggi: entro 50 m con il profilo del pallone, 60-160 m troppo bassa con quello del modello (tre casi), mentre la sola temperatura sbagliava di 250-850 m in quattro casi su cinque.
 
@@ -139,13 +154,13 @@ Un elenco unico: la rete Meteo4, che comprende le amatoriali, ARPAV, Alto Adige 
 
 | Rete | Chi la legge | Che cosa dà |
 |---|---|---|
-| ARPAV | la pagina, a ogni aggiornamento; umidità e vento attraverso la raccolta | tutto, ogni 10 minuti |
+| ARPAV | la pagina, a ogni aggiornamento; umidità, vento, visibilità e radiazione attraverso la raccolta | tutto, ogni 10 minuti |
 | Meteo Alto Adige | la pagina, a ogni aggiornamento | tutto, ogni 10 minuti |
 | Meteotrentino | la pagina, attraverso il ponte: il suo sito non permette a un'altra pagina di leggere il file con tutte le stazioni | tutto, quasi sempre ogni 30 minuti |
 
 Il ponte è un piccolo programma su Cloudflare (`ponte/ponte.js`): passa quel file così com'è, solo a questa pagina, e lo chiede a Meteotrentino al massimo ogni due minuti. Se non risponde c'è la copia che GitHub fa a ogni giro.
 
-La raccolta sta nello stesso programma. Umidità e vento di tutte le stazioni insieme ARPAV li dà solo all'ora piena; ogni 10 minuti li dà una stazione alla volta, in una tabella di due giorni da mezzo megabyte, che rifà tra il minuto 3 e il minuto 5 di ogni decina con le letture di 5-15 minuti prima. La raccolta legge le 185 tabelle appena sono rifatte, una volta per tutti i visitatori e solo mentre qualcuno guarda la pagina: ci mette una decina di secondi e ne passa le ultime righe, 5 KB in tutto. Chi arriva quando non c'è nessun altro vede per una ventina di secondi i valori dell'ora piena; se la raccolta non risponde restano quelli. A parità di ora i valori sono gli stessi: alle 9 del 29 dicembre 2026 vento uguale in 159 stazioni su 159, umidità in 173 su 173.
+La raccolta sta nello stesso programma. Umidità, vento, visibilità e radiazione di tutte le stazioni insieme ARPAV li dà solo all'ora piena; ogni 10 minuti li dà una stazione alla volta, in una tabella di due giorni da mezzo megabyte, che rifà tra il minuto 3 e il minuto 5 di ogni decina con le letture di 5-15 minuti prima. La raccolta legge le 185 tabelle appena sono rifatte, una volta per tutti i visitatori e solo mentre qualcuno guarda la pagina: ci mette una decina di secondi e ne passa le ultime righe, meno di 10 KB in tutto. Chi arriva quando non c'è nessun altro vede per una ventina di secondi i valori dell'ora piena; se la raccolta non risponde restano quelli. A parità di ora i valori sono gli stessi: alle 9 del 29 dicembre 2026 vento uguale in 159 stazioni su 159, umidità in 173 su 173.
 
 La pagina rilegge tutto due volte ogni 10 minuti, subito dopo che le reti hanno pubblicato. Al minuto 2:20 di ogni decina: l'Alto Adige ha pronto il suo elenco al minuto 1, Meteotrentino il file al 2, ogni quarto d'ora. Al 6:40: le tabelle di ARPAV sono pronte al minuto 4:40 e l'elenco delle temperature al 6:30 (orari misurati il 29 dicembre 2026).
 
@@ -257,7 +272,7 @@ Il numero aggiornato è nella pagina, la media di ogni giorno in `registro_error
 | `preparazione/versione.sh` | mette la versione negli indirizzi dei programmi, così dopo un aggiornamento il browser non mescola pezzi vecchi e nuovi |
 | `preparazione/barometri.json` | errore fisso di partenza di 228 barometri, misurato il 22 e 23 dicembre 2026 |
 | `esclusioni.json`, `qualita.json` | esclusioni scritte a mano; quello che il controllo automatico ha imparato |
-| `sito/js/` | lettura delle stazioni (`stazioni`, `reti`), motore (`analisi`, `ricostruisci`, `flusso`, `dinamica`, `fatti`, `qualita`, `miscela`, `pioggia`, `moto`, `temporali`, `pressione`, `foto`, `nubi`, `satellite`) e pagina (`vista`, `nuvole`, `teli`, `trame`, `grafici`, `icone`, `spiega`, `cerca`, `app`) |
+| `sito/js/` | lettura delle stazioni (`stazioni`, `reti`), motore (`analisi`, `ricostruisci`, `flusso`, `dinamica`, `fatti`, `qualita`, `miscela`, `pioggia`, `moto`, `temporali`, `pressione`, `foto`, `nubi`, `terra`, `satellite`) e pagina (`vista`, `nuvole`, `teli`, `trame`, `grafici`, `icone`, `spiega`, `cerca`, `app`) |
 | `preparazione/zone_fini.py` | fatto una volta: zone fredde a 13 m e rilievo a 55 m dal terreno a 10 m |
 | `sito/fissi/` | rilievo e zone fredde a 160 m, `rilievo/` a 55 m e `zone/` a 13 m a riquadri, laghi, fiumi, località, libreria 3D, caratteri |
 | `ponte/ponte.js` | il ponte per il file di Meteotrentino e la raccolta delle tabelle ARPAV: sta sul Cloudflare di Nicola, con il nome `ponte-stazioni`; questo è il testo pubblicato lì |
