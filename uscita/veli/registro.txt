@@ -1,0 +1,16 @@
+metar (2025, 11, 1) 126503
+metar (2026, 11, 1) 48506
+quota 726296
+quota 284329
+foto 2025-11-06 09:10:00+00:00 HTTP Error 502: Bad Gateway
+foto 2025-11-14 10:30:00+00:00 The read operation timed out
+foto 2025-11-30 13:50:00+00:00 The read operation timed out
+foto 2025-12-16 07:40:00+00:00 The read operation timed out
+foto 2026-01-01 12:00:00+00:00 The read operation timed out
+foto 2026-01-13 08:20:00+00:00 The read operation timed out
+foto 2026-02-10 10:30:00+00:00 immagine non ancora pronta
+foto 2026-02-10 12:00:00+00:00 immagine non ancora pronta
+foto 2026-02-26 12:00:00+00:00 The read operation timed out
+foto 2026-11-22 09:10:00+00:00 The read operation timed out
+foto 2026-12-12 09:10:00+00:00 immagine incompleta
+foto 283 2507 s
