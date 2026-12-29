@@ -11,8 +11,8 @@ export const quanta = vis => fra(Math.log(3000 / Math.max(vis, 1)) / Math.log(3)
     I pesi stanno in mezzo tra quelli di sei giorni di nebbia con il satellite (22-29 dicembre 2026) e quelli di due inverni di aeroporti con ICON-D2, dove la nebbia del modello con l'aria satura era vera 4 volte su 10. */
 export const PESI = { base: -2.2, era: 2, visto: -1.35, mod: 2.35, scarto: -1.8 };
 export const attesa = (era, visto, mod) => PESI.base + PESI.era * era + PESI.visto * visto + PESI.mod * mod;
-/** Fin dove vale una misura: chilometri, e metri di dislivello. */
-const KM = { nebbia: 20, cielo: 30, sole: 12, umidita: 8 }, DZ = 80, RUMORE = .3;
+/** Fin dove vale una misura: chilometri, e metri di dislivello. RUMORE è la parte che cambia da un posto all'altro: per la nebbia non è un errore dello strumento, è nebbia che c'è lì e non più in là, e vale entro pochi chilometri (qui). */
+const KM = { nebbia: 20, cielo: 30, sole: 12, umidita: 8, qui: 3 }, DZ = 80, RUMORE = .3;
 /** Quanto dura una correzione: dello scarto tra quello che si misura e quello che ci si aspettava dopo un'ora resta il 63 %, dopo due il 46, dopo tre il 33 (12 visibilimetri, 28 e 29 dicembre 2026). */
 const DURA = 150 * MIN;
 const UFFICIALI = new Set(['ARPAV', 'Meteotrentino', 'Meteo Alto Adige']);
@@ -37,13 +37,14 @@ export function prove(st, scali, t, esclusi = {}) {
 const vicini = (km, dz, L) => Math.exp(-km / L - (dz / DZ) ** 2);
 /** Quanto si somigliano gli scarti in due posti. Più di metà è locale, il resto è il tipo di giornata, che vale per tutta la pianura: con le stesse premesse, in due inverni di aeroporti, la nebbia c'era 17 volte su 100 se non ce n'era in nessun altro e 75 se ce n'era in più di metà. */
 const simili = (km, dz, L) => (.6 * Math.exp(-km / L) + .4 * Math.exp(-km / 100)) * Math.exp(-((dz / DZ) ** 2));
-/** Porta sulla maglia dello sfondo gli scarti d misurati in pochi punti (interpolazione ottimale): vicino a una misura la correzione è quasi tutta, lontano svanisce, e tante misure vicine tra loro contano come una. O: [{ lat, lon, z, d, p }], con p quanto conta ognuna, da 0 a 1; L: chilometri. */
+/** Porta sulla maglia dello sfondo gli scarti d misurati in pochi punti (interpolazione ottimale): vicino a una misura la correzione è quasi tutta, e per la nebbia proprio dove si misura è tutta; lontano svanisce, e tante misure vicine tra loro contano come una. O: [{ lat, lon, z, d, p }], con p quanto conta ognuna, da 0 a 1; L: chilometri. */
 function distendi(S, O, L) {
-  const g = S.g, n = O.length, out = new Float32Array(g.nx * g.ny); if (!n) return out; const ky = 111.2, kx = ky * Math.cos((g.lat0 + g.dlat * g.ny / 2) * Math.PI / 180), X = O.map(o => o.lon * kx), Y = O.map(o => o.lat * ky), A = Array.from({ length: n }, (_, i) => Float64Array.from({ length: n }, (_, j) => simili(Math.hypot(X[i] - X[j], Y[i] - Y[j]), O[i].z - O[j].z, L) + (i === j ? RUMORE / O[i].p : 0))), c = O.map(o => o.d);
+  const somiglia = (km, dz) => simili(km, dz, L) + (L === KM.nebbia ? RUMORE * Math.exp(-km / KM.qui - (dz / DZ) ** 2) : 0);
+  const g = S.g, n = O.length, out = new Float32Array(g.nx * g.ny); if (!n) return out; const ky = 111.2, kx = ky * Math.cos((g.lat0 + g.dlat * g.ny / 2) * Math.PI / 180), X = O.map(o => o.lon * kx), Y = O.map(o => o.lat * ky), A = Array.from({ length: n }, (_, i) => Float64Array.from({ length: n }, (_, j) => i === j ? 1 + RUMORE / O[i].p : somiglia(Math.hypot(X[i] - X[j], Y[i] - Y[j]), O[i].z - O[j].z))), c = O.map(o => o.d);
   // Cholesky: A = B Bᵀ, poi due sostituzioni
   for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) { let v = A[i][j]; for (let k = 0; k < j; k++) v -= A[i][k] * A[j][k]; A[i][j] = i === j ? Math.sqrt(Math.max(1e-9, v)) : v / A[j][j]; }
   for (let i = 0; i < n; i++) { let v = c[i]; for (let k = 0; k < i; k++) v -= A[i][k] * c[k]; c[i] = v / A[i][i]; } for (let i = n - 1; i >= 0; i--) { let v = c[i]; for (let k = i + 1; k < n; k++) v -= A[k][i] * c[k]; c[i] = v / A[i][i]; }
-  for (let o = 0; o < out.length; o++) { const x = (g.lon0 + o % g.nx * g.dlon) * kx, y = (g.lat0 + (o / g.nx | 0) * g.dlat) * ky, h = S.hs[o]; let v = 0; for (let i = 0; i < n; i++) { const dz = h - O[i].z; if (dz > 260 || dz < -260) continue; v += c[i] * simili(Math.hypot(x - X[i], y - Y[i]), dz, L); } out[o] = v; } return out;
+  for (let o = 0; o < out.length; o++) { const x = (g.lon0 + o % g.nx * g.dlon) * kx, y = (g.lat0 + (o / g.nx | 0) * g.dlat) * ky, h = S.hs[o]; let v = 0; for (let i = 0; i < n; i++) { const dz = h - O[i].z; if (dz > 260 || dz < -260) continue; v += c[i] * somiglia(Math.hypot(x - X[i], y - Y[i]), dz); } out[o] = v; } return out;
 }
 /** Porta nello sfondo S, dopo applica, quello che si misura da terra (P, da prove). Dove una misura non è d'accordo con quello che ci si aspettava, si corregge anche attorno, sempre meno più lontano e a quote diverse; dove è d'accordo non cambia niente.
     Aggiunge: scartoN e scartoP, la somma pesata degli scarti misurati lì vicino e il suo peso; nebbiaD e basseD, di quanto cambiano la probabilità della nebbia e le nubi basse (0-1); terra (0-1), quanto è vicina una misura di nebbia. Cambia nubiBasse e nubi, ma non dove il satellite le vede bene (diretta). */
