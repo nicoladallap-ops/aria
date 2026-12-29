@@ -1,8 +1,6 @@
-dati del sito 10980 kB
-metar 117759
-no https://ponte-stazioni.nicola-dallap.workers.dev/arpav HTTP Error 403: Forbidden
-raccolta 0
-2026-12-29 20:50:00+00:00 IGN
-2026-12-29 21:00:00+00:00 IGN
-2026-12-29 21:10:00+00:00 IGN
-foto 3
+202610100330 20 103 s
+202610200330 40 202 s
+no 2026-10-29 03:30:00+00:00 The read operation timed out
+no 2026-11-25 00:30:00+00:00 The read operation timed out
+no 2026-11-27 00:30:00+00:00 The read operation timed out
+fatto 161
