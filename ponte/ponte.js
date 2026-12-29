@@ -39,8 +39,8 @@ async function elenco() {
   for (const l of await Promise.all([19, 12].map(c => json(`meteo_meteogrammi?rete=MGRAMMI&coordcd=${c}&orario=0`)))) for (const x of l) if (dentro(x.latitudine, ZONA.lat) && dentro(x.longitudine, ZONA.lon)) S.set(x.codseqst, x.codice_stazione);
   if (S.size < 60) throw new Error(`nell'elenco solo ${S.size} stazioni`); return [...S];
 }
-const LOTTO = 44, INSIEME = 6;          // il piano gratuito permette 50 richieste per ogni sveglia, sei alla volta
-/** La raccolta lavora a sveglie: ognuna legge un lotto di stazioni e punta la prossima. Finito il giro si riparte dopo il prossimo aggiornamento dell'ARPAV, se negli ultimi 12 minuti qualcuno ha chiesto; se no si dorme. */
+const LOTTO = 44, INSIEME = 6, QUI = 7 * M;          // il piano gratuito permette 50 richieste per ogni sveglia, sei alla volta. Chi guarda la pagina chiede ogni 4-6 minuti: dopo 7 non c'è più nessuno
+/** La raccolta lavora a sveglie: ognuna legge un lotto di stazioni e punta la prossima. Finito il giro si riparte dopo il prossimo aggiornamento dell'ARPAV, se c'è ancora qualcuno; se no si dorme. */
 export class Raccolta extends DurableObject {
   /** Le ultime righe di ogni stazione, e com'è andato l'ultimo giro. lavora: ne sta facendo un altro, conviene tornare tra poco. */
   async leggi() {
@@ -53,14 +53,14 @@ export class Raccolta extends DurableObject {
     const S = this.ctx.storage; this.desta = true;
     try {
       const poi = await this.passo().catch(async e => { console.log('raccolta interrotta:', e.message); const dopo = Date.now() + 3 * M; await S.delete('giro'); await S.put('dopo', dopo); return dopo; });
-      if (await S.get('giro') || Date.now() - (await S.get('visto') ?? 0) < 12 * M) await S.setAlarm(poi);
+      if (await S.get('giro') || Date.now() - (await S.get('visto') ?? 0) < QUI) await S.setAlarm(poi);
     } finally { this.desta = false; }
   }
   /** Un lotto. Restituisce quando svegliarsi per il prossimo. giro: { da: quando è cominciato, i: stazioni già chieste, bis: è la ripetizione di uno capitato a metà, fatte: di ognuna quando l'ARPAV ha rifatto la tabella, e il suo numero }. */
   async passo() {
-    const S = this.ctx.storage, ora = Date.now(), c = await S.get(['st', 'dopo', 'giro', 'spia', 'elenco', 'bis']), spia = c.get('spia'), st = c.get('st') ?? {}; let giro = c.get('giro'), l = c.get('elenco');
+    const S = this.ctx.storage, ora = Date.now(), c = await S.get(['st', 'dopo', 'giro', 'spia', 'elenco', 'bis', 'visto']), spia = c.get('spia'), st = c.get('st') ?? {}; let giro = c.get('giro'), l = c.get('elenco');
     if (!giro) {
-      if (ora < (c.get('dopo') ?? 0)) return c.get('dopo');
+      if (ora < (c.get('dopo') ?? 0) || ora - (c.get('visto') ?? 0) > QUI) return c.get('dopo');
       // l'ARPAV rifà le tabelle ogni 10 minuti, una stazione dopo l'altra in un minuto: si guarda quella che l'ultima volta è stata rifatta per ultima, e se è ancora la stessa si aspetta. Dopo sei attese (20 minuti) si va comunque: può essersi fermata solo quella
       const attese = (spia?.attese || 0) + 1; if (spia && attese <= 6 && (await tabella(spia.seq)).fatta <= spia.fatta) { const dopo = ora + Math.min(attese, 5) * M; await S.put({ spia: { ...spia, attese }, dopo }); return dopo; }
       if (!l || ora - l.t > 24 * 60 * M) try { l = { t: ora, st: await elenco() }; await S.put('elenco', l); } catch (e) { if (!l) throw e; }
