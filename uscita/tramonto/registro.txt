@@ -1,0 +1,19 @@
+dati del sito 9958 kB
+metar 114313
+no https://ponte-stazioni.nicola-dallap.workers.dev/arpav HTTP Error 403: Forbidden
+raccolta 0
+foto 2026-12-29 13:20:00+00:00 N HTTP Error 502: Bad Gateway
+2026-12-29 13:20:00+00:00 IG
+foto 2026-12-29 13:30:00+00:00 N HTTP Error 502: Bad Gateway
+2026-12-29 13:30:00+00:00 IG
+foto 2026-12-29 13:40:00+00:00 N HTTP Error 502: Bad Gateway
+2026-12-29 13:40:00+00:00 IG
+foto 2026-12-29 13:50:00+00:00 N HTTP Error 502: Bad Gateway
+2026-12-29 13:50:00+00:00 IG
+2026-12-29 14:00:00+00:00 IGN
+2026-12-29 14:10:00+00:00 IGN
+2026-12-29 14:20:00+00:00 IGN
+2026-12-29 14:30:00+00:00 IGN
+2026-12-29 14:40:00+00:00 IGN
+2026-12-29 14:50:00+00:00 IGN
+foto 10
