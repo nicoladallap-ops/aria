@@ -5,7 +5,7 @@ import { leggiImmagine, elabora, quotaDalMoto, campoQuota, quotaDiPartenza, arri
 import { guarda, luogo } from '../sito/js/foto.js';
 const MIN = 6e4, ab = f => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, elenco = d => fs.existsSync(d) ? fs.readdirSync(d).filter(f => /^\d{12}\.bin$/.test(f)).map(f => f.slice(0, 12)).sort() : [], tempo = k => Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), +k.slice(8, 10), +k.slice(10, 12)), mediana = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : null;
 /** Si cambia insieme alle regole con cui si guardano le immagini (foto.js, elabora in satellite.js): al primo giro le ore scorse si rifanno tutte dalle grezze, così anche quello che ci si ricorda sotto le nubi segue le regole nuove. */
-const REGOLE = 3;
+const REGOLE = 4;
 /** M: motore con le quote già lette; prendi, sfondi: come per Motore.sfondo. Ritorna quello che va nell'indice, o null se non ci sono immagini recenti. */
 export async function nubi({ M, prendi, sfondi, cache, dati, adesso }) {
   const da = cache + 'foto/', a = dati + 'nubi/'; for (const d of [da, a]) fs.mkdirSync(d, { recursive: true }); let st = { riquadri: [], prove: [] }; try { st = JSON.parse(fs.readFileSync(da + 'stato.json')); } catch (e) { /* prima volta */ }

@@ -19,6 +19,8 @@ const KM = { nebbia: 20, cielo: 30, sole: 12, umidita: 8, qui: 3 }, DZ = 80, RUM
 /** Quanto dura una correzione: dello scarto tra quello che si misura e quello che ci si aspettava dopo un'ora resta il 63 %, dopo due il 46, dopo tre il 33 (12 visibilimetri, 28 e 29 dicembre 2026). */
 const DURA = 150 * MIN;
 const UFFICIALI = new Set(['ARPAV', 'Meteotrentino', 'Meteo Alto Adige']);
+/** Un igrometro amatoriale vicino alla saturazione può segnare anche dieci punti in meno: in due giorni di nebbia uno su quattro non ha mai superato il 94 %. Che l'aria è satura non lo può dire, che è asciutta sì: con almeno questi gradi tra temperatura e rugiada (meno dell'86 % circa) la nebbia misurata entro 6 km c'era una volta su 61. La sera del 29 dicembre 2026 a Garda ne mancavano 2,3, e sulla sponda del lago la nebbia non c'era. */
+const ASCIUTTA = 2;
 /** Che cosa sa ogni stazione e ogni aeroporto all'ora t. nebbia e basse, da 0 a 1: quanta ce n'è lì (le basse comprendono la nebbia); pn e pb quanto contano, kn e kb fin dove; scarto: quanti gradi mancano alla saturazione, ps quanto conta. esclusi: i sensori che non si usano. */
 export function prove(st, scali, t, esclusi = {}) {
   const out = [], eta = x => x == null ? 0 : Math.exp(-Math.abs(t - x) / DURA);
@@ -27,9 +29,10 @@ export function prove(st, scali, t, esclusi = {}) {
     out.push({ lat: a.lat, lon: a.lon, z: a.z, nebbia, pn: w, kn: KM.nebbia, basse: nebbia >= .5 || coperto ? 1 : a.sereno || a.nubi ? 0 : null, pb: w, kb: KM.cielo });
   }
   for (const s of st || []) {
-    if (!UFFICIALI.has(s.rete)) continue; const o = { lat: s.lat, lon: s.lon, z: s.z }, tU = s.tU ?? s.t, T = s.tU ? s.TU ?? s.T : s.T;
+    const o = { lat: s.lat, lon: s.lon, z: s.z }, tU = s.tU ?? s.t, T = s.tU ? s.TU ?? s.T : s.T, manca = s.UR >= 4 && s.UR <= 101 && T != null && !esclusi[s.id]?.UR && Math.abs(t - tU) < 80 * MIN ? T - rugiadaUR(T, Math.min(100, s.UR)) : null;
+    if (!UFFICIALI.has(s.rete)) { if (manca >= ASCIUTTA && s.UR >= 20) out.push({ ...o, scarto: Math.min(3, manca), ps: eta(tU) }); continue; }
     if (s.vis != null && Math.abs(t - s.tV) < 80 * MIN) { Object.assign(o, { nebbia: quanta(s.vis), pn: eta(s.tV), kn: KM.nebbia }); if (o.nebbia >= .5) Object.assign(o, { basse: 1, pb: o.pn, kb: KM.cielo }); }
-    if (s.UR >= 4 && s.UR <= 101 && T != null && !esclusi[s.id]?.UR && Math.abs(t - tU) < 80 * MIN) Object.assign(o, { scarto: T - rugiadaUR(T, Math.min(100, s.UR)), ps: eta(tU) });
+    if (manca != null) Object.assign(o, { scarto: manca, ps: eta(tU) });
     // con il sole alto almeno 8 gradi, dove arriva quasi tutta la radiazione del cielo sereno sopra non ci sono né nebbia né nubi basse. Quando ne arriva poca non dice niente: possono essere nubi più alte, o l'ombra di un monte
     if (s.rad != null && Math.abs(t - s.tS) < 40 * MIN) { const h = sole(s.tS - 5 * MIN, s.lat, s.lon), passa = h > 8 ? fra((s.rad / serena(h) - .55) / .2, 0, 1) * eta(s.tS) : 0; if (passa > .05 && !(o.nebbia >= .5)) { if (o.nebbia == null) Object.assign(o, { nebbia: 0, pn: passa, kn: KM.sole }); Object.assign(o, { basse: 0, pb: passa, kb: KM.sole }); } }
     if (o.nebbia != null || o.basse != null || o.scarto != null) out.push(o);

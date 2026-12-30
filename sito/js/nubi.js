@@ -34,6 +34,8 @@ export function cimaDa(Z, T, R, n, h, t) {
 const SOTTO = 200;
 /** Sotto questa umidità, in tutti i livelli fino a 3000 m, una nube bassa non ci sta: agli aeroporti, a dicembre 2026, c'era 1 volta su 112 sotto l'85 %, 7 su 40 tra 85 e 90. */
 const UMIDA = .88;
+/** Al satellite la cima di una nebbia sembra al massimo 4 °C più fredda dell'aria più fredda dei primi 1200 m: di più è una velatura che le passa sopra, o una nube più alta che il modello non ha, e per la quota della cima non se ne tiene conto. Se è più fredda di 5 °C dell'aria al suolo non è nebbia: con più di 6 c'era 19 volte su 512, con meno di 4 232 su 315 (aeroporti, quattordici notti dal 5 novembre al 16 dicembre 2026). */
+export const FREDDA = 4, NONNEBBIA = 5;
 /** Spessore dato alla nebbia che il satellite, di notte, non distingue dal suolo: è fredda quasi uguale. Agli aeroporti, le notti del 22 e 23 dicembre 2026, dove il satellite vedeva sereno una volta su sei c'era nebbia. */
 const SOTTILE = 120;
 /** Strato di una velatura che viaggia a quota z: [base, cima]. Le nubi alte seguono il vento medio dei 120 hPa sotto la loro cima (Folger e Weissmann 2014, confronto con il lidar del satellite CALIPSO): la quota trovata con il moto è il centro
@@ -65,6 +67,8 @@ export function delModello(c, h) {
   const Z = c.z, C = c.clc, out = []; if (!C) return null; const L = Z.length, taglio = l => l < L ? Z[l - 1] + (50 - C[l - 1]) / (C[l] - C[l - 1]) * (Z[l] - Z[l - 1]) : Z[L - 1];
   for (let l = 0, da = null; l <= L; l++) { if (l < L && C[l] >= 50) da ??= l ? taglio(l) : -1e4; else if (da != null) { const a = Math.max(h, da), b = taglio(l), p = out[out.length - 1]; if (b > h + 40) { if (p && a - p[1] < 150) p[1] = b; else out.push([a, b]); } da = null; } } return out;
 }
+/** L'aria più fredda tra il suolo e 1200 m sopra. */
+function piuFredda(Z, T, n, h) { let t = T[0]; for (let i = 0; i < n && Z[i] < h + 1200; i++) if (T[i] < t) t = T[i]; return t; }
 /** Quanti metri di aria asciutta ci sono tra due quote. */
 function asciutta(Z, R, n, a, b) { let m = 0; for (let i = 1; i < n; i++) { if (Z[i] <= a || Z[i - 1] >= b) continue; if (R[i] < .93 && R[i - 1] < .93) m += Math.min(b, Z[i]) - Math.max(a, Z[i - 1]); } return m; }
 /** Base di una nube di cui si conosce la cima z: si scende finché l'aria è umida come nella nube, da 250 m a 2500 sotto la cima. Se lì l'aria della colonna è asciutta l'umidità non dice niente, e si dà uno spessore di 500 m. */
@@ -77,14 +81,14 @@ const fondoVelo = (Z, R, n, b, fondo) => { let k = 0; while (k < n - 1 && Z[k + 
 export function nuvole(Z, R, P, T, n, h, c) {
   const sat = c.pAlte > .3, mod = delModello(c, h), out = [], medie = c.medie ?? 0; let basse = c.nubiBasse ?? 0, tot = Math.max(c.nubi ?? 0, basse), foschia = null, velo = null;
   // la nebbia c'è dove è più probabile che no (terra.js). Senza satellite resta quella del modello, se le stazioni non misurano aria più secca dell'88 %: con nebbia al suolo agli aeroporti, dal 22 al 25 dicembre 2026, non è mai scesa sotto l'85
-  const alSuolo = n > 0 && Z[0] - h < 80, p = n > 0 ? nebbiaIn(c, R[0]) : null, s = basse >= 50 ? strato(Z, R, P, n, h, tot, basse) : null, z = s && Number.isFinite(c.tBasse) ? cimaDa(Z, T, R, n, h, c.tBasse) : null;
+  const alSuolo = n > 0 && Z[0] - h < 80, p = n > 0 ? nebbiaIn(c, R[0]) : null, s = basse >= 50 ? strato(Z, R, P, n, h, tot, basse) : null, alta = T[0] - c.tBasse > NONNEBBIA, tc = h > 1000 || alta && c.diretta > .5 ? c.tBasse : Math.max(c.tBasse, piuFredda(Z, T, n, h) - FREDDA), z = s && Number.isFinite(c.tBasse) ? cimaDa(Z, T, R, n, h, tc) : null;
   // dove tra 100 m dal suolo e 3000 m sul mare l'aria è asciutta lassù una nube non ci sta. Se il satellite l'ha vista davvero, adesso o da poco, e l'aria al suolo è umida, allora è nebbia: a terra c'era 31 volte su 33 (22-29 dicembre 2026). Se l'ha solo intuita sotto un velo, non c'è.
   // Non è nebbia se la cima è più fredda di 5 °C dell'aria al suolo (con una nube bassa vista bene c'era nebbia 5 volte su 72, sotto i 4 °C 178 su 194), né vicino a uno strumento che misura il contrario: la sera del 29 a Portogruaro la cima era a 0 °C, il suolo a 6 e si vedeva a 32 km
   // svanita: di notte il satellite ha la vista libera e la nube bassa che c'era non la vede più. Può restare solo una nebbia troppo sottile per lui: dipende da quanto tempo fa si vedeva, da quanto è vicina quella che si vede ancora (resta) e dall'aria al suolo, che per una nebbia deve essere satura
-  let u = 0; for (let i = 0; i < n && Z[i] < MEDIE; i++) if (Z[i] - h > 100 && R[i] > u) u = R[i]; const svanita = c.persa > .5 && p != null && c.resta < SECCA * Math.min(2, T[0] - rugiadaUR(T[0], 100 * Math.min(1, R[0]))), asciutto = basse >= 50 && p != null && u < UMIDA, aTerra = !svanita && asciutto && c.era >= .5 && R[0] >= UMIDA && (c.nebbiaD ?? 0) > -.25 && !(T[0] - c.tBasse > 5) && !(c.terra > .55 && p < .35);
+  let u = 0; for (let i = 0; i < n && Z[i] < MEDIE; i++) if (Z[i] - h > 100 && R[i] > u) u = R[i]; const svanita = c.persa > .5 && p != null && c.resta < SECCA * Math.min(2, T[0] - rugiadaUR(T[0], 100 * Math.min(1, R[0]))), asciutto = basse >= 50 && p != null && u < UMIDA, aTerra = !svanita && asciutto && c.era >= .5 && R[0] >= UMIDA && (c.nebbiaD ?? 0) > -.25 && !alta && !(c.terra > .55 && p < .35);
   // se il satellite vede bene la nube bassa, a dire se tocca terra è soprattutto la colonna d'aria: dove è satura fin dal suolo era nebbia 178 volte su 233, dove comincia più in alto 16 su 80 (aeroporti e visibilimetri, dicembre 2026).
   // Vicino a uno strumento (terra) decide lui, qualunque sia la base che dà il modello: la sera del 29 dicembre a Tribano la metteva a 500 m e si vedeva a 146 m
-  const nota = aTerra || (!svanita && c.diretta > .5 && z != null ? ((s.base <= z - 60 ? s.base : Math.max(h, z - 250)) - h < 90 ? p >= .35 : p >= .5 && c.terra > .4) : p >= .5), secca = p == null ? alSuolo && R[0] < .88 : !nota, suolo = x => x && x[0] - h <= 60 && x[1] - h < 700, nebbiaMod = mod && !secca ? mod.find(suolo) : null;
+  const nota = aTerra || (!svanita && c.diretta > .5 && z != null ? ((s.base <= z - 60 ? s.base : Math.max(h, z - 250)) - h < 90 ? p >= (alta ? .5 : .35) : p >= .5 && c.terra > .4) : p >= .5), secca = p == null ? alSuolo && R[0] < .88 : !nota, suolo = x => x && x[0] - h <= 60 && x[1] - h < 700, nebbiaMod = mod && !secca ? mod.find(suolo) : null;
   const chi = c.pBasse > .3 ? c.etaBasse > 14 ? 'memoria' : 'satellite' : 'modello', chiSuolo = c.terra >= .4 && c.nebbiaD > -.1 ? 'terra' : c.era >= .5 ? c.etaBasse > 14 ? 'memoria' : 'satellite' : 'modello';
   const senza = () => { basse = 0; tot = 100 * (1 - (1 - medie / 100) * (1 - (c.alteTot ?? 0) / 100)); };
   if (sat && c.alte >= 40 && c.zAlte > 0) velo = c.veloA > 0 ? [c.veloDa, c.veloA] : velatura(Z, P, T, n, c.zAlte);
@@ -101,6 +105,8 @@ export function nuvole(Z, R, P, T, n, h, c) {
     if (z == null && mod && !bassi.length) for (const m of mod) if (m[1] < MEDIE && m[0] > out[out.length - 1][1] + 150) out.push([m[0], m[1], 'modello']);
     // dove la nebbia non c'è la nube comincia più in alto: almeno 100 m, e non sotto la quota dove l'aria del suolo, salendo, condensa. Se così non resta niente la nube che il satellite vede sta appena sopra quella quota, e se non la vede non c'è nemmeno quella
     const b = h + Math.max(100, 1900 * (1 - Math.min(1, R[0]))); if (p != null && !nota && (h < 1000 ? out[0][0] < b : out[0][0] - h < 90 && out[0][1] - h < 700)) { if (out[0][1] >= b + 60) out[0][0] = b; else if (z != null || out[0][0] - h >= 90) out[0] = [b, Math.max(b + 60, out[0][1]), out[0][2]]; else { out.shift(); if (!out.length) senza(); } }
+    // il satellite vede bene una nube con la cima troppo fredda per una nebbia, e nel modello non c'è un livello umido dove metterla: resta il freddo della cima. In quattordici notti d'autunno i soffitti stavano a 850 m dal suolo con 6-8 gradi di differenza, a 1370 sopra i 10 (881 bollettini, errore medio 385 m)
+    if (asciutto && alta && !nota && h < 1000 && c.diretta > .5 && out.length) { const b = h + 550 + 55 * (T[0] - c.tBasse); out[0] = [b, b + 250, out[0][2]]; }
     if (nota && out.length) { if (out[0][0] - h > 250) out.unshift([h, Math.min(h + SOTTILE, out[0][0] - 40), chiSuolo]); else out[0][0] = h; }
   } else if (nota && h < 1000) foschia = [h, h + SOTTILE, chiSuolo];
   const cima = () => out.length ? out[out.length - 1][1] : h, M = mod ? mod.filter(s => s[1] >= MEDIE && s[0] < ALTE) : [];

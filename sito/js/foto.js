@@ -3,7 +3,7 @@
 // una velatura sopra la nebbia resta una velatura sopra la nebbia.
 import { colonna, aQuota } from './sfondo.js';
 import { sole } from './fisica.js';
-import { cimaDa, umida } from './nubi.js';
+import { cimaDa, umida, FREDDA, NONNEBBIA } from './nubi.js';
 import { sbieco, MEDIA } from './satellite.js';
 import { nudo, COMUNE } from './nudo.js';
 const VISTA = 'https://view.eumetsat.int/geoserver/wms?', fra = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -85,7 +85,7 @@ export function decidi(v, r, vis, nir, n12, n38, s, tg, td, t3, t5, hs) {
 /** Con un'inversione forte a 3000 m può essere più mite che nella nebbia, e la sola temperatura la farebbe sembrare una nube media: il 26 dicembre 2026, con +1 °C a 3000 m e nebbia a -0,2, tutta la pianura risultava coperta a 3100 m.
     Ritorna sotto quale temperatura t una nube di gocce è media: a 3000 m, o più in basso se la nube può essere quella fredda vicino al suolo e tra 2500 e 5000 m l'aria del modello è asciutta. k: colonna dello sfondo S.
     Una nebbia al satellite sembra fino a 4 °C più fredda dell'aria, e se sopra passa una velatura sottile fino a 14: con l'aria asciutta lassù, dal 22 al 29 dicembre 2026, tra 4 e 14 °C era sempre una nube bassa (45 bollettini su 45). */
-const FREDDA = 4, VELATA = 14;
+const VELATA = 14;
 export function limiteMedie(S, k, t, t3) {
   const L = S.L; if (t >= t3 || S.hs[k] > 1000) return t3; const sotto = ariaBassa(S, k); if (sotto - VELATA >= t) return t3; for (let l = 0; l < L; l++) { const o = k * L + l, z = S.z[o]; if (z > 5000) break; if (z > 2500 && umida(S.T[o], S.q[o], S.p[o]) > .85) return t3; }
   return Math.min(t3, sotto - VELATA);
@@ -104,7 +104,7 @@ export function guarda(f, S) {
   for (let y = 0; y < H; y++) { const lat = f.lat0 + y * f.dlat; for (let i = 0; i < nodi.length; i++) nodi[i] = sole(f.t, lat, f.lon0 + i * PASSO * f.dlon); for (let x = 0; x < W; x++) {
     const o = y * W + x, lon = f.lon0 + x * f.dlon, c = qui(lat, lon), v = ir[o], p = x / PASSO | 0, s = nodi[p] + (nodi[p + 1] - nodi[p]) * (x / PASSO - p), i = Math.round((lon - g.lon0) / g.dlon), j = Math.round((lat - g.lat0) / g.dlat), dentro = i >= 0 && j >= 0 && i < g.nx && j < g.ny, m = j * g.nx + i, chiaro = giorno && (s > PASSAGGIO || !notte) && s > 4.4, k = chiaro ? luce(s) : 1, buio = !chiaro && notte && s <= 6.5, k0 = dentro ? m : fra(j, 0, g.ny - 1) * g.nx + fra(i, 0, g.nx - 1), t3 = limiteMedie(S, k0, ctt[o], c.t3);
     let e = chiaro ? decidi(v, giorno[0][o] / k, giorno[1][o] / k, giorno[2][o] / k, null, null, s, dentro ? S.t2[m] : c.t2, dentro ? S.td2[m] : c.td2, t3, c.t5, dentro ? S.hs[m] : c.suolo) : decidi(v, null, null, null, buio ? notte[0][o] + (nudo(lat, lon) < .4 ? ACQUA : 0) : null, buio ? gc[o] : null, s, dentro ? S.t2[m] : c.t2, dentro ? S.td2[m] : c.td2, t3, c.t5, dentro ? S.hs[m] : c.suolo); if (!chiaro && e > 15 && (dentro ? S.t2[m] : c.t2) - ctt[o] < SCARTO && umidaA(S, k0, c.alte[v]) < BAGNATA) e = 6; const u = sotto[o] = e & 7;
-    if (e > 7) alto[o] = e > 15 ? c.alte[v] : Math.max(6000, c.alte[v]); if (u === 2) { qSotto[o] = c.alte[v]; tSotto[o] = ctt[o]; } else if (u === 1) { const t = S.hs[k0] > 1000 ? ctt[o] : Math.max(ctt[o], ariaBassa(S, k0) - FREDDA); tSotto[o] = t; qSotto[o] = c.basse[grigio(t)]; } if (chiaro && s < 20 && (u === 0 || u === 5)) ombra.push(o);
+    if (e > 7) alto[o] = e > 15 ? c.alte[v] : Math.max(6000, c.alte[v]); if (u === 2) { qSotto[o] = c.alte[v]; tSotto[o] = ctt[o]; } else if (u === 1) { const t = S.hs[k0] > 1000 || (dentro ? S.t2[m] : c.t2) - ctt[o] > NONNEBBIA ? ctt[o] : Math.max(ctt[o], ariaBassa(S, k0) - FREDDA); tSotto[o] = ctt[o]; qSotto[o] = c.basse[grigio(t)]; } if (chiaro && s < 20 && (u === 0 || u === 5)) ombra.push(o);
   } }
   // con il sole basso una nube alta fa ombra a decine di km, e la nebbia in ombra è scura come il suolo: lì un sereno non si può dire
   if (ombra.length) { const la = f.lat0 + H / 2 * f.dlat, lo = f.lon0 + W / 2 * f.dlon, az = versoSole(f.t, la, lo) * Math.PI / 180, [bx, by] = sbieco(la, lo, f), pr = Math.PI / 180; for (const o of ombra) { const x = o % W, y = (o - x) / W, s = Math.max(3, sole(f.t, f.lat0 + y * f.dlat, f.lon0 + x * f.dlon)), l = 1 / Math.tan(s * pr); for (let h = 6; h <= 11; h += 1.25) { const X = Math.round(x + Math.sin(az) * h * l / (f.dlon * 111.2 * Math.cos(la * pr)) + bx * h), Y = Math.round(y + Math.cos(az) * h * l / (f.dlat * 111.2) + by * h); if (X >= 0 && Y >= 0 && X < W && Y < H && alto[Y * W + X] > 0) { sotto[o] = 3; break; } } } }
