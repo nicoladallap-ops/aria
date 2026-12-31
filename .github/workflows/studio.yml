@@ -15,7 +15,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -q -r preparazione/requirements.txt rasterio numba s3fs omfiles fsspec pyproj pillow h5py matplotlib 2>&1 | tail -2
       - run: |
-          for k in valle; do mkdir -p uscita/$k; (python -u studio/$k.py > uscita/$k/registro.txt 2>&1; echo "$k finito $?") & done; wait; tail -n 5 uscita/*/registro.txt
+          for k in quota; do mkdir -p uscita/$k; (python -u studio/$k.py > uscita/$k/registro.txt 2>&1; echo "$k finito $?") & done; wait; tail -n 5 uscita/*/registro.txt
       - name: Tiene i risultati nel ramo studio-dati
         run: |
           [ -d uscita ] && [ -n "$(ls -A uscita)" ] || { echo "niente"; exit 0; }
