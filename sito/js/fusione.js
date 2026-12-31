@@ -3,19 +3,17 @@
 import { bulboUmido, umidita } from './fisica.js';
 const K = 9.81 / 273.15;                               // J/kg per ogni °C·m di bulbo umido sopra zero
 /** Energia (J/kg) che fonde metà della neve: tra i 2,2 trovati da Shi e Liu (2024) e i 5,6 di Bourgouin. Con il gradiente normale, 5,5 °C per km, vuol dire +1,1 °C di bulbo umido al suolo; in una colonna quasi isoterma basta mezzo grado per 220 m.
-    La mattina del 31 dicembre 2026, in 15 stazioni su 16 dove cambia di almeno 1 cm rispetto alla soglia fissa di +1,3 °C, è più vicina alla neve cresciuta al suolo. */
+    La mattina del 31 dicembre 2026, in 10 stazioni su 11 dove cambia di almeno 1 cm rispetto alla soglia fissa di +1,3 °C, è più vicina alla neve cresciuta al suolo. */
 export const META = 4;
 /** Parte di neve già fusa dopo aver attraversato l'energia e. */
 export const fuso = e => { if (!(e > 0)) return 0; const x = (e / META) ** 2.2; return x / (1 + x); };
-/** Errore possibile della colonna (°C) e quanto conta: con aria quasi isoterma pochi decimi spostano la quota di centinaia di metri, e la fascia mista si allarga da sola. */
-const SCARTI = [[-.6, .1], [-.3, .24], [0, .32], [.3, .24], [.6, .1]], PARTI = [.15, .5, .85];
-/** Parte fusa a ogni livello, dall'alto in giù, mediata sui possibili errori. z crescente, tw = bulbo umido (°C) dei primi n livelli. */
+/** Quote cercate: dove è fuso il 20, il 50 e l'80 %. In mezzo è mista. Qui l'errore della colonna non entra: allargava la fascia fino al doppio (31 dicembre 2026: 290 m invece di 180) e il rosa finiva per dire "non so" invece di "mista". */
+const PARTI = [.2, .5, .8];
+/** Parte fusa a ogni livello, dall'alto in giù. z crescente, tw = bulbo umido (°C) dei primi n livelli. */
 export function fusa(z, tw, n = z.length, f = new Float32Array(n), da = 0) {
-  const e = [0, 0, 0, 0, 0]; f[da + n - 1] = 0;
-  for (let k = n - 2; k >= 0; k--) { const dz = z[k + 1] - z[k]; let v = 0; for (let i = 0; i < 5; i++) { const s = SCARTI[i][0], a = tw[k + 1] + s, b = tw[k] + s; if (a > 0 || b > 0) e[i] += K * dz * (a > 0 && b > 0 ? a + b : a > 0 ? a * a / (a - b) : b * b / (b - a)) / 2; v += SCARTI[i][1] * fuso(e[i]); } f[da + k] = v; }
-  return f;
+  let e = 0; f[da + n - 1] = 0; for (let k = n - 2; k >= 0; k--) { const a = tw[k + 1], b = tw[k]; if (a > 0 || b > 0) e += K * (z[k + 1] - z[k]) * (a > 0 && b > 0 ? a + b : a > 0 ? a * a / (a - b) : b * b / (b - a)) / 2; f[da + k] = fuso(e); } return f;
 }
-/** Quote (m) sopra cui è fuso meno del 15, 50 e 85 %: sopra la prima è neve, sotto l'ultima pioggia, in mezzo mista. Quella che manca è 0 (nevica fino al mare). */
+/** Quote (m) sopra cui è fuso meno del 20, 50 e 80 %: sopra la prima è neve, sotto l'ultima pioggia, in mezzo mista. Quella che manca è 0 (nevica fino al mare). */
 export function trovaQuote(z, f, n = z.length, da = 0, o = [0, 0, 0]) {
   o[0] = o[1] = o[2] = 0; for (let k = n - 2, j = 0; k >= 0 && j < 3; k--) { const a = f[da + k + 1], b = f[da + k]; while (j < 3 && b >= PARTI[j]) { o[j] = z[k + 1] - (z[k + 1] - z[k]) * (b > a ? Math.max(0, PARTI[j] - a) / (b - a) : 0); j++; } } return o;
 }
@@ -39,6 +37,8 @@ export function inImmagine(r, G) {
 /** Le tre quote in un punto: [sopra è neve, metà, sotto è pioggia]. */
 export function quoteIn(r, G, lat, lon) { const x = Math.max(0, Math.min(G.nx - 1.001, (lon - G.lon0) / G.dlon)), y = Math.max(0, Math.min(G.ny - 1.001, (lat - G.lat0) / G.dlat)), i = x | 0, j = y | 0, a = x - i, b = y - j, c = (j * G.nx + i) * 3, u = G.nx * 3; return [0, 1, 2].map(k => (r[c + k] * (1 - a) + r[c + 3 + k] * a) * (1 - b) + (r[c + u + k] * (1 - a) + r[c + u + 3 + k] * a) * b); }
 /** Che parte arriva come neve alla quota h, da 0 a 1. q: le tre quote. */
-export const quantaNeve = (h, q) => !q ? 0 : Math.max(0, Math.min(1, h >= q[1] ? .5 + .35 * (h - q[1]) / Math.max(20, q[0] - q[1]) : .5 - .35 * (q[1] - h) / Math.max(20, q[1] - q[2])));
-/** In parole. T: temperatura al suolo; sotto zero la parte fusa gela appena tocca terra. */
-export const cheCade = (h, q, T = 9) => !q ? 'Pioggia' : h > q[0] ? 'Neve' : T < -.2 ? 'Pioggia che gela' : h < q[2] ? 'Pioggia' : 'Pioggia mista a neve';
+export const quantaNeve = (h, q) => !q ? 0 : Math.max(0, Math.min(1, h >= q[1] ? .5 + .3 * (h - q[1]) / Math.max(20, q[0] - q[1]) : .5 - .3 * (q[1] - h) / Math.max(20, q[1] - q[2])));
+/** Quello che è fuso gela toccando terra, anche se è solo una parte: vuole aria al suolo con il bulbo umido sotto zero, perché la goccia prende quella temperatura e non quella dell'aria. */
+export const gela = (h, q, tw) => !!q && h <= q[0] && tw < -.15;
+/** In parole. tw: bulbo umido al suolo. */
+export const cheCade = (h, q, tw = 9) => !q ? 'Pioggia' : h > q[0] ? 'Neve' : h < q[2] ? gela(h, q, tw) ? 'Pioggia che gela' : 'Pioggia' : gela(h, q, tw) ? 'Mista che gela' : 'Pioggia mista a neve';

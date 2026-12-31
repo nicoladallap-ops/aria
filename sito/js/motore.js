@@ -11,7 +11,7 @@ import { Luoghi, fattiPunto, fattiSezione, cambi, insolite, dist } from './fatti
 import { raccogli } from './segni.js';
 import { incerta } from './ventaglio.js';
 import { cuscino, cuscini, rimescola } from './cuscino.js';
-import { umidita, vapore, theta, virtuale } from './fisica.js';
+import { umidita, vapore, theta, virtuale, bulboUmido } from './fisica.js';
 import { scaleSezione } from './trame.js';
 import { RIENTRO } from './miscela.js';
 import { scarto, buoni, riferimento, corregge } from './pressione.js';
@@ -88,6 +88,8 @@ export class Motore {
   /** Segni sulle stazioni: più calde e più fredde a pari quota, e (storia: solo per adesso) cambi improvvisi. */
   segni(E, storia) { return raccogli(insolite(E.st), storia ? cambi(E.st, storia, E.t) : []); }
   sondaggio(E, lat, lon) { const A = E.det && E.det.G.dentro(lat, lon, 1) ? E.det : E.reg; const c = colonna(E.S, lat, lon); return sondaggio(A, this.R, lat, lon, c, aQuota, fondo(E.F, this.R, lat, lon, c.hs) + pelle(c, this.R.h(lat, lon)), pelleQ(c, this.R.h(lat, lon))); }
+  /** Bulbo umido dell'aria al suolo, per dire se quello che cade gela. a: primo valore del sondaggio. Una cima che sporge dal terreno del modello è già nella sua aria libera: lì la correzione del suolo, che la raffredda, non basta a far gelare. */
+  gelo(E, lat, lon, a) { const h = this.R.h(lat, lon), A = E.det && E.det.G.dentro(lat, lon, 1) ? E.det : E.reg, w = x => bulboUmido(x.T, Math.min(100, umidita(x.T, x.q, x.p)), x.p), sp = Math.max(0, Math.min(1, (h - colonna(E.S, lat, lon).hs - 100) / 200)), w1 = w(a); if (!sp) return w1; const o = {}; sonda(A, lat, lon, h + 10, o); return w1 + sp * (Math.max(w1, w(o)) - w1); }
   /** quota: metri sul mare, oppure null per l'aria appena sopra il suolo. */
   punto(E, serie, lat, lon, quota = null, { quanti = 96, peso = 1 } = {}) {
     const h = this.R.h(lat, lon), z = quota == null ? h + 60 : Math.max(h + 30, quota), alt = z - h, T = new Tempo([...serie.filter(s => s.t < E.t - 6e4), { t: E.t, reg: E.reg, det: E.det }]), ore = -Math.max(1, Math.min(6, (E.t - T.s[0].t) / 36e5 + .55)), L = this.sondaggio(E, lat, lon), indietro = segui(T, this.R, ZONA, lat, lon, z, E.t, ore), avanti = segui(T, this.R, ZONA, lat, lon, z, E.t, 1), f = []; for (const [a, b, c] of [[.007, 0, 40], [-.007, 0, -30], [0, .01, 40], [0, -.01, -30], [.005, .007, 80], [-.005, -.007, 0]]) f.push(segui(T, this.R, ZONA, lat + a, lon + b, this.R.h(lat + a, lon + b) + Math.max(15, alt + c), E.t, ore, 120));
