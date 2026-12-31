@@ -47,6 +47,11 @@ export class Piana {
   zoom() { return this.m.getZoom(); }
   intero(z) { return Math.max(this.m.getMinZoom(), Math.min(this.m.getMaxZoom(), Math.round(z))); }
   vai(lat, lon, z = this.m.getZoom(), dolce = false) { this.salto = null; this.m.stop(); if (dolce) this.m.flyTo([lat, lon], this.intero(z), { duration: .7 }); else this.m.setView([lat, lon], this.intero(z), { animate: false }); }
+  /** Come abbraccia di Vista, vista dall'alto. bordi: quanti punti sono coperti a sinistra, in alto, a destra e in basso. */
+  abbraccia(l, [a, b, c, d], dolce) {
+    const M = 14, D = this.m.getSize(), z0 = this.m.getZoom(); if (l.every(p => { const q = this.m.latLngToContainerPoint([p[0], p[1]]); return q.x > a + M && q.x < D.x - c - M && q.y > b + M && q.y < D.y - d - M; })) return;
+    const B = L.latLngBounds(l.map(p => [p[0], p[1]])), z = l.length < 2 ? z0 : Math.min(z0, this.m.getBoundsZoom(B, false, [a + c + 2 * M, b + d + 2 * M])), q = this.m.unproject(this.m.project(B.getCenter(), z).add([(c - a) / 2, (d - b) / 2]), z); this.vai(q.lat, q.lng, z, dolce);
+  }
   avvicina(k) { this.m.setZoom(this.intero(this.m.getZoom() + k)); }
   /** La regione deve starci tutta: su uno schermo grande l'ingrandimento più piccolo è uno in più che sul telefono. */
   misura(w, h) { this.m.invalidateSize({ animate: false }); this.m.setMinZoom(Math.max(7, Math.min(9, Math.floor(Math.log2(Math.min(w / 1.95, h / 2.36)) + .15)))); }

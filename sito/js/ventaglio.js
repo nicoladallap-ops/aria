@@ -14,7 +14,7 @@ function disturbo(seme) {
 /** Uno dei percorsi possibili. k: quale; a due a due hanno l'errore opposto, così ne bastano meno. Sempre gli stessi errori: se il vento non cambia, non cambia nemmeno la fascia. */
 export function unPercorso(T, R, limiti, p, ore, k, peso = 1) {
   const q = k >> 1, segno = k & 1 ? -1 : 1, d = disturbo(977 * q + 31), { g } = dado(5003 * q + 7), la = p.lat + segno * .004 * g(), lo = p.lon + segno * .006 * g(), kx = kmLon(p.lat);
-  const V = { in(t, lat, lon, z, o) { const r = T.in(t, lat, lon, z, o), e = segno * peso * erroreVento(Math.hypot(r.u, r.v)), x = lon * kx, y = lat * KM_LAT; r.u += e * d(x, y, t - p.t, 0); r.v += e * d(x, y, t - p.t, 1); return r; } }; return segui(V, R, limiti, la, lo, p.z ?? R.h(la, lo) + p.alt, p.t, ore, 150);
+  const V = { th: (t, lat, lon, z) => T.th(t, lat, lon, z), in(t, lat, lon, z, o) { const r = T.in(t, lat, lon, z, o), e = segno * peso * erroreVento(Math.hypot(r.u, r.v)), x = lon * kx, y = lat * KM_LAT; r.u += e * d(x, y, t - p.t, 0); r.v += e * d(x, y, t - p.t, 1); return r; } }; return segui(V, R, limiti, la, lo, p.z ?? R.h(la, lo) + p.alt, p.t, ore, 150);
 }
 const quanto = (l, f) => { const s = Float64Array.from(l).sort(), i = f * (s.length - 1), j = Math.floor(i); return s[j] + (i - j) * ((s[j + 1] ?? s[j]) - s[j]); }, DUE_SU_TRE = [1 / 6, 5 / 6];
 const al = (l, i) => l[Math.min(l.length - 1, i)];
