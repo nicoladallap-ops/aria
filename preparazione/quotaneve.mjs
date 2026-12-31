@@ -9,7 +9,7 @@ export async function quoteDopo({ M, E }, prendi, disp, futuro, tempi, g) {
   const N = g.nx * g.ny, o = { lim: [], su: [], giu: [] }; let fatte = 0;
   for (const t of tempi) {
     const [l, s, d] = ['lim', 'su', 'giu'].map(k => { const b = Buffer.alloc(N, MANCA); o[k].push(b); return b; }), h = (t - E.t) / 36e5; if (h < -.5) continue; const S = h > .02 ? await M.sfondo(t, prendi, disp) : E.S; if (!S) continue;
-    const A = h > .02 ? M.futuro(E, S, h, mm, true).reg : E.reg, r = quotaNeve(A); for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) { const [a, m, z] = quoteIn(r, A.G, g.lat_n - j * g.dlat, g.lon0 + i * g.dlon), k = j * g.nx + i; l[k] = byte(m / 20); s[k] = byte((a - m) / 10); d[k] = byte((m - z) / 10); } fatte++;
+    const A = h > .02 ? M.futuro(E, S, h, mm, true).reg : E.reg, r = quotaNeve(A, M.R); for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) { const [a, m, z] = quoteIn(r, A.G, g.lat_n - j * g.dlat, g.lon0 + i * g.dlon), k = j * g.nx + i; l[k] = byte(m / 20); s[k] = byte((a - m) / 10); d[k] = byte((m - z) / 10); } fatte++;
   }
   return fatte ? { ...o, fatte } : null;
 }

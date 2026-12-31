@@ -19,11 +19,16 @@ export function fusa(z, tw, n = z.length, f = new Float32Array(n), da = 0) {
 export function trovaQuote(z, f, n = z.length, da = 0, o = [0, 0, 0]) {
   o[0] = o[1] = o[2] = 0; for (let k = n - 2, j = 0; k >= 0 && j < 3; k--) { const a = f[da + k + 1], b = f[da + k]; while (j < 3 && b >= PARTI[j]) { o[j] = z[k + 1] - (z[k + 1] - z[k]) * (b > a ? Math.max(0, PARTI[j] - a) / (b - a) : 0); j++; } } return o;
 }
-/** Le tre quote per ogni colonna di una griglia dell'aria (T, q, p per colonna): tre numeri per colonna. Il fiocco ci mette una decina di minuti a fondere e intanto il vento lo porta qualche chilometro più in là: la parte fusa si media sulle colonne attorno. */
-export function quotaNeve(A) {
-  const { nx, ny, nz, zc } = A.G, n = nx * ny; let L = nz; while (L > 2 && zc[L - 1] > 4500) L--; let F = new Float32Array(n * L), B = new Float32Array(n * L); const tw = new Float32Array(L), r = new Float32Array(n * 3), o = [0, 0, 0];
+/** Per ogni cella 50 m sotto il punto più basso del terreno vero: da lì in giù è roccia. Si calcola una volta sola. */
+const FONDI = new WeakMap(); function fondi(G, R) {
+  const v = FONDI.get(R); if (v?.length === G.nx * G.ny) return v; const f = new Float32Array(G.nx * G.ny); for (let j = 0, c = 0; j < G.ny; j++) for (let i = 0; i < G.nx; i++, c++) { let m = 9e3; for (const b of [-.35, 0, .35]) for (const a of [-.35, 0, .35]) m = Math.min(m, R.h(G.lat0 + (j + b) * G.dlat, G.lon0 + (i + a) * G.dlon)); f[c] = m - 50; } FONDI.set(R, f); return f;
+}
+/** Le tre quote per ogni colonna di una griglia dell'aria (T, q, p per colonna): tre numeri per colonna. Il fiocco ci mette una decina di minuti a fondere e intanto il vento lo porta qualche chilometro più in là: la parte fusa si media sulle colonne attorno, ma solo dove lì c'è aria: sotto il terreno la griglia continua con valori inventati, e in una valle stretta quelli dei monti accanto abbassavano la quota.
+    R: il terreno, con h(lat, lon). */
+export function quotaNeve(A, R = null) {
+  const { nx, ny, nz, zc } = A.G, n = nx * ny, g = R && fondi(A.G, R); let L = nz; while (L > 2 && zc[L - 1] > 4500) L--; let F = new Float32Array(n * L), B = new Float32Array(n * L); const tw = new Float32Array(L), r = new Float32Array(n * 3), o = [0, 0, 0];
   for (let c = 0; c < n; c++) { for (let k = 0; k < L; k++) { const q = c * nz + k, T = A.T[q]; tw[k] = T < -1 ? T : bulboUmido(T, Math.min(100, umidita(T, A.q[q], A.p[q])), A.p[q]); } fusa(zc, tw, L, F, c * L); }
-  for (let giro = 0; giro < 2; giro++) for (const [m, fine, passo] of [[nx, ny, 1], [ny, nx, nx]]) { for (let b = 0; b < fine; b++) for (let a = 0; a < m; a++) { const c = passo === 1 ? b * nx + a : a * nx + b, p = a ? c - passo : c, d = a < m - 1 ? c + passo : c; for (let k = 0; k < L; k++) B[c * L + k] = .25 * F[p * L + k] + .5 * F[c * L + k] + .25 * F[d * L + k]; } [F, B] = [B, F]; }
+  for (let giro = 0; giro < 2; giro++) for (const [m, fine, passo] of [[nx, ny, 1], [ny, nx, nx]]) { for (let b = 0; b < fine; b++) for (let a = 0; a < m; a++) { const c = passo === 1 ? b * nx + a : a * nx + b, p = a ? c - passo : c, d = a < m - 1 ? c + passo : c; for (let k = 0; k < L; k++) { const x = F[c * L + k]; B[c * L + k] = .25 * (g && zc[k] < g[p] ? x : F[p * L + k]) + .5 * x + .25 * (g && zc[k] < g[d] ? x : F[d * L + k]); } } [F, B] = [B, F]; }
   for (let c = 0; c < n; c++) { trovaQuote(zc, F, L, c * L, o); r[c * 3] = o[0]; r[c * 3 + 1] = o[1]; r[c * 3 + 2] = o[2]; } return r;
 }
 /** Per la scheda grafica e per le scritte: quota di mezzo ogni 20 m, un segno, e quanto è alta la fascia sopra e sotto, ogni 10 m. */
