@@ -8,6 +8,7 @@ import { daMeteo4, daMeteotrentino, unisci, conPrima } from '../sito/js/stazioni
 import { leggiReti, RACCOLTA } from '../sito/js/reti.js';
 import { impara, giudica, conNumero, rapporti, barometri } from '../sito/js/qualita.js';
 import { nubi } from './nubi.mjs';
+import { quoteDopo } from './quotaneve.mjs';
 import { aeroporti } from './aeroporti.mjs';
 import { tenuti, rinfresca } from './ritmo.mjs';
 const D = new URL('../sito/dati/', import.meta.url).pathname, F = new URL('../sito/fissi/', import.meta.url).pathname, T0 = Date.now(), ab = f => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, chi = t => new Date(t).toISOString().replace(/\D/g, '').slice(0, 12);
@@ -37,10 +38,10 @@ const PROG = new URL('../', import.meta.url).pathname, jn = (...f) => { for (con
 // ---- errore fisso di ogni barometro: si parte da quello misurato il 22 e 23 dicembre 2026, poi vale quello che si impara a ogni giro
 const semi = jn(PROG + 'preparazione/barometri.json') || {}, fissi = () => ({ ...barometri({ st: Object.fromEntries(Object.entries(semi).map(([k, bP]) => [k, { bP }])) }), ...barometri(qual) });
 // ---- controllo: un quinto delle stazioni nascosto alla volta, con tutto il calcolo rifatto
-let storico = []; try { storico = JSON.parse(fs.readFileSync(D + 'storico.json')); } catch (e) { /* prima volta */ }
+let aria = null, storico = []; try { storico = JSON.parse(fs.readFileSync(D + 'storico.json')); } catch (e) { /* prima volta */ }
 if (g && quote && sfondi.length) try {
   const M = await Motore.crea(ab(F + 'terreno.bin'), JSON.parse(fs.readFileSync(F + 'luoghi.json')), ab(F + 'fredde.bin')); M.esclusi = esclusi; M.rapporti = rapporti(qual); M.fissi = fissi(); await M.quote(ab(D + 'sfondo/' + quote)); const S = await M.sfondo(T0, k => ab(`${D}sfondo/${k}.bin`), sfondi); if (!S) throw new Error('sfondo troppo vecchio');
-  const E = M.istante(S, g, T0); qual = impara(qual, g, M.osservate(E, g), semi); esclusi = giudica(qual, aMano);
+  const E = M.istante(S, g, T0); aria = { M, E }; qual = impara(qual, g, M.osservate(E, g), semi); esclusi = giudica(qual, aMano);
   const e = M.errori(E), st = E.st.filter(s => !s.scarto), C = { oi: [], flusso: [] };
   const lV = st.filter(s => s.vento && !s.conca), conta = s => s.uff || !lV.some(x => x.uff);          // il vento si giudica solo sulle stazioni ufficiali, che hanno l'anemometro a 10 m
   for (let f = 0; f < FOLD; f++) { const via = lV.filter((_, i) => i % FOLD === f), sv = new Set(via), sis = prepara(st.filter(s => !sv.has(s)), S, M.perc), K = correzioni(S, M.G, M.perc, sis), fine = ventoFine(S, M.G, M.G, M.perc, sis.V), a = campi(S, M.G, K, M.fl, { senzaFlusso: true, fine }), b = campi(S, M.G, K, M.fl, { fine }); for (const s of via) if (conta(s)) { const x = ventoA10(a, M.G, s.lat, s.lon, s.z), y = ventoA10(b, M.G, s.lat, s.lon, s.z); C.oi.push(Math.hypot(s.u - x[0] / s.fat, s.v - x[1] / s.fat)); C.flusso.push(Math.hypot(s.u - y[0] / s.fat, s.v - y[1] / s.fat)); } }
@@ -52,13 +53,16 @@ if (quote && sfondi.length) try { const M = await Motore.crea(ab(F + 'terreno.bi
 // ---- nebbia e nubi viste da terra dagli aeroporti
 const prima = jn(D + 'indice.json'), scali = LEGGERO ? (prima?.aeroporti || []).filter(a => T0 - a.t < 120 * 6e4) : await aeroporti(prima?.aeroporti, T0);
 fs.writeFileSync(D + 'storico.json', JSON.stringify(storico)); if (qual) fs.writeFileSync(D + 'qualita.json', JSON.stringify(qual)); console.log('stazioni con dati esclusi:', JSON.stringify(esclusi));
-// ---- quota neve e precipitazioni: le stesse della mappa della neve (sei modelli pesati con i loro errori), ridotte a quello che serve qui
+// ---- precipitazioni: le stesse della mappa della neve (sei modelli pesati con i loro errori), ridotte a quello che serve qui. La quota neve viene dalla nostra colonna, ora per ora; se manca, da quella mappa
 const NEVE = 'https://nicoladallap-ops.github.io/neve-nord-italia/neve_dati.json'; let neve = null;
 if (LEGGERO && prima?.neve && fs.existsSync(D + 'neve.bin')) neve = prima.neve; else try {
-  const r = await fetch(NEVE, { signal: AbortSignal.timeout(60000) }); if (!r.ok) throw new Error(r.status); const d = await r.json(), b = x => x ? Buffer.from(x, 'base64') : null, N = d.griglia.nx * d.griglia.ny, ore = d.ore.map(o => Date.parse(o.utc)), C = { lim: b(d.campi.lim.misto), prec: b(d.campi.prec), inc: b(d.campi.incertezza), cat: b(d.fen?.cat) };
+  const r = await fetch(NEVE, { signal: AbortSignal.timeout(60000) }); if (!r.ok) throw new Error(r.status); const d = await r.json(), b = x => x ? Buffer.from(x, 'base64') : null, N = d.griglia.nx * d.griglia.ny, ore = d.ore.map(o => Date.parse(o.utc)), C = { lim: b(d.campi.lim.misto), prec: b(d.campi.prec), inc: b(d.campi.incertezza) };
   const quali = ore.map((t, i) => i).filter(i => ore[i] > T0 - 7 * 36e5 && ore[i] < T0 + 27 * 36e5); if (!quali.length || C.lim.length !== N * ore.length || C.prec.length !== N * ore.length) throw new Error('formato inatteso');
+  let nostre = null; if (aria) try { const p = Date.now(); nostre = await quoteDopo(aria, k => ab(`${D}sfondo/${k}.bin`), sfondi, fs.existsSync(D + 'futuro.bin') ? ab(D + 'futuro.bin') : null, quali.map(i => ore[i]), d.griglia); console.log('quota neve dalla nostra colonna:', nostre?.fatte ?? 0, 'ore in', ((Date.now() - p) / 1000).toFixed(1), 's'); } catch (e) { console.log('quota neve dalla nostra colonna non riuscita:', e.stack || e); }
+  // quelle nostre ci sono solo per le ore scelte: si leggono come fossero lunghe quanto le altre
+  if (nostre) { delete C.inc; for (const k of ['lim', 'su', 'giu']) C[k] = { length: N * ore.length, subarray: a => nostre[k][quali.indexOf(a / N)] }; }
   const pezzi = [], campi = []; for (const [nome, v] of Object.entries(C)) if (v?.length === N * ore.length) { campi.push(nome); for (const i of quali) { const a = v.subarray(i * N, (i + 1) * N), e = Buffer.alloc(N); for (let j = 0; j < d.griglia.ny; j++) for (let k = 0; k < d.griglia.nx; k++) { const q = j * d.griglia.nx + k, s = k ? a[q - 1] : 0, u = j ? a[q - d.griglia.nx] : 0, su = k && j ? a[q - d.griglia.nx - 1] : 0; e[q] = a[q] - s - u + su & 255; } pezzi.push(e); } }
-  const t = Buffer.from(JSON.stringify({ tipo: 'neve', creato: Date.parse(d.creato), griglia: d.griglia, ore: quali.map(i => ore[i]), campi, modelli: d.modelli.map(m => [m.nome, m.corsa_testo]) })), l = Buffer.alloc(4); l.writeUInt32LE(t.length); fs.writeFileSync(D + 'neve.bin', zlib.gzipSync(Buffer.concat([l, t, ...pezzi]), { level: 9 })); neve = { creato: Date.parse(d.creato), modelli: d.modelli.map(m => m.nome) }; console.log('neve e precipitazioni:', quali.length, 'ore,', fs.statSync(D + 'neve.bin').size >> 10, 'kB, calcolate', d.creato);
+  const t = Buffer.from(JSON.stringify({ tipo: 'neve', creato: Date.parse(d.creato), griglia: d.griglia, ore: quali.map(i => ore[i]), campi, modelli: d.modelli.map(m => [m.nome, m.corsa_testo]) })), l = Buffer.alloc(4); l.writeUInt32LE(t.length); fs.writeFileSync(D + 'neve.bin', zlib.gzipSync(Buffer.concat([l, t, ...pezzi]), { level: 9 })); neve = { creato: Date.parse(d.creato), modelli: d.modelli.map(m => m.nome), ...(nostre && { quota: T0 }) }; console.log('neve e precipitazioni:', quali.length, 'ore,', fs.statSync(D + 'neve.bin').size >> 10, 'kB, calcolate', d.creato);
 } catch (e) { console.log('mappa della neve non letta:', String(e.message || e)); if (fs.existsSync(D + 'neve.bin')) neve = { vecchia: true }; }
 const fut = jn(D + 'futuro.json'), mix = fut && T0 - fut.creato < 9 * 36e5 && fs.existsSync(D + 'futuro.bin') ? fut : null;
 const ult = storico.filter(r => T0 - r.t < 24.5 * 36e5), m = (c, i) => +Math.sqrt(ult.reduce((s, r) => s + r[c][i] ** 2, 0) / ult.length).toFixed(3), verifica = ult.length ? { ore: Math.max(1, Math.round((T0 - ult[0].t) / 36e5)), giri: ult.length, ...Object.fromEntries(['T', 'q', 'V'].map(c => [c, { modello: m(c, 0), stazioni: m(c, 1), noi: m(c, 2) }])) } : null;

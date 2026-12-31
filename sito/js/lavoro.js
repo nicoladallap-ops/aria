@@ -7,6 +7,7 @@ import { ZONA } from './motore.js';
 import { scarica } from './rilievo.js';
 import { theta, virtuale, vapore, saturo } from './fisica.js';
 import { Neve, Radar } from './pioggia.js';
+import { quotaNeve, inImmagine, quoteIn } from './fusione.js';
 import { Miscela, RIENTRO } from './miscela.js';
 import { fondo } from './dinamica.js';
 import { colonna } from './sfondo.js';
@@ -106,9 +107,9 @@ function temporali(e) {
   if (e !== E) return; if (!e.mp) { const mp = mappe(e.reg, e.S); Object.assign(mp.M, cielo(e.reg, e.S), { p: alMare(e.S, M.G, e.baro, e.rif, e.fP) }); e.mp = mp; }
   manda({ tipo: 'temporali', ...e.mp, quando, satellite: e.S.sat || null });
 }
-/** Precipitazioni e quota neve all'ora mostrata: radar per adesso e per il passato, modelli per dopo. */
+/** Precipitazioni e quota neve all'ora mostrata: radar per adesso e per il passato, modelli per dopo. La quota neve viene sempre dalla colonna di quell'ora, la stessa che si vede nella scheda. */
 function strati(e) {
-  const t = e.t, h = quando, invia = p => manda({ tipo: 'strati', t, limite: neve?.limite(t) || null, pioggia: p, creato: neve?.creato || null }); e.pioggia = (h <= 0 ? e.radar : dopoRadar(h)) || neve?.pioggia(t) || null; invia(e.pioggia);
+  const t = e.t, h = quando, invia = p => manda({ tipo: 'strati', t, limite: inImmagine(e.qn ??= quotaNeve(e.reg), e.reg.G), pioggia: p, creato: neve?.creato || null }); e.pioggia = (h <= 0 ? e.radar : dopoRadar(h)) || neve?.pioggia(t) || null; invia(e.pioggia);
   if (h > 0 || e.radar || salvato || typeof OffscreenCanvas === 'undefined') return;
   radar.leggi(t).then(async su => { if (!su) return; const s = await secco(e), o = s ? { ...su, d: portaGiu(su.d, s) } : su; e.alto = su; e.radar = o; if (E === e) { e.pioggia = o; invia(o); if (ultimoPunto) accoda(() => ultimoPunto && punto(ultimoPunto)); } if (e === E0) e.prima = await radar.leggi(o.t - 20 * 6e4); }).catch(() => { /* resta la previsione */ });
 }
@@ -140,7 +141,7 @@ function accumulo(min) {
 function film() { const e = E0; nowcast().then(n => { if (e !== E0 || quando) return; const p = n && !n.asciutto ? n.scorrere().map(o => ({ ...n.foglio(o.d, o.t, {}), vista: o.vista })) : []; manda({ tipo: 'film', passi: p }, p.map(o => o.d.buffer)); }); }
 /** Precipitazione tra h ore a partire dal radar di adesso; null se il radar non c'è o l'ora è troppo lontana. */
 function dopoRadar(h) { if (!E0?.alto || h > 3) return null; const m = E0.dopoR ??= new Map(); if (!m.has(h)) m.set(h, radar.avanti(E0.alto, E0.prima, h, neve, E0.t + h * 36e5, d => E0.aria ? portaGiu(d, E0.aria) : d)); return m.get(h); }
-async function leggiNeve() { if (!indice.neve || (neve && neveDa === indice.neve.creato && indice.neve.creato)) return; try { neve = await Neve.leggi(await (await scarica(new URL(`neve.bin?${indice.neve.creato || Math.floor(Date.now() / 36e5)}`, DATI))).arrayBuffer()); neveDa = indice.neve.creato; } catch (e) { console.warn('neve:', e.message); } }
+async function leggiNeve() { const k = indice.neve?.quota || indice.neve?.creato; if (!indice.neve || (neve && neveDa === k && k)) return; try { neve = await Neve.leggi(await (await scarica(new URL(`neve.bin?${k || Math.floor(Date.now() / 36e5)}`, DATI))).arrayBuffer()); neveDa = k; } catch (e) { console.warn('neve:', e.message); } }
 /** Miscela dei modelli per le 24 ore: se manca si va avanti con il solo RUC. */
 async function leggiMiscela() { const k = indice.futuro; if (!k || (mm && mmDa === k)) return; try { mm = await Miscela.leggi(await (await scarica(new URL(`futuro.bin?${k}`, DATI))).arrayBuffer()); mmDa = k; } catch (e) { console.warn('miscela:', e.message); } }
 let lettura = null;          // l'ultima lettura delle stazioni: serve a rifare il conto quando arriva un'immagine nuova
@@ -210,7 +211,7 @@ function finePer(p) { if (!attorno(E.qui, p)) E.qui = E.det && attorno(E.dove, p
 /** Se si sta guardando altrove la finestra del punto si calcola a parte, quando non c'è altro da fare. */
 function poiFine(p) { clearTimeout(aspetta); const e = E; aspetta = setTimeout(() => accoda(() => { if (E !== e || ultimoPunto !== p || finePer(p)) return; const prima = E.det, A = M.dettaglio(E, p.lat, p.lon); E.det = prima; E.qui = { lat: p.lat, lon: p.lon, A }; punto(p); }), 2500); }
 function dettaglio(f) { finestra = f; if (!E) return; const g = E.qui && E.qui.lat === f.lat && E.qui.lon === f.lon ? E.qui.A : null, A = g ? (E.det = g) : M.dettaglio(E, f.lat, f.lon); E.dove = { lat: f.lat, lon: f.lon }; mandaCampi('dettaglio', A); }
-function punto(p) { ultimoPunto = p; const fine = finePer(p), er = (E0.errori ??= M.errori(E0)).V, r = M.punto({ ...E, det: fine }, [...[...quadri.values()].filter(q => q.t !== E.t), ...(E === E0 ? [] : [{ t: E0.t, reg: E0.reg }]), ...[...futuri.values()].filter(f => f !== E)], p.lat, p.lon, p.quota, { quanti: tenute > 4 ? 96 : 48, peso: quando > 0 ? Math.max(1, er.modello / er.noi || 1) : 1 }); if (!fine) poiFine(p); r.L = r.L.map(l => ({ z: l.z, T: l.T, td: l.td, Tm: l.Tm, u: l.u, v: l.v, ur: l.ur, conta: l.conta, q: l.q, p: l.p, qm: l.qm })); if (r.stazione) r.stazione = (({ nome, d, T, UR, W, gr, vento, P }) => ({ nome, d, T, UR, W, gr, vento, P }))({ ...r.stazione, T: misurata(r.stazione) }); r.neve = neve?.quota(E.t, p.lat, p.lon) ?? null; r.fascia = neve?.fascia(E.t, p.lat, p.lon) ?? 150; r.mm = E.pioggia && E.pioggia.tipo !== 'modelli' ? radar.mm(E.pioggia, p.lat, p.lon) : neve?.mm(E.t, p.lat, p.lon) ?? null; r.alto = E.alto && E.pioggia === E.radar ? radar.mm(E.alto, p.lat, p.lon) : null; r.dopo = dopo(p);
+function punto(p) { ultimoPunto = p; const fine = finePer(p), er = (E0.errori ??= M.errori(E0)).V, r = M.punto({ ...E, det: fine }, [...[...quadri.values()].filter(q => q.t !== E.t), ...(E === E0 ? [] : [{ t: E0.t, reg: E0.reg }]), ...[...futuri.values()].filter(f => f !== E)], p.lat, p.lon, p.quota, { quanti: tenute > 4 ? 96 : 48, peso: quando > 0 ? Math.max(1, er.modello / er.noi || 1) : 1 }); if (!fine) poiFine(p); r.L = r.L.map(l => ({ z: l.z, T: l.T, td: l.td, Tm: l.Tm, u: l.u, v: l.v, ur: l.ur, conta: l.conta, q: l.q, p: l.p, qm: l.qm })); if (r.stazione) r.stazione = (({ nome, d, T, UR, W, gr, vento, P }) => ({ nome, d, T, UR, W, gr, vento, P }))({ ...r.stazione, T: misurata(r.stazione) }); r.neve = quoteIn(E.qn ??= quotaNeve(E.reg), E.reg.G, p.lat, p.lon); r.mm = E.pioggia && E.pioggia.tipo !== 'modelli' ? radar.mm(E.pioggia, p.lat, p.lon) : neve?.mm(E.t, p.lat, p.lon) ?? null; r.alto = E.alto && E.pioggia === E.radar ? radar.mm(E.alto, p.lat, p.lon) : null; r.dopo = dopo(p);
   for (const l of r.L) { const g = .72 + .28 * Math.min(1, (l.z - r.h - 10) / 60); if (g >= 1) break; l.u *= g; l.v *= g; }
   if (E !== E0 && quando > 0 && r.quota == null) { const f = dueMetri(p); if (f && mm.copre(E.t)) { const v = r.fatti.valori, T = f(E.t), d = T - v.T; for (const l of r.L) { const g = d * Math.exp((r.h + 10 - l.z) / 45); if (Math.abs(g) < .02) break; l.ur = Math.min(100, l.ur * saturo(l.T) / saturo(l.T + g)); l.T += g; l.td = Math.min(l.td, l.T); } v.ur = Math.min(100, v.ur * saturo(v.T) / saturo(T)); v.T = T; v.td = Math.min(v.td, T); v.th += d; } }          // lo stesso numero del grafico
   for (const l of r.L) l.q = vapore(l.td, 100, l.p); const cm = colonna(E.S, p.lat, p.lon); r.temporali = inUnPunto(r.L, r.h, cm); r.cielo = cieloQui(r.L, r.h, cm); if (r.cielo && E.S.sat) { r.cielo.sat = E.S.sat; if (r.cielo.velo) r.cielo.moto = moto(p); } if (r.cielo) { const vicino = l => quando > 0 ? null : l.map(a => ({ ...a, km: Math.hypot((a.lat - p.lat) * 111.2, (a.lon - p.lon) * 77.4) })).filter(a => a.km < 15 && Math.abs(a.z - r.h) < 150).sort((a, b) => a.km - b.km)[0] || null; r.cielo.scalo = vicino(scali(E.t)); r.cielo.visibile = vicino(visibili(E)); } r.inversione = inversione(r.L.map(l => l.z), r.L.map(l => l.T), r.L.length); r.pressione = barometro(p, r.quota == null ? r.h : r.z);
@@ -228,7 +229,7 @@ function dueMetri(p) {
 /** Le prossime 24 ore in un punto: temperatura della miscela agganciata a quella di adesso, precipitazione e quota neve ora per ora. */
 function dopo(p) {
   if (salvato || (!neve && !mm)) return null; const o = [], ora0 = Math.ceil(E0.t / 36e5) * 36e5, agg = dueMetri(p);
-  for (let k = 0; k <= 24; k++) { const t = ora0 + k * 36e5; const hr = Math.round((t - E0.t) / 36e5), vicino = hr >= 1 && hr <= 3 && E0.radar ? dopoRadar(hr) : null; o.push({ t, mm: (vicino ? radar.mm(vicino, p.lat, p.lon) : neve?.mm(t, p.lat, p.lon)) ?? null, lim: neve?.quota(t, p.lat, p.lon) ?? null, mezza: neve?.fascia(t, p.lat, p.lon) ?? 150, T: agg && mm.copre(t) ? agg(t) : null }); } return o.some(x => x.mm != null || x.T != null) ? o : null;
+  for (let k = 0; k <= 24; k++) { const t = ora0 + k * 36e5; const hr = Math.round((t - E0.t) / 36e5), vicino = hr >= 1 && hr <= 3 && E0.radar ? dopoRadar(hr) : null; o.push({ t, mm: (vicino ? radar.mm(vicino, p.lat, p.lon) : neve?.mm(t, p.lat, p.lon)) ?? null, neve: neve?.quote(t, p.lat, p.lon) ?? null, T: agg && mm.copre(t) ? agg(t) : null }); } return o.some(x => x.mm != null || x.T != null) ? o : null;
 }
 /** La sezione aperta si rifà insieme alla mappa, prima dei conti per i temporali: così non resta indietro di qualche secondo. */
 let aperta = null;
