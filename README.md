@@ -301,6 +301,10 @@ Il numero aggiornato è nella pagina, la media di ogni giorno in `registro_error
 | `prove/prova.mjs` | prove con soluzione nota: `node prove/prova.mjs` |
 | `.github/workflows/aggiorna.yml` | aggiornamento (un giro chiesto ogni 5 minuti) e pubblicazione; quali giri sono completi lo decide `preparazione/ritmo.mjs` |
 
+## Diritti
+
+© 2026-2027 Nicola Dalla Pegorara. Tutti i diritti riservati su codice, testi e grafica originali: per riusarli serve il suo permesso scritto ([LICENSE](LICENSE)). Dati, librerie e caratteri di altri mantengono le loro licenze, elencate qui sotto.
+
 ## Fonti
 
 Stazioni: Meteo4; ARPAV e Meteotrentino, Provincia autonoma di Trento (CC BY 4.0); Meteo Alto Adige, Provincia autonoma di Bolzano (CC0). Letture controllate ed elaborate. Modelli: Deutscher Wetterdienst (ICON-D2, ICON-D2-RUC), MeteoSvizzera (ICON-CH1), ItaliaMeteo-ARPAE (ICON-2I), Météo-France (AROME), GeoSphere Austria (C-LAEF), via Open-Meteo dove indicato. Radar: Dipartimento della Protezione Civile (CC BY-SA 4.0). Nubi: immagini MTG di EUMETSAT ([EUMETView](https://view.eumetsat.int/), CC BY 4.0), elaborate da Aria; contiene dati Meteosat di EUMETSAT modificati, 2026. Aeroporti: bollettini METAR da NOAA Aviation Weather Center (dati pubblici). Copertura del suolo: ESA WorldCover (CC BY 4.0). Rilievo: Copernicus DEM; TINITALY 1.1, INGV (CC BY 4.0, doi:10.13127/tinitaly/1.1). Mappa dall'alto: © OpenStreetMap e chi vi contribuisce (ODbL), riquadri di tile.openstreetmap.org, chiesti solo per la zona che si sta guardando. Località: GeoNames (CC BY 4.0). Librerie: three.js (MIT), Leaflet (BSD 2). Carattere: Barlow (OFL).
